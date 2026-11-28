@@ -5041,3 +5041,192 @@ test("成员档案的时刻：换技能与换执行器算不算档案变了", as
 
   expectNoBrowserErrors(browserErrors);
 });
+
+// 0088 红探针 —— `pluginViewSchema.installed_at`（packages/contracts/src/plugin.ts:31）由
+// 服务端在 INSERT 里真写（packages/hub/src/plugins/service.ts:218），而全文件三条 UPDATE
+// 无一碰它 —— 语义是「装它的那一刻」，写一次永不漂移。界面这头 `renderPluginSettings` 的
+// 「基本信息」卡把 kind、启停、端点、探活时刻全摆上了，唯独没有「什么时候装的」：同一张卡
+// 已经渲染了 probed_at 这一类时刻，installed_at 却是零读者（round406 响应侧零读候选在册）。
+// 本用例自己装一个 mcp 插件（不探活、不动别人的登记），每根线各自对应一次真动作。
+const CLOCK_PLUGIN_NAME = "时刻验收插件";
+
+test("插件登记的钟：安装那一刻上界面且此后不再漂移", async ({ page }) => {
+  const browserErrors = watchBrowserErrors(page);
+  const view = page.locator("#view");
+
+  // 同 0087：掐掉这一页的 SSE，「装完不重载就看不见」那根线才可能有自己的目击者。
+  await page.route("**/api/events**", (route) =>
+    route.fulfill({
+      status: 200,
+      headers: { "content-type": "text/event-stream" },
+      body: "",
+    }),
+  );
+
+  // 线 0（这一刻还没有这一格）：库里没有任何登记 —— 主区停在没有条目的空态
+  // （「选择要配置的插件」），左侧名单是「暂无插件」。判空态而不是判「没有安装于」——
+  // 前者能抓住「渲染条件写错成恒真」那类（0086 的 M5）。
+  // 进这一格走应用内导航（侧栏「设置」+ 左侧「插件」页签），不从 hash 深链进：
+  // 深链首屏归 boot() 那一支（线 4 的专属接线），别让它在这儿替 线 4 代打。
+  await page.goto(`${webOrigin}/`);
+  await page.locator('.nav-item[data-nav="settings"]').click();
+  await page.locator("#listToolbar .tab").filter({ hasText: "插件" }).click();
+  await expect(view.locator(".state h3")).toHaveText("选择要配置的插件");
+  await expect(page.locator("#listContent").locator(".state h3")).toHaveText(
+    "暂无插件",
+  );
+  await expect(view.getByText("安装于")).toHaveCount(0);
+
+  // 真 UI 装一个 mcp 插件：端点指向不可达回环（安装不联网，探活才联网，这里不探活）。
+  // 线 0b（服务端那一枚钟就在安装响应里，且落在「点安装」这一瞬）：装完先拿返回体
+  // 的 installed_at 当后面所有 DOM 判据的对照 —— 窗口断言抓的是「落库的根本不是这一次写入」。
+  await page.getByRole("button", { name: "安装插件", exact: true }).click();
+  const modal = page.locator("#modal");
+  await modal.locator('[name="name"]').fill(CLOCK_PLUGIN_NAME);
+  await modal
+    .locator('[name="endpoint"]')
+    .fill("http://127.0.0.1:9/mcp-not-probed");
+  await modal.locator('[name="config"]').fill("{}");
+  const installResponsePromise = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === "/api/v1/plugins",
+  );
+  const beforeInstall = Date.now();
+  await modal.getByRole("button", { name: "安装插件", exact: true }).click();
+  const installResponse = await installResponsePromise;
+  expect(installResponse.ok()).toBe(true);
+  const installed = (await installResponse.json()) as {
+    plugin?: { plugin_id?: string; installed_at?: number };
+  };
+  const afterInstall = Date.now();
+  const pluginId = String(installed.plugin?.plugin_id ?? "");
+  const installedAt = Number(installed.plugin?.installed_at ?? 0);
+  expect(pluginId).not.toBe("");
+  expect(installedAt).toBeGreaterThan(0);
+  expect(installedAt).toBeGreaterThanOrEqual(beforeInstall);
+  expect(installedAt).toBeLessThanOrEqual(afterInstall);
+
+  // 服务端那一枚钟：DOM 判据的对照组（走接口，不经过 state，抓不到渲染侧的缓存问题）。
+  const readInstalledAt = async (): Promise<number> =>
+    page.evaluate(async (id) => {
+      const res = await fetch("/api/v1/plugins");
+      const body = (await res.json()) as {
+        plugins?: { plugin_id?: string; installed_at?: number }[];
+      };
+      return Number(
+        body.plugins?.find((p) => p.plugin_id === id)?.installed_at ?? 0,
+      );
+    }, pluginId);
+
+  /** 基本信息卡里以该标签开头的那一句 —— 标签与时刻同句渲染，判整句合成串。 */
+  const basicLine = (label: string) =>
+    view.locator("#plugin-basic p").filter({ hasText: label }).first();
+
+  // `fmtDateTime` 只到秒，「读对列」与「读错成假值 / 读成渲染那一刻」都可能挤进同一秒
+  // 渲染成同一串（0086 的 M4、0087 的同款坑）。先把「安装那一刻」与「此刻」拉开到一秒
+  // 以上，再把这两串判开 —— 这把尺此刻分得开才是断言，否则线 2 起所有相等会静默退化成永真。
+  const settlePastSecond = async (since: number) => {
+    while (Date.now() - since < 1100) await page.waitForTimeout(100);
+  };
+  await settlePastSecond(installedAt);
+  // 线 1（尺子自证）：安装那一枚渲染得出来，且与「渲染这一刻」的读数分得开。
+  expect(fmtLocal(installedAt)).not.toBe("—");
+  expect(fmtLocal(installedAt)).not.toBe(fmtLocal(Date.now()));
+
+  // 线 2（这一行进基本信息卡）：未修时线 2 红 —— 卡片里压根没有「安装于」这一句。
+  // 安装响应回的是同一次写入的视图，但「装完立刻看得见」得由界面自己负责：这里不 reload，
+  // 左侧名单里出现这一行、点得进详情，只可能因为 state.plugins 被安装回调里的 loadCore 拉新
+  // （SSE 已掐，没有第二条线）。
+  const pluginRow = page
+    .locator("#listContent .member-row")
+    .filter({ has: page.locator("strong", { hasText: CLOCK_PLUGIN_NAME }) });
+  await expect(pluginRow).toHaveCount(1);
+  await pluginRow.click();
+  await expect(view.locator(".page-header h2")).toHaveText(CLOCK_PLUGIN_NAME);
+  await expect(basicLine("安装于")).toHaveCount(1);
+  // 线 3（行里读的是服务端那一枚 epoch）：判的是「安装于 + fmtDateTime(那一枚)」整句合成
+  // 串，不是「页面上有个日期」—— 读错列、只到日的格式化器都会让「有个日期」成立。
+  await expect(basicLine("安装于")).toHaveText(
+    `安装于 ${fmtLocal(installedAt)}`,
+  );
+
+  // 线 4（hash 深链 + 整页重载后仍是那一枚）：抓「详情读的是缓存里那枚旧视图」与
+  // 「只有点进去才渲染」两种失效方向；上面拉开的那一秒以上，让「渲染那一刻」这类
+  // 假值在此刻必与安装那一枚不同串，剪线不会再靠同秒藏过去。
+  // ⚠ 必须 page.reload()，不能 page.goto 同一枚 hash：点完那一行 setRoute 已把状态镜像进
+  // hash（group.js:956），地址栏此刻就是 #/settings/<id>，goto 到「除 hash 外同一地址」是
+  // 同文档导航 —— boot() 压根不跑（剪掉 boot 的 settings 分支那一发实测存活证实了这点）。
+  await page.reload();
+  await expect(view.locator(".page-header h2")).toHaveText(CLOCK_PLUGIN_NAME);
+  await expect(basicLine("安装于")).toHaveText(
+    `安装于 ${fmtLocal(installedAt)}`,
+  );
+
+  // 线 5（改名后不重载，界面读的还是那一枚）：真 UI PATCH 改名。保存回调里有 loadCore，
+  // 断言挂在重载能补上之前 —— 卡片从新 state 渲染，标题先换成新名作证。
+  await page.getByRole("button", { name: "编辑配置", exact: true }).click();
+  await modal.locator('[name="name"]').fill(`${CLOCK_PLUGIN_NAME}改名`);
+  const renameResponsePromise = page.waitForResponse(
+    (response) =>
+      response.request().method() === "PATCH" &&
+      new URL(response.url()).pathname === `/api/v1/plugins/${pluginId}`,
+  );
+  await modal.getByRole("button", { name: "保存插件", exact: true }).click();
+  expect((await renameResponsePromise).ok()).toBe(true);
+  await expect(view.locator(".page-header h2")).toHaveText(
+    `${CLOCK_PLUGIN_NAME}改名`,
+  );
+  await expect(basicLine("安装于")).toHaveText(
+    `安装于 ${fmtLocal(installedAt)}`,
+  );
+
+  // 线 6（改过的档案里钟不漂）：库里那一枚必须逐毫秒等于安装那一刻 —— installed_at
+  // 不在任何 UPDATE 语句里。改名（name/config 那一支）之后先读一次，重载后再判一次串。
+  // 这里的 reload 同 线 4：goto 同一枚 hash 不会重载，「重载后」就成了空话。
+  expect(await readInstalledAt()).toBe(installedAt);
+  await page.reload();
+  await expect(view.locator(".page-header h2")).toHaveText(
+    `${CLOCK_PLUGIN_NAME}改名`,
+  );
+  await expect(basicLine("安装于")).toHaveText(
+    `安装于 ${fmtLocal(installedAt)}`,
+  );
+
+  // 线 7（停启用那一支同形）：真 UI 点「停用插件」，PATCH 走 enabled 那一条 UPDATE。
+  // 先在不重载的页面上验「界面自己把档案拉新了」（按钮翻成启用插件 = loadCore+重绘的
+  // 目击者），再验库里那枚钟不许动，重载后界面读的还是那一枚；「从未探测」仍在原处 ——
+  // 这一局还没探过活，启停那一支不许碰探活时刻（剪 installed_at 的变异若挪了
+  // probeText 的位置，这里与线 2 的计数会一起红）。
+  await page.getByRole("button", { name: "停用插件", exact: true }).click();
+  await expect(page.locator("#toastRegion")).toContainText("插件已停用");
+  await expect(view.locator("#plugin-basic .actions button")).toHaveText(
+    "启用插件",
+  );
+  expect(await readInstalledAt()).toBe(installedAt);
+  await page.reload();
+  await expect(basicLine("安装于")).toHaveText(
+    `安装于 ${fmtLocal(installedAt)}`,
+  );
+  await expect(basicLine("从未探测")).toHaveCount(1);
+
+  // 线 8（探活落的是 probed_at，登记钟陪着不背锅）：真 UI 点「探活」，端点不可达 ⇒
+  // 失败回执照常落 last_probe_json。两格此刻第一次同框：探活时刻出现，「从未探测」让位，
+  // 而安装那一枚纹丝不动（库里 + 界面双读数）。
+  const probeResponsePromise = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === `/api/v1/plugins/${pluginId}/probe`,
+  );
+  await page.getByRole("button", { name: "探活", exact: true }).click();
+  expect((await probeResponsePromise).ok()).toBe(true);
+  await expect(page.locator("#toastRegion")).toContainText("探活失败");
+  await expect(basicLine("上次探测失败")).toHaveCount(1);
+  await expect(basicLine("从未探测")).toHaveCount(0);
+  expect(await readInstalledAt()).toBe(installedAt);
+  await expect(basicLine("安装于")).toHaveText(
+    `安装于 ${fmtLocal(installedAt)}`,
+  );
+
+  expectNoBrowserErrors(browserErrors);
+});

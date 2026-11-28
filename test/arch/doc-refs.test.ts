@@ -1320,7 +1320,7 @@ const SNAP: Record<string, string> = {
     '"/charter/" + encodeURIComponent(charterRole),',
   "0075-template-library-had-a-display-and-no-producer.md>packages/web/public/group.js:4319":
     'button("新建模板", () => templateCreateModal(), "small"),',
-  "0075-template-library-had-a-display-and-no-producer.md>packages/web/public/group.js:8909":
+  "0075-template-library-had-a-display-and-no-producer.md>packages/web/public/group.js:8913":
     "function templateCreateModal() {",
   "0075-template-library-had-a-display-and-no-producer.md>packages/hub/src/http/documents.ts:429":
     "async function createTemplateRoute(",
@@ -1348,13 +1348,13 @@ const SNAP: Record<string, string> = {
     'group: "群",',
   "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:6590":
     "(entry) => entry.group_id === id,",
-  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9293":
+  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9297":
     '"data-face": hit.face,',
-  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9294":
+  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9298":
     '"data-id": hit.id,',
-  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9344":
+  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9348":
     "await selectGroup(hit.id);",
-  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9347":
+  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9351":
     'location.href = "/";',
   "0076-search-had-seven-faces-and-six-ui-slots.md>test/e2e/group-workbench.spec.ts:2518":
     'test("全局搜索群命中：徽标是「群」且点击真落到该群会话", async ({ page }) => {',
@@ -1469,7 +1469,7 @@ const SNAP: Record<string, string> = {
     'request("/backlog?limit=200"),',
   "0079-middle-column-filters-rebuilt-their-own-controls-on-keystroke.md>packages/web/public/group.js:997":
     'request("/documents?limit=100"),',
-  "0079-middle-column-filters-rebuilt-their-own-controls-on-keystroke.md>packages/web/public/group.js:9347":
+  "0079-middle-column-filters-rebuilt-their-own-controls-on-keystroke.md>packages/web/public/group.js:9351":
     'location.href = "/";',
   "0079-middle-column-filters-rebuilt-their-own-controls-on-keystroke.md>test/e2e/group-workbench.spec.ts:3268":
     'test("中栏筛选器：逐字符敲不累加控件、不重复列表，焦点/取值/滚动留在原处", async ({',
@@ -1542,21 +1542,21 @@ const SNAP: Record<string, string> = {
     'button("添加技能", () => addSkill(), "small"),',
   "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:7099":
     'button("添加执行器", () => addExecutor(), "small"),',
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8427":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8431":
     "skillsEditor.insertBefore(",
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8446":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8450":
     "member.executors.length > 1",
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8464":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8468":
     "const nextSeq = Math.max(0, ...rows.map((el) => Number(el.value))) + 1;",
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8620":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8624":
     "async function updateSkills(event) {",
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8627":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8631":
     '...(note === "" ? {} : { note }),',
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8648":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8652":
     'kind: $("[name=executor_kind]", row).value,',
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8664":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8668":
     "async function removeSkill(memberId, skillId) {",
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8677":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8681":
     "async function removeExecutor(memberId, seq) {",
   "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>test/arch/ui-caller-roster.ts:242":
     "export const NO_UI_CALLER_ROSTER: readonly NoUiCallerEntry[] = [",
@@ -1689,7 +1689,7 @@ const SNAP: Record<string, string> = {
     "...(faces === undefined ? {} : { faces }),",
   "INDEX.md>packages/web/public/group.js:623":
     "searchFaces: new Set(Object.keys(faceLabels)),",
-  "INDEX.md>packages/web/public/group.js:9220":
+  "INDEX.md>packages/web/public/group.js:9224":
     "function renderSearchFaces() {",
   "INDEX.md>test/web/search-face-parity.test.ts:68":
     "expect(faceLabelKeys(groupSrc)).toEqual([...SEARCH_FACES]);",
@@ -1707,13 +1707,13 @@ const SNAP: Record<string, string> = {
     "...(faces === undefined ? {} : { faces }),",
   "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:623":
     "searchFaces: new Set(Object.keys(faceLabels)),",
-  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9212":
+  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9216":
     "function normalizedSearchFaces() {",
-  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9220":
+  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9224":
     "function renderSearchFaces() {",
-  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9244":
+  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9248":
     "function toggleSearchFace(face) {",
-  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9253":
+  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9257":
     "async function globalSearch(query) {",
   "0084-search-had-a-faces-param-no-ui-used.md>test/web/search-face-parity.test.ts:68":
     "expect(faceLabelKeys(groupSrc)).toEqual([...SEARCH_FACES]);",
@@ -1856,6 +1856,84 @@ const SNAP: Record<string, string> = {
     'h("dd", { text: fmtDateTime(member.updated_at) }),',
   "INDEX.md>test/e2e/group-workbench.spec.ts:4746":
     'test("成员档案的时刻：换技能与换执行器算不算档案变了", async ({ page }) => {',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/contracts/src/plugin.ts:32":
+    "installed_at: z.number().int(),",
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/hub/resources/migrations/0019_plugins.sql:28":
+    "installed_at   INTEGER NOT NULL,",
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/hub/src/plugins/service.ts:193":
+    '"plugin_id, name, kind, endpoint, config_json, enabled, installed_at, last_probe_json";',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/hub/src/plugins/service.ts:199":
+    '" FROM plugins ORDER BY installed_at DESC, plugin_id";',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/hub/src/plugins/service.ts:218":
+    '"installed_at, last_probe_json) VALUES (?, ?, ?, ?, ?, 1, ?, NULL)";',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/hub/src/plugins/service.ts:238":
+    '"UPDATE plugins SET name = ?, config_json = ? WHERE plugin_id = ?";',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/hub/src/plugins/service.ts:241":
+    '"UPDATE plugins SET endpoint = ? WHERE plugin_id = ?";',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/hub/src/plugins/service.ts:244":
+    '"UPDATE plugins SET enabled = ? WHERE plugin_id = ?";',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/hub/src/plugins/service.ts:247":
+    '"UPDATE plugins SET last_probe_json = ? WHERE plugin_id = ?";',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/hub/test/plugins/service.test.ts:620":
+    'describe("登记时刻 installed_at：写一次，之后谁也不许碰", () => {',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/hub/test/plugins/service.test.ts:631":
+    'it("U1 mcp 安装：视图、库里、返回体三处读数都是这一次 nowMs", async () => {',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/hub/test/plugins/service.test.ts:649":
+    'it("U2 PATCH 改名 + 端点 + 启停：变了三格，钟一毫秒不许动", async () => {',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/hub/test/plugins/service.test.ts:668":
+    'it("U3 探测落 last_probe_json：那一格归 probed_at，登记钟不许陪着动", async () => {',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:7557":
+    'if (state.plugins.some((p) => p.plugin_id === id)) return "plugins";',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:7759":
+    "function renderPluginSettings(view) {",
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:7808":
+    "text: `安装于 ${fmtDateTime(plugin.installed_at)}`,",
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:81":
+    'value ? new Date(value).toLocaleString("zh-CN", { hour12: false }) : "—";',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:956":
+    'history.replaceState(null, "", hash);',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:9721":
+    'else if (route === "settings") setRoute(route, decoded);',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>test/e2e/group-workbench.spec.ts:5053":
+    'test("插件登记的钟：安装那一刻上界面且此后不再漂移", async ({ page }) => {',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>test/e2e/group-workbench.spec.ts:5058":
+    'await page.route("**/api/events**", (route) =>',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>test/e2e/group-workbench.spec.ts:5066":
+    "// 线 0（这一刻还没有这一格）：库里没有任何登记 —— 主区停在没有条目的空态",
+  "0088-plugin-registration-clock-never-reached-the-ui.md>test/e2e/group-workbench.spec.ts:5081":
+    "// 线 0b（服务端那一枚钟就在安装响应里，且落在「点安装」这一瞬）：装完先拿返回体",
+  "0088-plugin-registration-clock-never-reached-the-ui.md>test/e2e/group-workbench.spec.ts:5129":
+    "const settlePastSecond = async (since: number) => {",
+  "0088-plugin-registration-clock-never-reached-the-ui.md>test/e2e/group-workbench.spec.ts:5133":
+    "// 线 1（尺子自证）：安装那一枚渲染得出来，且与「渲染这一刻」的读数分得开。",
+  "0088-plugin-registration-clock-never-reached-the-ui.md>test/e2e/group-workbench.spec.ts:5134":
+    'expect(fmtLocal(installedAt)).not.toBe("—");',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>test/e2e/group-workbench.spec.ts:5147":
+    'await expect(basicLine("安装于")).toHaveCount(1);',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>test/e2e/group-workbench.spec.ts:5150":
+    'await expect(basicLine("安装于")).toHaveText(',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>test/e2e/group-workbench.spec.ts:5160":
+    "await page.reload();",
+  "0088-plugin-registration-clock-never-reached-the-ui.md>test/e2e/group-workbench.spec.ts:5162":
+    'await expect(basicLine("安装于")).toHaveText(',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>test/e2e/group-workbench.spec.ts:5180":
+    'await expect(basicLine("安装于")).toHaveText(',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>test/e2e/group-workbench.spec.ts:5187":
+    "expect(await readInstalledAt()).toBe(installedAt);",
+  "0088-plugin-registration-clock-never-reached-the-ui.md>test/e2e/group-workbench.spec.ts:5192":
+    'await expect(basicLine("安装于")).toHaveText(',
+  "0088-plugin-registration-clock-never-reached-the-ui.md>test/e2e/group-workbench.spec.ts:5206":
+    "expect(await readInstalledAt()).toBe(installedAt);",
+  "0088-plugin-registration-clock-never-reached-the-ui.md>test/e2e/group-workbench.spec.ts:5224":
+    'await expect(basicLine("上次探测失败")).toHaveCount(1);',
+  "INDEX.md>packages/contracts/src/plugin.ts:32":
+    "installed_at: z.number().int(),",
+  "INDEX.md>packages/hub/src/plugins/service.ts:218":
+    '"installed_at, last_probe_json) VALUES (?, ?, ?, ?, ?, 1, ?, NULL)";',
+  "INDEX.md>packages/web/public/group.js:7808":
+    "text: `安装于 ${fmtDateTime(plugin.installed_at)}`,",
+  "INDEX.md>test/e2e/group-workbench.spec.ts:5053":
+    'test("插件登记的钟：安装那一刻上界面且此后不再漂移", async ({ page }) => {',
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {

@@ -7803,6 +7803,10 @@ function renderPluginSettings(view) {
               ? null
               : h("p", { class: "mono small-text", text: plugin.endpoint }),
             h("p", { class: "help", text: probeText }),
+            h("p", {
+              class: "help",
+              text: `安装于 ${fmtDateTime(plugin.installed_at)}`,
+            }),
             h(
               "div",
               { class: "actions" },

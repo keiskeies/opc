@@ -617,6 +617,70 @@ describe("updatePlugin", () => {
   });
 });
 
+describe("登记时刻 installed_at：写一次，之后谁也不许碰", () => {
+  /** 视图与裸列读同一枚钟，两处都得钉 —— 0087 U1 的同款口径。 */
+  const readBoth = (db: AnyDb, id: string): [number, number] => {
+    const view = getPlugin(db as never, id);
+    if (view === undefined) throw new Error("行没了：" + id);
+    const row = db
+      .prepare("SELECT installed_at FROM plugins WHERE plugin_id = ?")
+      .get(id) as { installed_at: number };
+    return [view.installed_at, row.installed_at];
+  };
+
+  it("U1 mcp 安装：视图、库里、返回体三处读数都是这一次 nowMs", async () => {
+    const { q, db } = await newQ();
+    const r = await installPlugin(q, {
+      req: {
+        kind: "mcp",
+        name: "登记钟",
+        endpoint: "http://127.0.0.1:9/mcp",
+        config: {},
+      },
+      nowMs: NOW + 7,
+      newId: () => "mcp-clock",
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.plugin.installed_at).toBe(NOW + 7);
+    expect(readBoth(db, "mcp-clock")).toEqual([NOW + 7, NOW + 7]);
+  });
+
+  it("U2 PATCH 改名 + 端点 + 启停：变了三格，钟一毫秒不许动", async () => {
+    const { q, db } = await newQ();
+    const id = await installMcp(q);
+    const r = await updatePlugin(q, {
+      pluginId: id,
+      req: {
+        name: "改名后",
+        endpoint: "https://late.example.com",
+        enabled: false,
+      },
+      nowMs: NOW + 500,
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    // 返回体（重读的新视图）与库里都得是安装那一刻 NOW，而不是 NOW+500。
+    expect(r.plugin.installed_at).toBe(NOW);
+    expect(readBoth(db, id)).toEqual([NOW, NOW]);
+  });
+
+  it("U3 探测落 last_probe_json：那一格归 probed_at，登记钟不许陪着动", async () => {
+    const { q, db } = await newQ();
+    const id = await installMcp(q);
+    const fake = fakeConnector({ tools: [SAY_TOOL] });
+    const r = await probePlugin(q, {
+      pluginId: id,
+      nowMs: NOW + 900,
+      connectorFactory: fake.factory,
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.plugin.last_probe_json).not.toBeNull();
+    expect(readBoth(db, id)).toEqual([NOW, NOW]);
+  });
+});
+
 describe("setPluginEnabled / deletePlugin", () => {
   it("停用记 plugin_disabled、启用记 plugin_enabled，同值切回 auditSeq=0", async () => {
     const { q, db } = await newQ();
