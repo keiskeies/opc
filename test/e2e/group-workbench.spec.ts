@@ -5230,3 +5230,210 @@ test("插件登记的钟：安装那一刻上界面且此后不再漂移", async
 
   expectNoBrowserErrors(browserErrors);
 });
+
+test("入群时刻的钟：席位行读出服务端那一枚 joined_at，拉人改名都不许碰", async ({
+  page,
+}) => {
+  const browserErrors = watchBrowserErrors(page);
+  const view = page.locator("#view");
+  const GROUP_TITLE = "入群钟验收群";
+  const MEMBER_NAME = "入群钟测试员";
+
+  // 掐掉这一页的 SSE（0087/0088 口径）：拉人/移出回调里的 loadCore 是 state 拉新的
+  // 唯一一条线，不挡它，剪掉那根线也照样绿，线 2 就永远没有自己的目击者。
+  await page.route("**/api/events**", (route) =>
+    route.fulfill({
+      status: 200,
+      headers: { "content-type": "text/event-stream" },
+      body: "",
+    }),
+  );
+
+  await page.goto(`${webOrigin}/`);
+  // 线 0：会话视图里没有「入群于」——防「渲染条件写错成恒真」（0086 的 M5）。
+  await expect(page.getByText("入群于")).toHaveCount(0);
+
+  // 真 UI 建群 ⇒ 事务里孵化特助并落 cos 席，joined_at = 建群那一刻服务端的 now。
+  const alpha = await createGroupThroughUi(
+    page,
+    GROUP_TITLE,
+    "验证席位行读出服务端那一枚入群钟",
+  );
+  const groupId = alpha.group.group_id;
+
+  /** 服务端席位表：走接口不经过 state，是 DOM 判据的对照组。 */
+  const readSeats = async (): Promise<
+    { member_id: string; seat: string; joined_at: number }[]
+  > =>
+    page.evaluate(async (gid) => {
+      const res = await fetch(`/api/v1/groups/${encodeURIComponent(gid)}`);
+      const body = (await res.json()) as {
+        members?: { member_id: string; seat: string; joined_at: number }[];
+      };
+      return body.members ?? [];
+    }, groupId);
+  const readSeatClock = async (memberId: string): Promise<number> => {
+    const seats = await readSeats();
+    return Number(seats.find((m) => m.member_id === memberId)?.joined_at ?? 0);
+  };
+
+  // 页面 fetch 招一个未落座的成员（0087 口径），再整页重载把 state 拉新 ——
+  // 重载走的 boot→loadCore 同时把群与成员名单、群席位详情一起带进来。
+  const memberId = await page.evaluate(async (name) => {
+    const res = await fetch("/api/v1/members", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        name,
+        role_id: "dev",
+        model_tier: "execution",
+        persona: {
+          style: "先看证据再下结论",
+          values: ["可复现"],
+          honesty: "不确定就说明",
+        },
+        tone: "direct",
+        executors: [
+          {
+            seq: 1,
+            kind: "pure-model",
+            config: { kind: "pure-model" },
+            enabled: true,
+          },
+        ],
+        seat_group_ids: [],
+      }),
+    });
+    const body = (await res.json()) as {
+      member?: { member_id?: string };
+    };
+    return String(body.member?.member_id ?? "");
+  }, MEMBER_NAME);
+  expect(memberId).not.toBe("");
+  await page.reload();
+
+  // 应用内导航进这一格：侧栏「设置」→「群组」页签 → 点这一行的条目。
+  await page.locator('.nav-item[data-nav="settings"]').click();
+  await page.locator("#listToolbar .tab").filter({ hasText: "群组" }).click();
+  await page
+    .locator("#listContent .member-row")
+    .filter({ has: page.locator("strong", { hasText: GROUP_TITLE }) })
+    .click();
+  await expect(view.locator(".page-header h2")).toHaveText(GROUP_TITLE);
+
+  /** 席位卡里以该成员名为 strong 的那一行。 */
+  const seatRow = (name: string) =>
+    page
+      .locator("#group-seats .setting-line")
+      .filter({ has: page.locator("strong", { hasText: name }) });
+
+  // 线 1（建群那一枚钟上界面，读的是服务端那一枚）：cos 席此刻是唯一的席位。
+  // 未修时这一行红 —— 席位行里压根没有「入群于」。先拉开「入群那一刻」与「渲染
+  // 这一刻」（0087/0088 同款的尺子自证），否则相等会静默退化成永真。
+  const cosSeats = (await readSeats()).filter((s) => s.seat === "cos");
+  expect(cosSeats).toHaveLength(1);
+  const cosId = String(cosSeats[0]?.member_id ?? "");
+  const cosJoined = await readSeatClock(cosId);
+  expect(cosJoined).toBeGreaterThan(0);
+  const settlePastSecond = async (since: number) => {
+    while (Date.now() - since < 1100) await page.waitForTimeout(100);
+  };
+  await settlePastSecond(cosJoined);
+  expect(fmtLocal(cosJoined)).not.toBe(fmtLocal(Date.now()));
+  await expect(view.locator("#group-seats h3")).toHaveText("席位（1）");
+  await expect(seatRow("特助")).toHaveCount(1);
+  await expect(seatRow("特助").locator("small")).toContainText(
+    `入群于 ${fmtLocal(cosJoined)}`,
+  );
+
+  // 线 2（拉人进群：行与钟都来自拉人回调里那次 loadCore）：SSE 已掐，新行只可能
+  // 来自 POST 之后的 loadCore；行里那枚钟判的是「入群于 + fmtDateTime(服务端那一枚)」
+  // 整句合成串 —— 读错列、渲染那一刻现取一枚都会红。
+  const seatSelect = page.locator("#group-seats select[name='member_id']");
+  await seatSelect.selectOption(memberId);
+  const addResponsePromise = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === `/api/v1/groups/${groupId}/members`,
+  );
+  await page.getByRole("button", { name: "拉人进群", exact: true }).click();
+  const addResponse = await addResponsePromise;
+  expect(addResponse.ok()).toBe(true);
+  const addedAt = await readSeatClock(memberId);
+  expect(addedAt).toBeGreaterThan(0);
+  await settlePastSecond(addedAt);
+  await expect(view.locator("#group-seats h3")).toHaveText("席位（2）");
+  await expect(seatRow(MEMBER_NAME).locator("small")).toContainText(
+    `入群于 ${fmtLocal(addedAt)}`,
+  );
+
+  // 线 3（整页重载后仍是那一枚）：抓「只有这一轮渲染碰巧对」——reload 时 hash 还是
+  // #/settings/<gid>，这里一次手动导航也不点：首屏认领那一支必须自己把这一格端回来，
+  // 认领断了就落在成员总览，第一发断言就红。两枚钟的字符串还得各是入群那一刻那一枚。
+  await page.reload();
+  await expect(view.locator(".page-header h2")).toHaveText(GROUP_TITLE);
+  await expect(seatRow(MEMBER_NAME).locator("small")).toContainText(
+    `入群于 ${fmtLocal(addedAt)}`,
+  );
+  await expect(seatRow("特助").locator("small")).toContainText(
+    `入群于 ${fmtLocal(cosJoined)}`,
+  );
+
+  // 线 4（改名后不重载，钟不许陪着动）：真 UI PATCH 改标题。保存回调里有 loadCore，
+  // 标题先换成新名作证卡片确实从新 state 重渲染过，然后钟还得是入群那一刻那一枚。
+  await view.getByRole("button", { name: "编辑资料", exact: true }).click();
+  const modal = page.locator("#modal");
+  await modal.locator('[name="title"]').fill(`${GROUP_TITLE}改名`);
+  const patchResponsePromise = page.waitForResponse(
+    (response) =>
+      response.request().method() === "PATCH" &&
+      new URL(response.url()).pathname === `/api/v1/groups/${groupId}`,
+  );
+  await modal.getByRole("button", { name: "保存群组", exact: true }).click();
+  const patchResponse = await patchResponsePromise;
+  expect(patchResponse.ok()).toBe(true);
+  await expect(view.locator(".page-header h2")).toHaveText(
+    `${GROUP_TITLE}改名`,
+  );
+  await expect(seatRow(MEMBER_NAME).locator("small")).toContainText(
+    `入群于 ${fmtLocal(addedAt)}`,
+  );
+
+  // 线 5（移出再拉回 = 新行挂新钟）：先拉开一秒以上，让新旧两枚钟的字符串分得开；
+  // 复职若错拿旧行缓存（或 INSERT 漏参回落），这一串就对不上。
+  await settlePastSecond(addedAt);
+  await seatRow(MEMBER_NAME)
+    .getByRole("button", { name: "移出群", exact: true })
+    .click();
+  const removeResponsePromise = page.waitForResponse(
+    (response) =>
+      response.request().method() === "DELETE" &&
+      new URL(response.url()).pathname ===
+        `/api/v1/groups/${groupId}/members/${memberId}`,
+  );
+  await modal.getByRole("button", { name: "确认移出", exact: true }).click();
+  const removeResponse = await removeResponsePromise;
+  expect(removeResponse.ok()).toBe(true);
+  await expect(page.locator("#toastRegion")).toContainText("已移出群组");
+  await expect(seatRow(MEMBER_NAME)).toHaveCount(0);
+  await seatSelect.selectOption(memberId);
+  const reAddResponsePromise = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === `/api/v1/groups/${groupId}/members`,
+  );
+  await page.getByRole("button", { name: "拉人进群", exact: true }).click();
+  expect((await reAddResponsePromise).ok()).toBe(true);
+  const reAddedAt = await readSeatClock(memberId);
+  expect(reAddedAt).toBeGreaterThan(addedAt);
+  await settlePastSecond(reAddedAt);
+  await expect(seatRow(MEMBER_NAME).locator("small")).toContainText(
+    `入群于 ${fmtLocal(reAddedAt)}`,
+  );
+  // 移出/拉回是这一席的事：特助席那枚钟从头到尾没被碰过。
+  await expect(seatRow("特助").locator("small")).toContainText(
+    `入群于 ${fmtLocal(cosJoined)}`,
+  );
+
+  expectNoBrowserErrors(browserErrors);
+});

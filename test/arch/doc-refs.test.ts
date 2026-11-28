@@ -1934,6 +1934,90 @@ const SNAP: Record<string, string> = {
     "text: `安装于 ${fmtDateTime(plugin.installed_at)}`,",
   "INDEX.md>test/e2e/group-workbench.spec.ts:5053":
     'test("插件登记的钟：安装那一刻上界面且此后不再漂移", async ({ page }) => {',
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/contracts/src/group.ts:52":
+    "joined_at: z.number().int(),",
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/hub/resources/migrations/0014_groups.sql:39":
+    "joined_at INTEGER NOT NULL,",
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/hub/src/groups/service.ts:182":
+    "const DELETE_SEAT_SQL =",
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/hub/src/groups/service.ts:214":
+    '" WHERE group_id = ? ORDER BY seat, joined_at, member_id";',
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/hub/src/groups/service.ts:434":
+    'const cosSeatParams: unknown[] = [groupId, cosId, "cos", "cos", o.nowMs];',
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/hub/src/groups/service.ts:447":
+    "const seatParams: unknown[] = [",
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/hub/src/groups/service.ts:615":
+    "const seatParams: unknown[] = [",
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/hub/src/members/service.ts:35":
+    "*    设计预期他会回来），释放再重占会把 joined_at 的时间线打断。",
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/hub/src/members/service.ts:676":
+    "const seatParams: unknown[] = [gid, memberId, o.req.role_id, o.nowMs];",
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/hub/test/groups/service.test.ts:801":
+    'describe("入群时刻 joined_at：坐进去那一刻写死，之后谁也不许碰", () => {',
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/hub/test/groups/service.test.ts:851":
+    'it("U1 建群：特助席与成员席的钟都是建群这一次 nowMs", async () => {',
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/hub/test/groups/service.test.ts:869":
+    'it("U2 拉人：视图与库里都是拉人这一次 nowMs", async () => {',
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/hub/test/groups/service.test.ts:888":
+    'it("U3 移出再拉回：新行挂新钟，复职不是复钟", async () => {',
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/hub/test/groups/service.test.ts:919":
+    'it("U4 PATCH 群：别的格子随便动，钟一毫秒不许动", async () => {',
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/hub/test/groups/service.test.ts:936":
+    'it("U5 招聘即上岗 + 归档成员：INSERT 挂 nowMs，归档连陪跑都不许", async () => {',
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:7344":
+    'const seatLabels = { cos: "特助席", member: "普通席" };',
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:7650":
+    '{ class: "card", id: "group-seats" },',
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:7661":
+    "text: `${roleName(seat.role_id)} · ${seatLabels[seat.seat]} · 入群于 ${fmtDateTime(seat.joined_at)}`,",
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:80":
+    "const fmtDateTime = (value) =>",
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:9721":
+    'else if (route === "settings") setRoute(route, decoded);',
+  "0089-join-clock-never-reached-the-seat-rows.md>test/e2e/group-workbench.spec.ts:5234":
+    'test("入群时刻的钟：席位行读出服务端那一枚 joined_at，拉人改名都不许碰", async ({',
+  "0089-join-clock-never-reached-the-seat-rows.md>test/e2e/group-workbench.spec.ts:5244":
+    'await page.route("**/api/events**", (route) =>',
+  "0089-join-clock-never-reached-the-seat-rows.md>test/e2e/group-workbench.spec.ts:5253":
+    "// 线 0：会话视图里没有「入群于」——防「渲染条件写错成恒真」（0086 的 M5）。",
+  "0089-join-clock-never-reached-the-seat-rows.md>test/e2e/group-workbench.spec.ts:5330":
+    "// 线 1（建群那一枚钟上界面，读的是服务端那一枚）：cos 席此刻是唯一的席位。",
+  "0089-join-clock-never-reached-the-seat-rows.md>test/e2e/group-workbench.spec.ts:5338":
+    "const settlePastSecond = async (since: number) => {",
+  "0089-join-clock-never-reached-the-seat-rows.md>test/e2e/group-workbench.spec.ts:5342":
+    "expect(fmtLocal(cosJoined)).not.toBe(fmtLocal(Date.now()));",
+  "0089-join-clock-never-reached-the-seat-rows.md>test/e2e/group-workbench.spec.ts:5345":
+    'await expect(seatRow("特助").locator("small")).toContainText(',
+  "0089-join-clock-never-reached-the-seat-rows.md>test/e2e/group-workbench.spec.ts:5349":
+    "// 线 2（拉人进群：行与钟都来自拉人回调里那次 loadCore）：SSE 已掐，新行只可能",
+  "0089-join-clock-never-reached-the-seat-rows.md>test/e2e/group-workbench.spec.ts:5370":
+    "// 线 3（整页重载后仍是那一枚）：抓「只有这一轮渲染碰巧对」——reload 时 hash 还是",
+  "0089-join-clock-never-reached-the-seat-rows.md>test/e2e/group-workbench.spec.ts:5382":
+    "// 线 4（改名后不重载，钟不许陪着动）：真 UI PATCH 改标题。保存回调里有 loadCore，",
+  "0089-join-clock-never-reached-the-seat-rows.md>test/e2e/group-workbench.spec.ts:5402":
+    "// 线 5（移出再拉回 = 新行挂新钟）：先拉开一秒以上，让新旧两枚钟的字符串分得开；",
+  "INDEX.md>packages/contracts/src/group.ts:52": "joined_at: z.number().int(),",
+  "INDEX.md>packages/hub/resources/migrations/0014_groups.sql:39":
+    "joined_at INTEGER NOT NULL,",
+  "INDEX.md>packages/hub/src/groups/service.ts:182": "const DELETE_SEAT_SQL =",
+  "INDEX.md>packages/hub/src/groups/service.ts:434":
+    'const cosSeatParams: unknown[] = [groupId, cosId, "cos", "cos", o.nowMs];',
+  "INDEX.md>packages/hub/src/groups/service.ts:447":
+    "const seatParams: unknown[] = [",
+  "INDEX.md>packages/hub/src/groups/service.ts:615":
+    "const seatParams: unknown[] = [",
+  "INDEX.md>packages/hub/src/members/service.ts:676":
+    "const seatParams: unknown[] = [gid, memberId, o.req.role_id, o.nowMs];",
+  "INDEX.md>packages/hub/test/groups/service.test.ts:851":
+    'it("U1 建群：特助席与成员席的钟都是建群这一次 nowMs", async () => {',
+  "INDEX.md>packages/web/public/group.js:7661":
+    "text: `${roleName(seat.role_id)} · ${seatLabels[seat.seat]} · 入群于 ${fmtDateTime(seat.joined_at)}`,",
+  "INDEX.md>packages/web/public/group.js:9721":
+    'else if (route === "settings") setRoute(route, decoded);',
+  "INDEX.md>test/e2e/group-workbench.spec.ts:5234":
+    'test("入群时刻的钟：席位行读出服务端那一枚 joined_at，拉人改名都不许碰", async ({',
+  "INDEX.md>test/e2e/group-workbench.spec.ts:5345":
+    'await expect(seatRow("特助").locator("small")).toContainText(',
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {

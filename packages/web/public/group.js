@@ -7658,7 +7658,7 @@ function renderGroupSettings(view) {
                   { class: "setting-copy" },
                   h("strong", { text: memberName(seat.member_id) }),
                   h("small", {
-                    text: `${roleName(seat.role_id)} · ${seatLabels[seat.seat]}`,
+                    text: `${roleName(seat.role_id)} · ${seatLabels[seat.seat]} · 入群于 ${fmtDateTime(seat.joined_at)}`,
                   }),
                 ),
                 button(

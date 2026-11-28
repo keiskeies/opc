@@ -797,3 +797,159 @@ describe("读面与守门", () => {
     expect(getGroup(db as never, "g-k")?.member_count).toBe(2);
   });
 });
+
+describe("入群时刻 joined_at：坐进去那一刻写死，之后谁也不许碰", () => {
+  /** 视图与裸列同钉一枚钟（0088 readBoth 口径）；seat 是 SQL 字面量、不是入参，
+   *  所以按 (group, member, seat) 认行——U5 一行里同时有 member 与 cos 两席。 */
+  const readBoth = (
+    db: AnyDb,
+    groupId: string,
+    memberId: string,
+    seat = "member",
+  ): [number, number] => {
+    const view = listGroupMembers(db as never, groupId).find(
+      (s) => s.member_id === memberId && s.seat === seat,
+    );
+    if (view === undefined)
+      throw new Error("席位没了：" + groupId + "/" + memberId);
+    const row = db
+      .prepare(
+        "SELECT joined_at FROM group_members WHERE group_id = ?" +
+          " AND member_id = ? AND seat = ?",
+      )
+      .get(groupId, memberId, seat) as { joined_at: number };
+    return [view.joined_at, row.joined_at];
+  };
+
+  const hireAt = async (
+    q: WriteQueue,
+    id: string,
+    nowMs: number,
+    seatGroupIds: string[] = [],
+  ): Promise<void> => {
+    const req: HireMemberRequest = {
+      name: "钟成员" + id,
+      role_id: "dev",
+      model_tier: "execution",
+      persona: PERSONA,
+      tone: "direct",
+      skills: [],
+      executors: [
+        {
+          seq: 1,
+          kind: "pure-model",
+          config: { kind: "pure-model" },
+          enabled: true,
+        },
+      ],
+      seat_group_ids: seatGroupIds,
+    };
+    const r = await hireMember(q, { req, nowMs, newId: () => id });
+    expect(r.ok).toBe(true);
+  };
+
+  it("U1 建群：特助席与成员席的钟都是建群这一次 nowMs", async () => {
+    const { q, db } = await newQ();
+    await hireAt(q, "m-c1", NOW - 1000); // 入职钟≠入群钟：视图字段取后者，不许拿错那枚
+    const ids = ["cos-c1", "g-c1", "conv-c1"];
+    let n = 0;
+    const r = await createGroup(q, {
+      req: { title: "建群钟", goal: "", member_ids: ["m-c1"] },
+      nowMs: NOW,
+      newId: () => ids[n++] as string,
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(readBoth(db, "g-c1", "m-c1")).toEqual([NOW, NOW]);
+    expect(
+      readBoth(db, "g-c1", r.group.cos_member_id as string, "cos"),
+    ).toEqual([NOW, NOW]);
+  });
+
+  it("U2 拉人：视图与库里都是拉人这一次 nowMs", async () => {
+    const { q, db } = await newQ();
+    await hireAt(q, "m-c2", NOW - 1000);
+    await createGroup(q, {
+      req: { title: "拉人钟", goal: "", member_ids: [] },
+      nowMs: NOW,
+      newId: () => "g-c2",
+    });
+    const r = await addGroupMember(q, {
+      groupId: "g-c2",
+      req: { member_id: "m-c2" },
+      nowMs: NOW + 5,
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.member.joined_at).toBe(NOW + 5);
+    expect(readBoth(db, "g-c2", "m-c2")).toEqual([NOW + 5, NOW + 5]);
+  });
+
+  it("U3 移出再拉回：新行挂新钟，复职不是复钟", async () => {
+    const { q, db } = await newQ();
+    await hireAt(q, "m-c3", NOW - 1000);
+    await createGroup(q, {
+      req: { title: "复职钟", goal: "", member_ids: [] },
+      nowMs: NOW,
+      newId: () => "g-c3",
+    });
+    const first = await addGroupMember(q, {
+      groupId: "g-c3",
+      req: { member_id: "m-c3" },
+      nowMs: NOW + 1,
+    });
+    expect(first.ok).toBe(true);
+    const rm = await removeGroupMember(q, {
+      groupId: "g-c3",
+      memberId: "m-c3",
+      nowMs: NOW + 2,
+    });
+    expect(rm.ok).toBe(true);
+    const again = await addGroupMember(q, {
+      groupId: "g-c3",
+      req: { member_id: "m-c3" },
+      nowMs: NOW + 9,
+    });
+    expect(again.ok).toBe(true);
+    if (!again.ok) return;
+    expect(again.member.joined_at).toBe(NOW + 9);
+    expect(readBoth(db, "g-c3", "m-c3")).toEqual([NOW + 9, NOW + 9]);
+  });
+
+  it("U4 PATCH 群：别的格子随便动，钟一毫秒不许动", async () => {
+    const { q, db } = await newQ();
+    await hireAt(q, "m-c4", NOW - 1000);
+    await createGroup(q, {
+      req: { title: "改群钟", goal: "", member_ids: ["m-c4"] },
+      nowMs: NOW,
+      newId: () => "g-c4",
+    });
+    const r = await updateGroup(q, {
+      groupId: "g-c4",
+      req: { title: "改名了" },
+      nowMs: NOW + 500,
+    });
+    expect(r.ok).toBe(true);
+    expect(readBoth(db, "g-c4", "m-c4")).toEqual([NOW, NOW]);
+  });
+
+  it("U5 招聘即上岗 + 归档成员：INSERT 挂 nowMs，归档连陪跑都不许", async () => {
+    const { q, db } = await newQ();
+    await createGroup(q, {
+      req: { title: "归档钟", goal: "", member_ids: [] },
+      nowMs: NOW,
+      newId: () => "g-c5",
+    });
+    // members/service.ts 的 INSERT_SEAT_SQL（'member' 变体）也钉同一枚钟
+    await hireAt(q, "m-c5", NOW + 3, ["g-c5"]);
+    expect(readBoth(db, "g-c5", "m-c5")).toEqual([NOW + 3, NOW + 3]);
+    // 归档 = status 翻转，席位保留 ⇒ 时间线原封不动（members/service.ts 头注语义）
+    const r = await updateMember(q, {
+      memberId: "m-c5",
+      req: { status: "archived" },
+      nowMs: NOW + 800,
+    });
+    expect(r.ok).toBe(true);
+    expect(readBoth(db, "g-c5", "m-c5")).toEqual([NOW + 3, NOW + 3]);
+  });
+});
