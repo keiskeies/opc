@@ -1320,7 +1320,7 @@ const SNAP: Record<string, string> = {
     '"/charter/" + encodeURIComponent(charterRole),',
   "0075-template-library-had-a-display-and-no-producer.md>packages/web/public/group.js:4319":
     'button("新建模板", () => templateCreateModal(), "small"),',
-  "0075-template-library-had-a-display-and-no-producer.md>packages/web/public/group.js:8913":
+  "0075-template-library-had-a-display-and-no-producer.md>packages/web/public/group.js:8915":
     "function templateCreateModal() {",
   "0075-template-library-had-a-display-and-no-producer.md>packages/hub/src/http/documents.ts:429":
     "async function createTemplateRoute(",
@@ -1346,15 +1346,15 @@ const SNAP: Record<string, string> = {
     "if (value === null || value === undefined || value === false) continue;",
   "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:140":
     'group: "群",',
-  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:6590":
+  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:6592":
     "(entry) => entry.group_id === id,",
-  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9297":
+  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9299":
     '"data-face": hit.face,',
-  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9298":
+  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9300":
     '"data-id": hit.id,',
-  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9348":
+  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9350":
     "await selectGroup(hit.id);",
-  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9351":
+  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9353":
     'location.href = "/";',
   "0076-search-had-seven-faces-and-six-ui-slots.md>test/e2e/group-workbench.spec.ts:2518":
     'test("全局搜索群命中：徽标是「群」且点击真落到该群会话", async ({ page }) => {',
@@ -1469,7 +1469,7 @@ const SNAP: Record<string, string> = {
     'request("/backlog?limit=200"),',
   "0079-middle-column-filters-rebuilt-their-own-controls-on-keystroke.md>packages/web/public/group.js:997":
     'request("/documents?limit=100"),',
-  "0079-middle-column-filters-rebuilt-their-own-controls-on-keystroke.md>packages/web/public/group.js:9351":
+  "0079-middle-column-filters-rebuilt-their-own-controls-on-keystroke.md>packages/web/public/group.js:9353":
     'location.href = "/";',
   "0079-middle-column-filters-rebuilt-their-own-controls-on-keystroke.md>test/e2e/group-workbench.spec.ts:3268":
     'test("中栏筛选器：逐字符敲不累加控件、不重复列表，焦点/取值/滚动留在原处", async ({',
@@ -1526,37 +1526,37 @@ const SNAP: Record<string, string> = {
     '"DELETE /api/v1/members/:id/executors/:seq",',
   "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/hub/src/members/service.ts:915":
     '"empty_executor_chain",',
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6847":
-    "function bindExecutorKind(kind, config) {",
   "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6849":
+    "function bindExecutorKind(kind, config) {",
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6851":
     'kind.addEventListener("change", () => {',
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6862":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6864":
     "function skillSettingsRow(skill = {}, remove = null) {",
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6881":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6883":
     'row.append(iconButton("close", remove.label, () => remove.onClick(row)));',
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6886":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6888":
     "function executorSettingsRow(executor, remove = null) {",
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6916":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6918":
     'row.append(iconButton("close", remove.label, () => remove.onClick(row)));',
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:7088":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:7090":
     'button("添加技能", () => addSkill(), "small"),',
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:7099":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:7101":
     'button("添加执行器", () => addExecutor(), "small"),',
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8431":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8433":
     "skillsEditor.insertBefore(",
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8450":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8452":
     "member.executors.length > 1",
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8468":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8470":
     "const nextSeq = Math.max(0, ...rows.map((el) => Number(el.value))) + 1;",
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8624":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8626":
     "async function updateSkills(event) {",
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8631":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8633":
     '...(note === "" ? {} : { note }),',
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8652":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8654":
     'kind: $("[name=executor_kind]", row).value,',
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8668":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8670":
     "async function removeSkill(memberId, skillId) {",
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8681":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8683":
     "async function removeExecutor(memberId, seq) {",
   "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>test/arch/ui-caller-roster.ts:242":
     "export const NO_UI_CALLER_ROSTER: readonly NoUiCallerEntry[] = [",
@@ -1569,15 +1569,15 @@ const SNAP: Record<string, string> = {
   "INDEX.md>packages/hub/src/http/people.ts:871":
     '"DELETE /api/v1/members/:id/executors/:seq",',
   "INDEX.md>packages/hub/src/members/service.ts:915": '"empty_executor_chain",',
-  "INDEX.md>packages/web/public/group.js:6847":
+  "INDEX.md>packages/web/public/group.js:6849":
     "function bindExecutorKind(kind, config) {",
-  "INDEX.md>packages/web/public/group.js:6862":
+  "INDEX.md>packages/web/public/group.js:6864":
     "function skillSettingsRow(skill = {}, remove = null) {",
-  "INDEX.md>packages/web/public/group.js:6886":
+  "INDEX.md>packages/web/public/group.js:6888":
     "function executorSettingsRow(executor, remove = null) {",
-  "INDEX.md>packages/web/public/group.js:7088":
+  "INDEX.md>packages/web/public/group.js:7090":
     'button("添加技能", () => addSkill(), "small"),',
-  "INDEX.md>packages/web/public/group.js:7099":
+  "INDEX.md>packages/web/public/group.js:7101":
     'button("添加执行器", () => addExecutor(), "small"),',
   "INDEX.md>packages/contracts/src/rhythm.ts:58":
     "export const listResearchQuerySchema = z",
@@ -1689,7 +1689,7 @@ const SNAP: Record<string, string> = {
     "...(faces === undefined ? {} : { faces }),",
   "INDEX.md>packages/web/public/group.js:623":
     "searchFaces: new Set(Object.keys(faceLabels)),",
-  "INDEX.md>packages/web/public/group.js:9224":
+  "INDEX.md>packages/web/public/group.js:9226":
     "function renderSearchFaces() {",
   "INDEX.md>test/web/search-face-parity.test.ts:68":
     "expect(faceLabelKeys(groupSrc)).toEqual([...SEARCH_FACES]);",
@@ -1707,13 +1707,13 @@ const SNAP: Record<string, string> = {
     "...(faces === undefined ? {} : { faces }),",
   "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:623":
     "searchFaces: new Set(Object.keys(faceLabels)),",
-  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9216":
+  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9218":
     "function normalizedSearchFaces() {",
-  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9224":
+  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9226":
     "function renderSearchFaces() {",
-  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9248":
+  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9250":
     "function toggleSearchFace(face) {",
-  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9257":
+  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9259":
     "async function globalSearch(query) {",
   "0084-search-had-a-faces-param-no-ui-used.md>test/web/search-face-parity.test.ts:68":
     "expect(faceLabelKeys(groupSrc)).toEqual([...SEARCH_FACES]);",
@@ -1818,11 +1818,11 @@ const SNAP: Record<string, string> = {
     'it("旧形态反证：整删整插本身不算变更 —— 只改 enabled 才算", async () => {',
   "0087-member-profile-had-two-clocks-one-never-written-and-one-never-read.md>packages/web/public/group.js:80":
     "const fmtDateTime = (value) =>",
-  "0087-member-profile-had-two-clocks-one-never-written-and-one-never-read.md>packages/web/public/group.js:6604":
+  "0087-member-profile-had-two-clocks-one-never-written-and-one-never-read.md>packages/web/public/group.js:6606":
     "function memberDetail(member) {",
-  "0087-member-profile-had-two-clocks-one-never-written-and-one-never-read.md>packages/web/public/group.js:6653":
-    'h("dt", { text: "入职于" }),',
   "0087-member-profile-had-two-clocks-one-never-written-and-one-never-read.md>packages/web/public/group.js:6655":
+    'h("dt", { text: "入职于" }),',
+  "0087-member-profile-had-two-clocks-one-never-written-and-one-never-read.md>packages/web/public/group.js:6657":
     'h("dt", { text: "最近更新" }),',
   "0087-member-profile-had-two-clocks-one-never-written-and-one-never-read.md>test/e2e/group-workbench.spec.ts:4746":
     'test("成员档案的时刻：换技能与换执行器算不算档案变了", async ({ page }) => {',
@@ -1852,7 +1852,7 @@ const SNAP: Record<string, string> = {
     "// 线 8（执行器那一支自己那一次动作）：上面 线 3b 已经为技能那一支的 loadCore 站过岗，",
   "INDEX.md>packages/hub/src/members/service.ts:257":
     'const BUMP_MEMBER_SQL = "UPDATE members SET updated_at = ? WHERE member_id = ?";',
-  "INDEX.md>packages/web/public/group.js:6656":
+  "INDEX.md>packages/web/public/group.js:6658":
     'h("dd", { text: fmtDateTime(member.updated_at) }),',
   "INDEX.md>test/e2e/group-workbench.spec.ts:4746":
     'test("成员档案的时刻：换技能与换执行器算不算档案变了", async ({ page }) => {',
@@ -1882,17 +1882,17 @@ const SNAP: Record<string, string> = {
     'it("U2 PATCH 改名 + 端点 + 启停：变了三格，钟一毫秒不许动", async () => {',
   "0088-plugin-registration-clock-never-reached-the-ui.md>packages/hub/test/plugins/service.test.ts:668":
     'it("U3 探测落 last_probe_json：那一格归 probed_at，登记钟不许陪着动", async () => {',
-  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:7557":
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:7559":
     'if (state.plugins.some((p) => p.plugin_id === id)) return "plugins";',
-  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:7759":
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:7761":
     "function renderPluginSettings(view) {",
-  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:7808":
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:7810":
     "text: `安装于 ${fmtDateTime(plugin.installed_at)}`,",
   "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:81":
     'value ? new Date(value).toLocaleString("zh-CN", { hour12: false }) : "—";',
   "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:956":
     'history.replaceState(null, "", hash);',
-  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:9721":
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:9723":
     'else if (route === "settings") setRoute(route, decoded);',
   "0088-plugin-registration-clock-never-reached-the-ui.md>test/e2e/group-workbench.spec.ts:5053":
     'test("插件登记的钟：安装那一刻上界面且此后不再漂移", async ({ page }) => {',
@@ -1930,7 +1930,7 @@ const SNAP: Record<string, string> = {
     "installed_at: z.number().int(),",
   "INDEX.md>packages/hub/src/plugins/service.ts:218":
     '"installed_at, last_probe_json) VALUES (?, ?, ?, ?, ?, 1, ?, NULL)";',
-  "INDEX.md>packages/web/public/group.js:7808":
+  "INDEX.md>packages/web/public/group.js:7810":
     "text: `安装于 ${fmtDateTime(plugin.installed_at)}`,",
   "INDEX.md>test/e2e/group-workbench.spec.ts:5053":
     'test("插件登记的钟：安装那一刻上界面且此后不再漂移", async ({ page }) => {',
@@ -1964,15 +1964,15 @@ const SNAP: Record<string, string> = {
     'it("U4 PATCH 群：别的格子随便动，钟一毫秒不许动", async () => {',
   "0089-join-clock-never-reached-the-seat-rows.md>packages/hub/test/groups/service.test.ts:936":
     'it("U5 招聘即上岗 + 归档成员：INSERT 挂 nowMs，归档连陪跑都不许", async () => {',
-  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:7344":
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:7346":
     'const seatLabels = { cos: "特助席", member: "普通席" };',
-  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:7650":
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:7652":
     '{ class: "card", id: "group-seats" },',
-  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:7661":
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:7663":
     "text: `${roleName(seat.role_id)} · ${seatLabels[seat.seat]} · 入群于 ${fmtDateTime(seat.joined_at)}`,",
   "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:80":
     "const fmtDateTime = (value) =>",
-  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:9721":
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:9723":
     'else if (route === "settings") setRoute(route, decoded);',
   "0089-join-clock-never-reached-the-seat-rows.md>test/e2e/group-workbench.spec.ts:5234":
     'test("入群时刻的钟：席位行读出服务端那一枚 joined_at，拉人改名都不许碰", async ({',
@@ -2010,14 +2010,83 @@ const SNAP: Record<string, string> = {
     "const seatParams: unknown[] = [gid, memberId, o.req.role_id, o.nowMs];",
   "INDEX.md>packages/hub/test/groups/service.test.ts:851":
     'it("U1 建群：特助席与成员席的钟都是建群这一次 nowMs", async () => {',
-  "INDEX.md>packages/web/public/group.js:7661":
+  "INDEX.md>packages/web/public/group.js:7663":
     "text: `${roleName(seat.role_id)} · ${seatLabels[seat.seat]} · 入群于 ${fmtDateTime(seat.joined_at)}`,",
-  "INDEX.md>packages/web/public/group.js:9721":
+  "INDEX.md>packages/web/public/group.js:9723":
     'else if (route === "settings") setRoute(route, decoded);',
   "INDEX.md>test/e2e/group-workbench.spec.ts:5234":
     'test("入群时刻的钟：席位行读出服务端那一枚 joined_at，拉人改名都不许碰", async ({',
   "INDEX.md>test/e2e/group-workbench.spec.ts:5345":
     'await expect(seatRow("特助").locator("small")).toContainText(',
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/contracts/src/asset.ts:29":
+    "size_bytes: z.number().int().nonnegative(),",
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/hub/resources/migrations/0012_assets.sql:20":
+    "size_bytes INTEGER NOT NULL,",
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/hub/src/assets/service.ts:113":
+    "const size = options.data.byteLength;",
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/hub/src/assets/service.ts:115":
+    'if (size > MAX_ASSET_BYTES) return invalid("资产内容不能超过 20MB。");',
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/hub/src/assets/service.ts:63":
+    '"INSERT INTO assets (asset_id, purpose, mime, size_bytes, sha256, data, created_at) " +',
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/hub/src/assets/service.ts:78":
+    "size_bytes: Number(row.size_bytes),",
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/hub/src/http/catalog.ts:217":
+    'router.add("POST /api/v1/assets", async ({ deps, req }) => {',
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/hub/src/http/server.ts:71":
+    "export const MAX_BODY_BYTES = 64 * 1024;",
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/hub/test/assets/service.test.ts:184":
+    'describe("asset size_bytes caliber (0090)", () => {',
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/hub/test/assets/service.test.ts:185":
+    'it("U1: the view reads the exact byte length of the uploaded bytes", async () => {',
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/hub/test/assets/service.test.ts:201":
+    'it("U2: a dedup hit returns the same size reading, not the caller\'s", async () => {',
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/hub/test/assets/service.test.ts:228":
+    'it("U3: the stored row\'s size matches the BLOB it reads back", async () => {',
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:293":
+    '$("#toastRegion").append(item);',
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:6381":
+    "async function uploadAssetBase64(file, purpose) {",
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:6424":
+    "`头像图片已上传（${fmtBytes(asset.asset.size_bytes)}），点保存按钮生效。`,",
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:6462":
+    'text: "文件先以 base64 上传到 assets，再由 Hub 解析并登记为文档。最大 20 MB。",',
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:6481":
+    "toast(`文档已导入（${fmtBytes(asset.asset.size_bytes)}）`);",
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:9756":
+    "function fmtBytes(size) {",
+  "0090-upload-receipt-size-never-read-by-the-ui.md>test/e2e/group-workbench.spec.ts:5444":
+    'test("上传回执的大小：头像与导入都读出服务端那一枚 size_bytes", async ({',
+  "0090-upload-receipt-size-never-read-by-the-ui.md>test/e2e/group-workbench.spec.ts:5465":
+    'await page.route("**/api/v1/assets", async (route) => {',
+  "0090-upload-receipt-size-never-read-by-the-ui.md>test/e2e/group-workbench.spec.ts:5493":
+    'await expect(page.getByText("头像图片已上传（")).toHaveCount(0);',
+  "0090-upload-receipt-size-never-read-by-the-ui.md>test/e2e/group-workbench.spec.ts:5526":
+    "// 线 1：服务端那一枚就在返回体里，且是这次传进去的字节数（钉具体值）。",
+  "0090-upload-receipt-size-never-read-by-the-ui.md>test/e2e/group-workbench.spec.ts:5531":
+    'await expect(page.locator("#toastRegion")).toContainText(',
+  "0090-upload-receipt-size-never-read-by-the-ui.md>test/e2e/group-workbench.spec.ts:5535":
+    "// 线 3：换一份字节再传，且响应那一枚被改成与 file.size（34）无关的读数 ——",
+  "0090-upload-receipt-size-never-read-by-the-ui.md>test/e2e/group-workbench.spec.ts:5561":
+    "// 线 4：导入真落地（201），且响应那一枚是被改写的读数（与 file.size 无关）。",
+  "0090-upload-receipt-size-never-read-by-the-ui.md>test/e2e/group-workbench.spec.ts:5593":
+    "// 线 5：完成句子里的大小 == 响应那一枚、按 KB 档渲染（fmtBytes 的 KB 分支目击者）。",
+  "INDEX.md>packages/contracts/src/asset.ts:29":
+    "size_bytes: z.number().int().nonnegative(),",
+  "INDEX.md>packages/hub/src/assets/service.ts:113":
+    "const size = options.data.byteLength;",
+  "INDEX.md>packages/hub/src/http/catalog.ts:217":
+    'router.add("POST /api/v1/assets", async ({ deps, req }) => {',
+  "INDEX.md>packages/hub/src/http/server.ts:71":
+    "export const MAX_BODY_BYTES = 64 * 1024;",
+  "INDEX.md>packages/hub/test/assets/service.test.ts:184":
+    'describe("asset size_bytes caliber (0090)", () => {',
+  "INDEX.md>packages/web/public/group.js:6424":
+    "`头像图片已上传（${fmtBytes(asset.asset.size_bytes)}），点保存按钮生效。`,",
+  "INDEX.md>packages/web/public/group.js:6481":
+    "toast(`文档已导入（${fmtBytes(asset.asset.size_bytes)}）`);",
+  "INDEX.md>packages/web/public/group.js:9756": "function fmtBytes(size) {",
+  "INDEX.md>test/e2e/group-workbench.spec.ts:5444":
+    'test("上传回执的大小：头像与导入都读出服务端那一枚 size_bytes", async ({',
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {

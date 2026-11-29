@@ -6420,7 +6420,9 @@ function avatarImagePicker() {
         slot.value = assetId;
         const seed = form.querySelector('input[name="avatar_seed"]');
         if (seed) seed.value = "";
-        toast("头像图片已上传，点保存按钮生效。");
+        toast(
+          `头像图片已上传（${fmtBytes(asset.asset.size_bytes)}），点保存按钮生效。`,
+        );
       } catch (error) {
         toast(errorMessage(error), true);
       }
@@ -6476,7 +6478,7 @@ async function importDocument() {
       await loadAuxiliary();
       renderList();
       renderMain();
-      toast("文档已导入");
+      toast(`文档已导入（${fmtBytes(asset.asset.size_bytes)}）`);
     },
   });
 }
@@ -9746,3 +9748,12 @@ async function boot() {
   void connectStream();
 }
 boot();
+// 0090：asset.size_bytes 由 putAsset 按 data.byteLength 写真、并随 POST /assets 返回体
+// 一路送到浏览器，界面却一次也没读过它。补进两处上传回执 —— 读的是服务端那一枚，
+// 不是浏览器手里的 file.size：两者不等时该看见的是库里存下的那一枚。
+// 档位只到 KB：POST 走 JSON，请求体被 server 的 MAX_BODY_BYTES=64KB 卡死，
+// 浏览器一侧永远传不出 MB 级资产，MB 档是从这里出不去的死格。
+function fmtBytes(size) {
+  if (size < 1024) return `${size} B`;
+  return `${Math.round(size / 1024)} KB`;
+}

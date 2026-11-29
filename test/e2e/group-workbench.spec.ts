@@ -5437,3 +5437,164 @@ test("入群时刻的钟：席位行读出服务端那一枚 joined_at，拉人�
 
   expectNoBrowserErrors(browserErrors);
 });
+
+// 0090：asset.size_bytes 服务端一直按上传字节数真写、并随 POST /assets 返回体送到
+// 浏览器，界面却一次也没读过它。这发钉两处上传回执：选图/导入那一刻，回执句子里的
+// 大小必须就是响应那一枚（线 3/线 5 把响应里的读数改成另一个值来证明这一点）。
+test("上传回执的大小：头像与导入都读出服务端那一枚 size_bytes", async ({
+  page,
+}) => {
+  const browserErrors = watchBrowserErrors(page);
+  // 每次上传各用一份独有字节：内容寻址去重会让共用字节的用例互相顶掉 created 读数，
+  // 而且同尺寸的两次回执在文本上分不开——线 3 的目击者必须是它自己那一句。
+  const avatarBytes = Buffer.from("round410-avatar-pixel-bytes");
+  const avatarBytes2 = Buffer.from("round410-avatar-pixel-bytes-second");
+  // 导入用 KB 档字节：头像两发走 B 档，导入这一发替 fmtBytes 的 KB 分支挣一个真目击者。
+  const importBytes = Buffer.from("round410-import-".padEnd(1970, "·"), "utf8");
+  const sizeText = (n: number) => `${n} B`;
+  // 线 3 / 线 5 的注入：把这两发响应体里的 size_bytes 改成与 file.size 无关的读数。
+  // 浏览器手里的 file.size 与响应那一枚在诚实字节上恒等（base64 逐字节还原），
+  // 不改开一刀就永远分不出界面读的是哪一边 —— 把 `asset.asset.size_bytes` 换成
+  // `file.size` 这种等价替换会一路绿穿。
+  const shownSize2 = 777; // 第二发头像：file.size 是 34，响应被改成 777
+  const shownImport = 12345; // 导入那发：file.size 约 3.9KB，响应被改成 12345
+  const shown = new Map([
+    [avatarBytes2.toString("base64"), shownSize2],
+    [importBytes.toString("base64"), shownImport],
+  ]);
+  await page.route("**/api/v1/assets", async (route) => {
+    const post = route.request().postData() ?? "";
+    const hit = [...shown].find(([marker]) => post.includes(marker));
+    if (hit === undefined) return route.fallback();
+    const response = await route.fetch();
+    const body = JSON.parse(await response.text()) as {
+      asset: { size_bytes: number };
+    };
+    body.asset.size_bytes = hit[1];
+    const headers: Record<string, string> = {};
+    for (const [name, value] of Object.entries(response.headers())) {
+      // 长度与编码由 fulfill 重算，沿用响应原值会让浏览器按旧长度截断改写后的体。
+      if (
+        !["content-length", "content-encoding", "transfer-encoding"].includes(
+          name,
+        )
+      )
+        headers[name] = value;
+    }
+    await route.fulfill({
+      status: response.status(),
+      headers,
+      body: JSON.stringify(body),
+    });
+  });
+
+  await page.goto(`${webOrigin}/`);
+  // 线 0：什么还没传时，回执句子压根不存在——防渲染条件写成恒真（0086 的 M5）。
+  await expect(page.getByText("头像图片已上传（")).toHaveCount(0);
+  await expect(page.getByText("文档已导入（")).toHaveCount(0);
+
+  // 行动：成员头像表单选图 —— 上传真发 POST /assets，返回体里就有那一枚 size_bytes。
+  await page.getByRole("button", { name: "设置", exact: true }).click();
+  await page
+    .locator("[data-member-row]")
+    .filter({ has: page.locator("strong", { hasText: /^产品经理$/ }) })
+    .click();
+  const avatarForm = page.locator("form").filter({
+    has: page.getByRole("button", { name: "更新头像", exact: true }),
+  });
+  await expect(avatarForm).toBeVisible();
+
+  const avatarUpload = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === "/api/v1/assets",
+  );
+  const chooserPromise = page.waitForEvent("filechooser");
+  await avatarForm
+    .getByRole("button", { name: "上传图片作为头像", exact: true })
+    .click();
+  const chooser = await chooserPromise;
+  await chooser.setFiles({
+    name: "avatar-410.png",
+    mimeType: "image/png",
+    buffer: avatarBytes,
+  });
+  const avatarBody = (await (await avatarUpload).json()) as {
+    created: boolean;
+    asset: { size_bytes: number };
+  };
+  // 线 1：服务端那一枚就在返回体里，且是这次传进去的字节数（钉具体值）。
+  expect(avatarBody.created).toBe(true);
+  expect(avatarBody.asset.size_bytes).toBe(avatarBytes.length);
+
+  // 线 2：回执句子里的大小 == 响应那一枚（DOM 读的是服务端字段，不是 file.size）。
+  await expect(page.locator("#toastRegion")).toContainText(
+    `头像图片已上传（${sizeText(avatarBody.asset.size_bytes)}），点保存按钮生效。`,
+  );
+
+  // 线 3：换一份字节再传，且响应那一枚被改成与 file.size（34）无关的读数 ——
+  // 回执大小必须跟着响应走。界面若改读 file.size，这句就停在「34 B」当场红。
+  const secondUpload = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === "/api/v1/assets",
+  );
+  const secondChooser = page.waitForEvent("filechooser");
+  await avatarForm
+    .getByRole("button", { name: "上传图片作为头像", exact: true })
+    .click();
+  await (await secondChooser).setFiles({
+    name: "avatar-410b.png",
+    mimeType: "image/png",
+    buffer: avatarBytes2,
+  });
+  const secondBody = (await (await secondUpload).json()) as {
+    created: boolean;
+    asset: { size_bytes: number };
+  };
+  expect(secondBody.created).toBe(true);
+  expect(secondBody.asset.size_bytes).toBe(shownSize2);
+  await expect(page.locator("#toastRegion")).toContainText(
+    `头像图片已上传（${sizeText(secondBody.asset.size_bytes)}），点保存按钮生效。`,
+  );
+
+  // 线 4：导入真落地（201），且响应那一枚是被改写的读数（与 file.size 无关）。
+  // 行动：文档中心导入 —— 那一次「上传并导入」先传 assets 再导入，两个响应一起等。
+  // wait 注册必须在动作前面，所以线 4 的注释也提到注册前面：R7（导入不发
+  // /documents/import）红在 imported 那发 wait 的注册行上，归因按注释段认线。
+  await page.goto(`${webOrigin}/#/documents`);
+  await page.getByRole("button", { name: "导入", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "导入文档" });
+  await expect(dialog).toBeVisible();
+  const importUpload = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === "/api/v1/assets",
+  );
+  const imported = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === "/api/v1/documents/import",
+  );
+  // 导入弹窗的 onSubmit 直接读 input.files，不弹系统选择器 ⇒ 直接喂文件再点一次。
+  await dialog.locator('input[type="file"]').setInputFiles({
+    name: "round410.txt",
+    mimeType: "text/plain",
+    buffer: importBytes,
+  });
+  await dialog.getByRole("button", { name: "上传并导入", exact: true }).click();
+  const importBody = (await (await importUpload).json()) as {
+    created: boolean;
+    asset: { size_bytes: number };
+  };
+  expect(importBody.created).toBe(true);
+  expect(importBody.asset.size_bytes).toBe(shownImport);
+  expect((await imported).status()).toBe(201);
+  // 线 5：完成句子里的大小 == 响应那一枚、按 KB 档渲染（fmtBytes 的 KB 分支目击者）。
+  // 12345 B 是注入值：界面若改读 file.size（3924）会渲染「4 KB」，这句等不到。
+  await expect(page.locator("#toastRegion")).toContainText(
+    `文档已导入（${Math.round(importBody.asset.size_bytes / 1024)} KB）`,
+  );
+
+  expectNoBrowserErrors(browserErrors);
+});

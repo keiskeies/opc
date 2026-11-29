@@ -2,7 +2,7 @@
 
 ## 1. 一句话
 
-契约 `groupMemberViewSchema` 的 `joined_at`（`packages/contracts/src/group.ts:52`，库侧 NOT NULL `packages/hub/resources/migrations/0014_groups.sql:39`）由服务端在「坐进席位那一刻」真写：建群成员席（`packages/hub/src/groups/service.ts:447`）、建群特助席（`packages/hub/src/groups/service.ts:434`）、拉人进群（`packages/hub/src/groups/service.ts:615`）、招聘即落座（`packages/hub/src/members/service.ts:676`）四个 INSERT 站点各挂各的 `nowMs`，此外没有任何 UPDATE 路径 —— 席位只有一个出口 `DELETE_SEAT_SQL`（`packages/hub/src/groups/service.ts:182`），移出再拉回是「删行 + 新行挂新钟」。列表侧早就认它：席位排序 `ORDER BY seat, joined_at, member_id`（`packages/hub/src/groups/service.ts:214`）。而群设置席位卡的每一行只渲染 `角色名 · 席次` —— 同一行已经在渲染服务端字段，独缺这一枚。补渲染一截「· 入群于 …」（`packages/web/public/group.js:7661`，行内改一行、行数不变）。
+契约 `groupMemberViewSchema` 的 `joined_at`（`packages/contracts/src/group.ts:52`，库侧 NOT NULL `packages/hub/resources/migrations/0014_groups.sql:39`）由服务端在「坐进席位那一刻」真写：建群成员席（`packages/hub/src/groups/service.ts:447`）、建群特助席（`packages/hub/src/groups/service.ts:434`）、拉人进群（`packages/hub/src/groups/service.ts:615`）、招聘即落座（`packages/hub/src/members/service.ts:676`）四个 INSERT 站点各挂各的 `nowMs`，此外没有任何 UPDATE 路径 —— 席位只有一个出口 `DELETE_SEAT_SQL`（`packages/hub/src/groups/service.ts:182`），移出再拉回是「删行 + 新行挂新钟」。列表侧早就认它：席位排序 `ORDER BY seat, joined_at, member_id`（`packages/hub/src/groups/service.ts:214`）。而群设置席位卡的每一行只渲染 `角色名 · 席次` —— 同一行已经在渲染服务端字段，独缺这一枚。补渲染一截「· 入群于 …」（`packages/web/public/group.js:7663`，行内改一行、行数不变）。
 
 服务端一个字节没动 —— 五发单测钉的是 HEAD 已有的写入口径，这一轮对服务端做的是**把口径固化成断言**，不是加行为（§7 红探针把这句话变成读数）。
 
@@ -20,7 +20,7 @@ triage 剩一枚真候选：`assetViewSchema :: size_bytes`。其余 11 条照�
 
 ## 4. 落地
 
-- 渲染 +0 行：席位行 small 那一串追加 ` · 入群于 ${fmtDateTime(seat.joined_at)}`（`packages/web/public/group.js:7661`），复用全站格式化器 `fmtDateTime`（`packages/web/public/group.js:80`，只到秒）。无新契约字段、无新迁移、无新 CSS（沿用同卡 `.setting-copy small`）。行数 9748 → 9748，纯行内改写一行 —— 这也是 §7 重钉空手而归的原因。
+- 渲染 +0 行：席位行 small 那一串追加 ` · 入群于 ${fmtDateTime(seat.joined_at)}`（`packages/web/public/group.js:7663`），复用全站格式化器 `fmtDateTime`（`packages/web/public/group.js:80`，只到秒）。无新契约字段、无新迁移、无新 CSS（沿用同卡 `.setting-copy small`）。行数 9748 → 9748，纯行内改写一行 —— 这也是 §7 重钉空手而归的原因。
 - 服务端 0 行：见 §1 末。五发单测（U1–U5，`packages/hub/test/groups/service.test.ts:851`、`:869`、`:888`、`:919`、`:936`）在 HEAD 字节上照绿 —— 由红探针实测，不是叙述（§7）。
 
 ## 5. 判据：五发单测 + 一条六段线，每根判自己那一次动作
@@ -50,7 +50,7 @@ e2e 一发（`test/e2e/group-workbench.spec.ts:5234`），全程真 UI、自己�
 
 - **SSE 掐断**（`test/e2e/group-workbench.spec.ts:5244`）：不掐，「拉完/改完不重载就看不见」那几根线会被后台推送替打（0087/0088 同款口径）。
 - **尺子自证**（`settlePastSecond` 在 `test/e2e/group-workbench.spec.ts:5338`）：`fmtDateTime` 只到秒，等过被测对象的分辨率，再用 `not.toBe` 把「这把尺此刻分得开」钉成断言。
-- **重载后不许补导航**：线 3 第一版是 `page.reload()` 之后手动点「设置 → 群组 → 行」进格 —— 于是首屏认领那条接线（`packages/web/public/group.js:9721`）根本不被判据消费，C3 剪线实测存活（§6）。改成 reload 后直接断 `.page-header h2` 就是群标题：认领断了就落在成员总览，第一发断言即红。这与 0088 §5「`goto` 同文档导航 ⇒ boot 一次也不跑」是同一家族的第二种形状 —— 那一轮坏在 reload 没真 reload，这一轮坏在真 reload 了、判据却把 reload 后的状态丢掉重新导航。**「做过 reload」不等于「判据读的是 reload 后的状态」。**
+- **重载后不许补导航**：线 3 第一版是 `page.reload()` 之后手动点「设置 → 群组 → 行」进格 —— 于是首屏认领那条接线（`packages/web/public/group.js:9723`）根本不被判据消费，C3 剪线实测存活（§6）。改成 reload 后直接断 `.page-header h2` 就是群标题：认领断了就落在成员总览，第一发断言即红。这与 0088 §5「`goto` 同文档导航 ⇒ boot 一次也不跑」是同一家族的第二种形状 —— 那一轮坏在 reload 没真 reload，这一轮坏在真 reload 了、判据却把 reload 后的状态丢掉重新导航。**「做过 reload」不等于「判据读的是 reload 后的状态」。**
 
 ## 6. 变异机：15 根真线 + 1 控制组，逐线点名各有目击者
 
@@ -58,8 +58,8 @@ e2e 一发（`test/e2e/group-workbench.spec.ts:5234`），全程真 UI、自己�
 
 - 落库侧：joined_at **没有任何 UPDATE 路径**，「顺手推钟」在 0088 是改既有 UPDATE 的 SET 清单，这里只能是拼接一条推钟语句 —— S5（PATCH 群时把全群席位推走一天）⇒ U4 + 线 4；S6（归档成员时把 TA 的席位推走一天）⇒ U5。S1–S4 是四个 INSERT 站点各坐进固定纪元（1970）⇒ U2/U3、U1、U1、U5。插入值整体错位时 DOM 判据与对照组读的是同一格库值、一起错，界面分不出来 —— 那是单测的职责面（0088 的 S1–S4 同理）。
 - 渲染侧：R1 那一截不渲染 / R2 标签换成「入职于」/ R4 共用格式化器退化成只到日 ⇒ 线 1；R3 拿渲染那一刻当入群钟 ⇒ 实测杀在**线 3** 而非线 1 —— 线 1 的渲染与断言常落在同一秒内，读错钟在渲染当下分不开；重载天然把它和 addedAt 拉开一秒以上，差值才露出来。照实记归因表。
-- 客户端：C1 拉人不重拉状态 ⇒ 线 2；C2 保存群资料不重拉 ⇒ 线 4；C3 首屏认领剪掉 ⇒ 线 3（见下）；C4 移出不重拉 ⇒ 线 5；C6 席位卡换掉锚 id（`packages/web/public/group.js:7650`，判据全挂在 `#group-seats` 上）⇒ 线 1，证明锚不是装饰；C5（特助席的席位文案 `packages/web/public/group.js:7344`）控制组如预期 SURVIVED。
-- **C3 第一发存活，判据真缺陷**。第一版机器 15/16：C3 剪掉 `packages/web/public/group.js:9721` 的认领行后 e2e 照绿 —— 原因不是「boot 与 hashchange 互为替身」那类结构论证，而是 §5 第三条的判据缺陷：线 3 在 reload 后手动点导航，剪掉的接线不在判据的因果链上。修判据（不剪产品字节）后**整机在最终字节上重跑**，C3 死在线 3。0088 家法「结构上不存在专属变异体的论证，必须先证明那条路径真的会被走到」这一轮的镜像教训是：**判据自称走过的路径，也必须证明它真的在读。**
+- 客户端：C1 拉人不重拉状态 ⇒ 线 2；C2 保存群资料不重拉 ⇒ 线 4；C3 首屏认领剪掉 ⇒ 线 3（见下）；C4 移出不重拉 ⇒ 线 5；C6 席位卡换掉锚 id（`packages/web/public/group.js:7652`，判据全挂在 `#group-seats` 上）⇒ 线 1，证明锚不是装饰；C5（特助席的席位文案 `packages/web/public/group.js:7346`）控制组如预期 SURVIVED。
+- **C3 第一发存活，判据真缺陷**。第一版机器 15/16：C3 剪掉 `packages/web/public/group.js:9723` 的认领行后 e2e 照绿 —— 原因不是「boot 与 hashchange 互为替身」那类结构论证，而是 §5 第三条的判据缺陷：线 3 在 reload 后手动点导航，剪掉的接线不在判据的因果链上。修判据（不剪产品字节）后**整机在最终字节上重跑**，C3 死在线 3。0088 家法「结构上不存在专属变异体的论证，必须先证明那条路径真的会被走到」这一轮的镜像教训是：**判据自称走过的路径，也必须证明它真的在读。**
 - 只剩 **线 0 是声明的守卫线**（◆）：「入群于」只存在于席位行模板内部，会话视图恒没有它 —— 恒真形状在判据面上无从构造专属变异体（R1/C6 剪掉行或容器时线 0 照绿，这是它该有的样子）。它承重的方式是守住「这一截不泄漏到席位卡之外」这条边界。
 - 硬门沿用：退非零但输出里没有任何测试计数 ⇒ INDETERMINATE 停机；KILLED 但归因「未归类」⇒ 当场停机。
 

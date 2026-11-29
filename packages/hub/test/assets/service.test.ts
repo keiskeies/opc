@@ -178,3 +178,73 @@ describe("content-addressed assets", () => {
     ).toMatchObject({ ok: false });
   });
 });
+
+// 0090：size_bytes 的口径钉 —— 服务端一直按上传字节数真写，UI 却一次也没读过它。
+// 这三发在 HEAD 字节上就绿（服务端零改动），本轮对服务端做的是把口径固化成断言。
+describe("asset size_bytes caliber (0090)", () => {
+  it("U1: the view reads the exact byte length of the uploaded bytes", async () => {
+    const { q } = world();
+    const bytes = new Uint8Array([1, 2, 3, 4, 5, 6, 7]);
+    const put = await putAsset(q, {
+      purpose: "attachment",
+      mime: "application/octet-stream",
+      data: bytes,
+      nowMs: NOW,
+      newId: () => "size-u1",
+    });
+    expect(put).toMatchObject({ ok: true, created: true });
+    const asset = (put as { asset: { size_bytes: number } }).asset;
+    expect(asset.size_bytes).toBe(7);
+    expect(asset.size_bytes).toBe(bytes.byteLength);
+  });
+
+  it("U2: a dedup hit returns the same size reading, not the caller's", async () => {
+    const { q } = world();
+    const bytes = new Uint8Array([9, 9, 9, 9, 9]);
+    const first = await putAsset(q, {
+      purpose: "avatar",
+      mime: "image/png",
+      data: bytes,
+      nowMs: NOW,
+      newId: () => "size-u2",
+    });
+    const again = await putAsset(q, {
+      purpose: "avatar",
+      mime: "image/png",
+      data: new Uint8Array(bytes),
+      nowMs: NOW + 1,
+      newId: () => "must-not-be-inserted",
+    });
+    expect(first).toMatchObject({ ok: true, created: true });
+    expect(again).toMatchObject({ ok: true, created: false });
+    const a = (first as { asset: { size_bytes: number } }).asset;
+    const b = (again as { asset: { asset_id: string; size_bytes: number } })
+      .asset;
+    expect(b.asset_id).toBe("size-u2");
+    expect(b.size_bytes).toBe(a.size_bytes);
+    expect(b.size_bytes).toBe(5);
+  });
+
+  it("U3: the stored row's size matches the BLOB it reads back", async () => {
+    const { q, db } = world();
+    const bytes = new Uint8Array(300);
+    for (let i = 0; i < bytes.length; i += 1) bytes[i] = i % 251;
+    const put = await putAsset(q, {
+      purpose: "import-source",
+      mime: "text/plain",
+      data: bytes,
+      nowMs: NOW,
+      newId: () => "size-u3",
+    });
+    expect(put).toMatchObject({ ok: true, created: true });
+    const view = (put as { asset: { size_bytes: number } }).asset;
+    const stored = getAsset(db, "size-u3");
+    expect(stored?.data.byteLength).toBe(bytes.byteLength);
+    expect(view.size_bytes).toBe(stored?.data.byteLength);
+    expect(
+      db
+        .prepare("SELECT size_bytes FROM assets WHERE asset_id = 'size-u3'")
+        .get(),
+    ).toEqual({ size_bytes: 300 });
+  });
+});
