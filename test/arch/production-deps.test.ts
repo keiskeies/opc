@@ -379,6 +379,13 @@ describe("运行期夹具名单本身", () => {
       // ⚠ 成立条件是【取材根还锁在 packages/web/public】：哪天扩到仓库根或扫 hub/src，
       //    这一格作废、搬去 NEEDS。
       "dom-id-pointer.test.ts",
+      // 0098 新增（dom-id-orphan 守卫，0094 的镜像）。readdirSync 两处：造法面读
+      // packages/web/public 的 .html/.js（id 属性与 h() 字面量）、读法面读 public 的
+      // .css/.js/.html 加 test/e2e 的 .spec.ts（e2e locator 是真读者）⇒ 两根都在
+      // packages/hub/src 之外 ⇒ OUT_OF_SCOPE（与 0094 dom-id-pointer 同格）。
+      // ⚠ 成立条件是【两根都还锁在 web/public 与 test/e2e】：哪天扩到仓库根或扫
+      //    hub/src，这一格作废、搬去 NEEDS。
+      "dom-id-orphan.test.ts",
       // 0095 新增（css-class-pointer 守卫）。readdirSync 两处：顶层 public/*.js（类名写）
       // 与递归 public/**/*.css（类名消费者，含 vendor）⇒ 全在 packages/web/public 之下，
       // 走不到 packages/hub/src ⇒ OUT_OF_SCOPE（与 0094 dom-id-pointer 同格）。

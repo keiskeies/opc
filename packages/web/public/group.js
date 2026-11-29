@@ -5342,7 +5342,6 @@ function renderDocumentEditor(view) {
     "div",
     {
       class: "doc-drawer-body",
-      id: "docDrawer",
     },
     documentAssociations(doc),
     h(
@@ -5539,7 +5538,6 @@ function renderDocumentEditor(view) {
           () =>
             restoreDraft(doc, watermark, title, status, () => repaintPanes?.()),
           "",
-          { id: "docDraftRestore" },
         ),
         button(
           "丢弃草稿",
@@ -5549,7 +5547,6 @@ function renderDocumentEditor(view) {
             renderMain();
           },
           "",
-          { id: "docDraftDiscard" },
         ),
         iconButton("close", "关闭草稿提示", () => draftBar.remove()),
       ),
@@ -7672,7 +7669,7 @@ function renderGroupSettings(view) {
           ),
           h(
             "section",
-            { class: "card", id: "group-danger" },
+            { class: "card" },
             h("h3", { text: "危险操作" }),
             h("p", {
               class: "help",
