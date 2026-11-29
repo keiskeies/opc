@@ -51,7 +51,7 @@ import {
   type Server,
   type ServerResponse,
 } from "node:http";
-import { encodeSseFrame } from "@opc/contracts";
+import { encodeSseFrame, MAX_ASSET_BYTES } from "@opc/contracts";
 import {
   type HubDeps,
   type HubRequest,
@@ -67,8 +67,21 @@ import { BindDecision, defaultBindDecision, LOOPBACK_HOST } from "./bind.js";
  */
 export { LOOPBACK_HOST };
 
-/** 单个请求体的上限。与 contracts 的 MAX_IDEA_CHARS 同量级，留足 JSON 包裹与将来字段。 */
-export const MAX_BODY_BYTES = 64 * 1024;
+/**
+ * 单个请求体的上限 —— 【由契约推导】，不是独立发明的数。
+ *
+ * 为什么不能是一个和契约无关的常量（0091 的病因）：这一层在 schema 与服务之前跑，
+ * 于是它一旦低于「契约允许的最大合法请求」，那条合法请求就【从来没有机会】被判定 ——
+ * 三层各自承诺的 20MB（contracts 的 MAX_ASSET_BYTES、资产服务的「不能超过 20MB」、
+ * 界面的「最大 20 MB」）在这堵墙面前全是空话，用户拿到的是一串字节数的 413。
+ * 旧值 64KB 正是这么来的：注释写着「与 MAX_IDEA_CHARS 同量级」，比的是【最便宜的】
+ * 那个字段，而请求体上限该由【最贵的】那个决定。
+ *
+ * 所以这里取 base64 后的最大合法 data_base64（每 3 字节 → 4 字符）再加 4KB 包裹余量
+ * （字段名、purpose、mime、引号逗号）。超过它的 body 在契约里【不存在合法用法】，
+ * 挡在读取侧仍然成立：OOM 守卫要的是【有界】，见下面 readBody 的注释。
+ */
+export const MAX_BODY_BYTES = Math.ceil(MAX_ASSET_BYTES / 3) * 4 + 4 * 1024;
 
 /**
  * 读请求体，带【字节上限】。

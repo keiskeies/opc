@@ -5598,3 +5598,65 @@ test("上传回执的大小：头像与导入都读出服务端那一枚 size_by
 
   expectNoBrowserErrors(browserErrors);
 });
+
+// 0091：三层都承诺「最大 20 MB」，而传输层曾把请求体卡死在 64KB —— 任何超过 ~48KB
+// 的文件在浏览器与 Hub 之间就折成一条裸 413，schema 与服务端的 20MB 判据压根没被喂到。
+// 墙抬到契约上界之外之后，这发钉两件事：过旧墙尺寸的真上传端到端 201（线 1），
+// 以及回执真按 MB 档渲染（线 2 —— fmtBytes 的 MB 分支此前是「出不去的死格」，
+// 前提随本轮作废，这一发就是它的新目击者）。
+test("超过旧 64KiB 墙的文件能真导入，回执按 MB 档读服务端 size_bytes", async ({
+  page,
+}) => {
+  const browserErrors = watchBrowserErrors(page);
+  // 1.1MB 的 markdown 正文：base64 后约 1.5MB —— 旧墙（64KiB）的 20 倍之外、
+  // 服务 20MB 判据之内、且低于 fmtBytes 用到的取整精度不丢读数的区间。
+  // 内容刻意可解析（逐行 markdown 标题），导入那一步要真登记成文档。
+  const line =
+    "## round411 长文导入行 · 这行存在的唯一理由是撑过旧的 64KiB 传输墙\n";
+  const bigMd = Buffer.from(line.repeat(18_000), "utf8"); // ≈1.19MB
+  expect(bigMd.length).toBeGreaterThan(64 * 1024); // 前提自证：这份材料确实过旧墙
+
+  await page.goto(`${webOrigin}/`);
+  await page.goto(`${webOrigin}/#/documents`);
+  await page.getByRole("button", { name: "导入", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "导入文档" });
+  await expect(dialog).toBeVisible();
+  // 线 1（过旧 64KiB 墙的真上传端到端 201，且 size_bytes 是原始字节数）：
+  // wait 注册在动作前面（R7 教训），所以线注释也提到注册前面 —— 归因按注释段认线。
+  // assets 201 + import 201 两发一起等。
+  const upload = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === "/api/v1/assets",
+  );
+  const imported = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === "/api/v1/documents/import",
+  );
+  await dialog.locator('input[type="file"]').setInputFiles({
+    name: "round411-big.md",
+    mimeType: "text/markdown",
+    buffer: bigMd,
+  });
+  await dialog.getByRole("button", { name: "上传并导入", exact: true }).click();
+  const uploadRes = await upload;
+  // 线 1：修复前这一发是裸 413（readBody 在 schema 之前折掉），修复后必须 201，
+  // 且 size_bytes 就是这份 1.1MB 的原始字节数 —— 不是 base64 长度，不是截断值。
+  expect(uploadRes.status()).toBe(201);
+  const body = (await uploadRes.json()) as {
+    created: boolean;
+    asset: { size_bytes: number };
+  };
+  expect(body.created).toBe(true);
+  expect(body.asset.size_bytes).toBe(bigMd.length);
+  expect((await imported).status()).toBe(201);
+
+  // 线 2：完成句子里的大小按 MB 档渲染（(1.19MB)→「1.2 MB」）。
+  // fmtBytes 若退回两档（删 MB 分支），这句会等来「1218 KB」当场红。
+  await expect(page.locator("#toastRegion")).toContainText(
+    `文档已导入（${(body.asset.size_bytes / (1024 * 1024)).toFixed(1)} MB）`,
+  );
+
+  expectNoBrowserErrors(browserErrors);
+});

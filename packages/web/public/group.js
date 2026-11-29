@@ -9751,9 +9751,11 @@ boot();
 // 0090：asset.size_bytes 由 putAsset 按 data.byteLength 写真、并随 POST /assets 返回体
 // 一路送到浏览器，界面却一次也没读过它。补进两处上传回执 —— 读的是服务端那一枚，
 // 不是浏览器手里的 file.size：两者不等时该看见的是库里存下的那一枚。
-// 档位只到 KB：POST 走 JSON，请求体被 server 的 MAX_BODY_BYTES=64KB 卡死，
-// 浏览器一侧永远传不出 MB 级资产，MB 档是从这里出不去的死格。
+// 0091：档位补回 MB。0090 只写到 KB 的理由是「传输层 64KB 墙让 MB 档成为出不去的
+// 死格」，那一墙本轮抬到契约上界之外，1MB~20MB 的上传真的能走到这一行了 ——
+// 死格判据随前提一起作废，留着少一档就是把 5MB 报成「5120 KB」。
 function fmtBytes(size) {
   if (size < 1024) return `${size} B`;
-  return `${Math.round(size / 1024)} KB`;
+  if (size < 1024 * 1024) return `${Math.round(size / 1024)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
 }

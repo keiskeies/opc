@@ -2,7 +2,7 @@
 
 ## 1. 一句话
 
-契约 `assetViewSchema` 的 `size_bytes`（`packages/contracts/src/asset.ts:29`，库侧 NOT NULL `packages/hub/resources/migrations/0012_assets.sql:20`）由 `putAsset` 按 `data.byteLength` 真写（`packages/hub/src/assets/service.ts:113`）、INSERT 带上这一列（`packages/hub/src/assets/service.ts:63`）、视图整行透出（`packages/hub/src/assets/service.ts:78`），再随 POST `/api/v1/assets`（`packages/hub/src/http/catalog.ts:217`）的返回体一路送到浏览器 —— 而界面两处上传回执（头像上传、文档导入）只报「完了」：HEAD 面 group.js 里 grep `size_bytes` **0 命中**。补渲染两处回执读数（`packages/web/public/group.js:6424`、`packages/web/public/group.js:6481`）与共用的两档格式化器 `fmtBytes`（`packages/web/public/group.js:9756`）。
+契约 `assetViewSchema` 的 `size_bytes`（`packages/contracts/src/asset.ts:29`，库侧 NOT NULL `packages/hub/resources/migrations/0012_assets.sql:20`）由 `putAsset` 按 `data.byteLength` 真写（`packages/hub/src/assets/service.ts:113`）、INSERT 带上这一列（`packages/hub/src/assets/service.ts:63`）、视图整行透出（`packages/hub/src/assets/service.ts:78`），再随 POST `/api/v1/assets`（`packages/hub/src/http/catalog.ts:217`）的返回体一路送到浏览器 —— 而界面两处上传回执（头像上传、文档导入）只报「完了」：HEAD 面 group.js 里 grep `size_bytes` **0 命中**。补渲染两处回执读数（`packages/web/public/group.js:6424`、`packages/web/public/group.js:6481`）与共用的两档格式化器 `fmtBytes`（`packages/web/public/group.js:9757`）。
 
 服务端一个字节没动 —— U1–U3 三发钉的是 HEAD 已有的写入口径，这一轮对服务端做的是**把口径固化成断言**（§7 红探针把这句话变成读数）。
 
@@ -16,12 +16,12 @@ triage 至此**零真候选**：剩下 11 条全是内部主键、权限位或�
 
 服务端写它（按上传字节数）、透它（视图整行）、发它（POST 返回体），字段死在浏览器手里的响应对象上。界面的说法自洽得骗过了所有人：回执说「头像图片已上传」「文档已导入」—— 只是没说上传/导入了**多少**。
 
-旁证是文案与真相的错位：服务端超限口径写 20MB（`packages/hub/src/assets/service.ts:115`），而 POST 走 JSON、请求体先被 64KB 的 body 上限卡死（`packages/hub/src/http/server.ts:71`）—— 界面一侧唯一能暴露「实际多大、离墙多远」的读数就是 `size_bytes`，而它零读者。
+旁证是文案与真相的错位：服务端超限口径写 20MB（`packages/hub/src/assets/service.ts:115`），而 POST 走 JSON、请求体先被一道 64KB 的 body 上限卡死（0091 把那一墙抬到契约上界之外，此前的读数见那轮台账）—— 界面一侧唯一能暴露「实际多大、离墙多远」的读数就是 `size_bytes`，而它零读者。
 
 ## 4. 落地
 
-- 渲染 +11 行：头像回执 HEAD 那行原地 1→3 行（终值 `packages/web/public/group.js:6424`）、导入回执行内改写（`packages/web/public/group.js:6481`）、尾部追加 9 行（注释 + `fmtBytes`，`packages/web/public/group.js:9756`）。行数 9748 → 9759。上传链路 `uploadAssetBase64`（`packages/web/public/group.js:6381`）本来就返回完整响应 `{ok, asset, created}` —— 落点是回执行内改写，零新接线。
-- `fmtBytes` 只有 B/KB 两档。**MB 档是死格，直接删而不是控制组声明**：POST `/assets` 走 JSON，`packages/hub/src/http/server.ts:71` 把整个请求体卡死在 64KB —— 浏览器一侧永远传不出 MB 级资产；20MB 那格就算哪天为真也在非 JSON 的入口，与浏览器无关。判据不写够不到的档位。
+- 渲染 +11 行：头像回执 HEAD 那行原地 1→3 行（终值 `packages/web/public/group.js:6424`）、导入回执行内改写（`packages/web/public/group.js:6481`）、尾部追加 9 行（注释 + `fmtBytes`，`packages/web/public/group.js:9757`）。行数 9748 → 9759。上传链路 `uploadAssetBase64`（`packages/web/public/group.js:6381`）本来就返回完整响应 `{ok, asset, created}` —— 落点是回执行内改写，零新接线。
+- `fmtBytes` 只有 B/KB 两档。**MB 档是死格，直接删而不是控制组声明**：POST `/assets` 走 JSON，server 传输层当时把整个请求体卡死在 64KB —— 浏览器一侧永远传不出 MB 级资产；20MB 那格就算哪天为真也在非 JSON 的入口，与浏览器无关。判据不写够不到的档位。（0091 §4：那一墙抬到契约上界之外后，这一前提连同死格判定一起作废，MB 档已补回并有了自己的目击者。）
 - 服务端 0 行：见 §1 末。三发单测（U1–U3，`packages/hub/test/assets/service.test.ts:185`、`:201`、`:228`）在 HEAD 字节上照绿 —— 红探针实测（§7），不是叙述。
 
 ## 5. 判据：三发单测 + 一条六段线，每根判自己那一次动作
@@ -71,7 +71,7 @@ e2e 一发六段线（`test/e2e/group-workbench.spec.ts:5444`），全程真 UI�
 ## 8. 记下来但没动的
 
 - **响应侧轴闭轴**：余下 11 条候选逐条 triage 完 —— imBinding 的 external_user_id/verified/verified_at/verified_by（内部主键与权限位）、dispatchRule 的 rule_id/target_role_id/target_role_name（规则编辑器未排期）、approvalCardDraft 的 buttons、meetingTurn 的 turn_id、pluginTool 的 input_schema_json、researchCard 的 card_id（后四者无 UI 落点）。真候选 0，自 0087 开张以来这条轴把「响应里有、界面里没」的存量清完；扫描器仍不立门禁（0087 §8 同因）。下一轮候选得换轴找。
-- 导入弹窗帮助文案写「最大 20 MB。」（`packages/web/public/group.js:6462`），而 POST 走 JSON 先撞 64KB 墙（`packages/hub/src/http/server.ts:71`）—— 浏览器侧真实上限远低于文案。本轮不动文案（产品口径；K1 恰好证明判据不读它，改它不需要任何判据陪跑）。
+- 导入弹窗帮助文案写「最大 20 MB。」（`packages/web/public/group.js:6462`），而 POST 走 JSON 先撞传输层那道 64KB 墙 —— 浏览器侧真实上限远低于文案。本轮不动文案（产品口径；K1 恰好证明判据不读它，改它不需要任何判据陪跑）。（0091 追记：墙才是那处文案的实情偏差，抬墙落地后文案与真相终值一致，见 0091 §4。）
 - `fmtBytes` 按 KB 四舍五入（777 B 渲染「1 KB」），小数位口径归产品。
 - 头像 GET 侧的尺寸表达没做 —— 本轮只补写侧回执那一截。
 

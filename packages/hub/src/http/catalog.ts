@@ -223,11 +223,12 @@ export function registerCatalogRoutes(router: EndpointRouter): void {
     if (!parsed.success)
       return invalidBody("资产上传请求非法。", parsed.error.issues);
     const encoded = parsed.data.data_base64;
-    if (
-      !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/u.test(
-        encoded,
-      )
-    ) {
+    // 形状用【线性】正则：字符集 + 至多两枚尾部 '='。旧写法 (?:[A-Za-z0-9+/]{4})*
+    // 的量词组每 4 字符递归一层，实测 4,473,912 字符（≈3.2MB 原始）之上直接
+    // RangeError: Maximum call stack size exceeded —— 传输层抬墙后它会把合法的大上传
+    // 变成 500。「是不是规范 base64」由下面那次往返判定（逐字节，不递归）说了算，
+    // 形状这一关只需把带空白/怪字符的挡在解码之前 —— 往返本身兜住其余一切。
+    if (!/^[A-Za-z0-9+/]*={0,2}$/u.test(encoded)) {
       return invalidBody("data_base64 不是合法 base64。");
     }
     const data = Buffer.from(encoded, "base64");

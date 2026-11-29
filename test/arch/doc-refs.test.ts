@@ -2032,8 +2032,6 @@ const SNAP: Record<string, string> = {
     "size_bytes: Number(row.size_bytes),",
   "0090-upload-receipt-size-never-read-by-the-ui.md>packages/hub/src/http/catalog.ts:217":
     'router.add("POST /api/v1/assets", async ({ deps, req }) => {',
-  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/hub/src/http/server.ts:71":
-    "export const MAX_BODY_BYTES = 64 * 1024;",
   "0090-upload-receipt-size-never-read-by-the-ui.md>packages/hub/test/assets/service.test.ts:184":
     'describe("asset size_bytes caliber (0090)", () => {',
   "0090-upload-receipt-size-never-read-by-the-ui.md>packages/hub/test/assets/service.test.ts:185":
@@ -2052,7 +2050,7 @@ const SNAP: Record<string, string> = {
     'text: "文件先以 base64 上传到 assets，再由 Hub 解析并登记为文档。最大 20 MB。",',
   "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:6481":
     "toast(`文档已导入（${fmtBytes(asset.asset.size_bytes)}）`);",
-  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:9756":
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:9757":
     "function fmtBytes(size) {",
   "0090-upload-receipt-size-never-read-by-the-ui.md>test/e2e/group-workbench.spec.ts:5444":
     'test("上传回执的大小：头像与导入都读出服务端那一枚 size_bytes", async ({',
@@ -2076,17 +2074,71 @@ const SNAP: Record<string, string> = {
     "const size = options.data.byteLength;",
   "INDEX.md>packages/hub/src/http/catalog.ts:217":
     'router.add("POST /api/v1/assets", async ({ deps, req }) => {',
-  "INDEX.md>packages/hub/src/http/server.ts:71":
-    "export const MAX_BODY_BYTES = 64 * 1024;",
   "INDEX.md>packages/hub/test/assets/service.test.ts:184":
     'describe("asset size_bytes caliber (0090)", () => {',
   "INDEX.md>packages/web/public/group.js:6424":
     "`头像图片已上传（${fmtBytes(asset.asset.size_bytes)}），点保存按钮生效。`,",
   "INDEX.md>packages/web/public/group.js:6481":
     "toast(`文档已导入（${fmtBytes(asset.asset.size_bytes)}）`);",
-  "INDEX.md>packages/web/public/group.js:9756": "function fmtBytes(size) {",
+  "INDEX.md>packages/web/public/group.js:9757": "function fmtBytes(size) {",
   "INDEX.md>test/e2e/group-workbench.spec.ts:5444":
     'test("上传回执的大小：头像与导入都读出服务端那一枚 size_bytes", async ({',
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/contracts/src/asset.ts:10":
+    "export const MAX_ASSET_BYTES = 20 * 1024 * 1024;",
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/contracts/src/asset.ts:19":
+    ".max(Math.ceil(MAX_ASSET_BYTES / 3) * 4),",
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/hub/src/assets/service.ts:115":
+    'if (size > MAX_ASSET_BYTES) return invalid("资产内容不能超过 20MB。");',
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/hub/src/http/catalog.ts:231":
+    "if (!/^[A-Za-z0-9+/]*={0,2}$/u.test(encoded)) {",
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/hub/src/http/catalog.ts:235":
+    'if (data.toString("base64") !== encoded)',
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/hub/src/http/server.ts:84":
+    "export const MAX_BODY_BYTES = Math.ceil(MAX_ASSET_BYTES / 3) * 4 + 4 * 1024;",
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/hub/src/http/server.ts:95":
+    "export async function readBody(",
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/hub/test/http/transport-cap.test.ts:109":
+    'describe("传输层上限与契约上界（0091）", () => {',
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/hub/test/http/transport-cap.test.ts:110":
+    'it("墙落在契约最大合法请求之外，且仍是有限数", () => {',
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/hub/test/http/transport-cap.test.ts:121":
+    'it("真 TCP 上传一份过旧 64KiB 墙的资产：201，不是 413", async () => {',
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/hub/test/http/transport-cap.test.ts:142":
+    'it("1.2MB 的中等文件：过墙、入库、回执按 MB 档的原始读数活着", async () => {',
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/hub/test/http/transport-cap.test.ts:160":
+    'it("非法与非规范的 base64 各挡在自己的那道：422，不是 500 也不是 413", async () => {',
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/hub/test/http/transport-cap.test.ts:177":
+    'it("20MB+1 的资产过了传输墙与 schema、由服务端判 422：墙与判据各守各的门", async () => {',
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:6382":
+    'if (file.size > 20 * 1024 * 1024) throw new Error("文件超过 20 MB 上限。");',
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:6462":
+    'text: "文件先以 base64 上传到 assets，再由 Hub 解析并登记为文档。最大 20 MB。",',
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:9757":
+    "function fmtBytes(size) {",
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:9760":
+    "return `${(size / (1024 * 1024)).toFixed(1)} MB`;",
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>test/e2e/group-workbench.spec.ts:5607":
+    'test("超过旧 64KiB 墙的文件能真导入，回执按 MB 档读服务端 size_bytes", async ({',
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>test/e2e/group-workbench.spec.ts:5624":
+    "// 线 1（过旧 64KiB 墙的真上传端到端 201，且 size_bytes 是原始字节数）：",
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>test/e2e/group-workbench.spec.ts:5655":
+    "// 线 2：完成句子里的大小按 MB 档渲染（(1.19MB)→「1.2 MB」）。",
+  "INDEX.md>packages/contracts/src/asset.ts:19":
+    ".max(Math.ceil(MAX_ASSET_BYTES / 3) * 4),",
+  "INDEX.md>packages/hub/src/http/catalog.ts:231":
+    "if (!/^[A-Za-z0-9+/]*={0,2}$/u.test(encoded)) {",
+  "INDEX.md>packages/hub/src/http/catalog.ts:235":
+    'if (data.toString("base64") !== encoded)',
+  "INDEX.md>packages/hub/src/http/server.ts:84":
+    "export const MAX_BODY_BYTES = Math.ceil(MAX_ASSET_BYTES / 3) * 4 + 4 * 1024;",
+  "INDEX.md>packages/hub/src/http/server.ts:95":
+    "export async function readBody(",
+  "INDEX.md>packages/hub/test/http/transport-cap.test.ts:109":
+    'describe("传输层上限与契约上界（0091）", () => {',
+  "INDEX.md>packages/web/public/group.js:6462":
+    'text: "文件先以 base64 上传到 assets，再由 Hub 解析并登记为文档。最大 20 MB。",',
+  "INDEX.md>test/e2e/group-workbench.spec.ts:5607":
+    'test("超过旧 64KiB 墙的文件能真导入，回执按 MB 档读服务端 size_bytes", async ({',
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {
