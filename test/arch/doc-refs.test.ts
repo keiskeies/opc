@@ -2291,6 +2291,48 @@ const SNAP: Record<string, string> = {
     'it("⭐ 0 枚孤儿（26 枚活 symbol 全被 <use> 目标或喂进动态锚点的裸字符串接住）", () => {',
   "INDEX.md>test/arch/icon-orphan.ts:105":
     "export function findOrphanIconSymbols(",
+
+  // ── 0100（契约里「唯一真源」重导出的请求/查询 schema，没有任何路由真的拿它拦过请求体）
+  //  0092–0099 死字节族之外的新格：守的是输入校验有没有落地。登记台账 + INDEX 用到的
+  //  机器可查坐标。⚠ 台账/INDEX 里 `index.ts:437` 是裸基名，4 个同名文件歧义无法机查，
+  //  已改成全路径 packages/contracts/src/index.ts:437；`roles/…` `http/…` 带目录段唯一。
+  "0100-request-schema-declared-but-never-applied-to-a-route.md>packages/contracts/src/role.ts:91":
+    "export const setRoleCharterRequestSchema = z",
+  "0100-request-schema-declared-but-never-applied-to-a-route.md>packages/contracts/src/index.ts:437":
+    "setRoleCharterRequestSchema,",
+  "0100-request-schema-declared-but-never-applied-to-a-route.md>packages/hub/src/http/charter.ts:158":
+    "export async function saveCharterRoute(",
+  "0100-request-schema-declared-but-never-applied-to-a-route.md>packages/hub/src/roles/service.ts:681":
+    "export async function setRoleCharter(",
+  "0100-request-schema-declared-but-never-applied-to-a-route.md>roles/service.ts:187":
+    "* charter_json 在这条里出现但【本文件的 updateRole 不传】—— PATCH 带岗位书",
+  "0100-request-schema-declared-but-never-applied-to-a-route.md>roles/service.ts:681":
+    "export async function setRoleCharter(",
+  "0100-request-schema-declared-but-never-applied-to-a-route.md>http/charter.ts:158":
+    "export async function saveCharterRoute(",
+  "0100-request-schema-declared-but-never-applied-to-a-route.md>test/arch/contract-request-schema.test.ts:88":
+    'it("⭐ checkRoster 返回空串（名单与今天的读数自洽）", () => {',
+  "0100-request-schema-declared-but-never-applied-to-a-route.md>test/arch/contract-request-schema.ts:178":
+    "export function findUnappliedRequestSchemas(",
+  "0100-request-schema-declared-but-never-applied-to-a-route.md>test/arch/contract-request-schema.ts:190":
+    "export const UNAPPLIED_REQUEST_SCHEMA_ROSTER: readonly UnappliedEntry[] = [",
+  // INDEX.md 0100 那条摘要用到的机器可查坐标（声明处 + barrel 重导出 + 两个 hub 落点 + 判据入口 + 名单）。
+  "INDEX.md>packages/contracts/src/role.ts:91":
+    "export const setRoleCharterRequestSchema = z",
+  "INDEX.md>packages/contracts/src/index.ts:437":
+    "setRoleCharterRequestSchema,",
+  "INDEX.md>packages/hub/src/http/charter.ts:158":
+    "export async function saveCharterRoute(",
+  "INDEX.md>packages/hub/src/roles/service.ts:681":
+    "export async function setRoleCharter(",
+  "INDEX.md>roles/service.ts:187":
+    "* charter_json 在这条里出现但【本文件的 updateRole 不传】—— PATCH 带岗位书",
+  "INDEX.md>test/arch/contract-request-schema.test.ts:88":
+    'it("⭐ checkRoster 返回空串（名单与今天的读数自洽）", () => {',
+  "INDEX.md>test/arch/contract-request-schema.ts:178":
+    "export function findUnappliedRequestSchemas(",
+  "INDEX.md>test/arch/contract-request-schema.ts:190":
+    "export const UNAPPLIED_REQUEST_SCHEMA_ROSTER: readonly UnappliedEntry[] = [",
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {

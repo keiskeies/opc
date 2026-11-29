@@ -335,6 +335,12 @@ describe("运行期夹具名单本身", () => {
       // 取材面另一处 topCssFiles 只读 packages/web/public/*.css（锁在 public 之下，
       // 天然到不了 hub/src），排夹具只需接 sourceCorpus 那一条 walk。
       "css-rule-dead.test.ts",
+      // 0100 新增（contract-request-schema 守卫）。consumerCorpus 那处 walk 根是
+      // 【packages/hub/src】、会读文件内容拼子串语料，正踩在探针住址上；已按 WIRED
+      // 第一种接法在 walk 里用 isRuntimeFixture(entry.name) 排除。取材面另一处读
+      // packages/contracts/src/index.ts 单文件（锁在 contracts 之下，到不了 hub/src），
+      // 排夹具只需接 consumerCorpus 那一条 walk。
+      "contract-request-schema.test.ts",
     ]);
     /** walk 的根不含 packages/hub/src，或只收【名字像测试】的文件：短命夹具碰不到。 */
     const OUT_OF_SCOPE = new Set([
