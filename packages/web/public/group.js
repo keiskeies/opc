@@ -1910,7 +1910,6 @@ function applyDocListCollapse() {
   const label = collapsed ? "展开文档列表" : "折叠文档列表";
   toggle.setAttribute("aria-label", label);
   toggle.title = label;
-  toggle.classList.toggle("is-collapsed", collapsed);
 }
 /**
  * 管理视图【挂进】内容区：不再有 iframe，app.js 与工作台同处一份文档，样式隔离靠

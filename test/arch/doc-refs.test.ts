@@ -1308,19 +1308,19 @@ const SNAP: Record<string, string> = {
   // 「同字节换用途拿不到别人的行」与「界面上有生产者」同时失去物证。
   "0074-avatar-upload-never-worked-a-dedupe-key-one-dimension-short-and-a-ui-with-no-uploader.md>packages/hub/src/members/service.ts:268": `"SELECT 1 AS ok FROM assets WHERE asset_id = ? AND purpose = 'avatar'";`,
   "0074-avatar-upload-never-worked-a-dedupe-key-one-dimension-short-and-a-ui-with-no-uploader.md>packages/hub/src/http/people.ts:440": `"SELECT 1 AS ok FROM assets WHERE asset_id = ? AND purpose = 'avatar'";`,
-  "0074-avatar-upload-never-worked-a-dedupe-key-one-dimension-short-and-a-ui-with-no-uploader.md>packages/web/public/group.js:6397":
+  "0074-avatar-upload-never-worked-a-dedupe-key-one-dimension-short-and-a-ui-with-no-uploader.md>packages/web/public/group.js:6396":
     "function avatarImagePicker() {",
   // ── 0075（模板生产者 + 守门的方法维）────────────────────────────────────
   // 每条都是活坐标：按钮/弹窗被摘、INSERT 的 builtin 或展开行被动、hitsUi 升维，
   // 0075 钉的「界面有生产者」「服务端早已承重」「门只看路径」同时失去或改变物证。
   // 末两条是探针三个病因里两处现场的物证：转发函数签名 / 拼接出的空路径段。
-  "0075-template-library-had-a-display-and-no-producer.md>packages/web/public/group.js:4059":
+  "0075-template-library-had-a-display-and-no-producer.md>packages/web/public/group.js:4058":
     'async function backlogMutation(path, method = "PATCH", body) {',
   "0075-template-library-had-a-display-and-no-producer.md>packages/web/public/app.js:2706":
     '"/charter/" + encodeURIComponent(charterRole),',
-  "0075-template-library-had-a-display-and-no-producer.md>packages/web/public/group.js:4318":
+  "0075-template-library-had-a-display-and-no-producer.md>packages/web/public/group.js:4317":
     'button("新建模板", () => templateCreateModal(), "small"),',
-  "0075-template-library-had-a-display-and-no-producer.md>packages/web/public/group.js:8914":
+  "0075-template-library-had-a-display-and-no-producer.md>packages/web/public/group.js:8913":
     "function templateCreateModal() {",
   "0075-template-library-had-a-display-and-no-producer.md>packages/hub/src/http/documents.ts:429":
     "async function createTemplateRoute(",
@@ -1346,15 +1346,15 @@ const SNAP: Record<string, string> = {
     "if (value === null || value === undefined || value === false) continue;",
   "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:140":
     'group: "群",',
-  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:6591":
+  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:6590":
     "(entry) => entry.group_id === id,",
-  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9298":
+  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9297":
     '"data-face": hit.face,',
-  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9299":
+  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9298":
     '"data-id": hit.id,',
-  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9349":
+  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9348":
     "await selectGroup(hit.id);",
-  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9352":
+  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9351":
     'location.href = "/";',
   "0076-search-had-seven-faces-and-six-ui-slots.md>test/e2e/group-workbench.spec.ts:2518":
     'test("全局搜索群命中：徽标是「群」且点击真落到该群会话", async ({ page }) => {',
@@ -1386,13 +1386,13 @@ const SNAP: Record<string, string> = {
     "function retainOlderThan(current, page) {",
   "0077-chat-history-had-a-paging-cursor-and-no-producer.md>packages/web/public/group.js:712":
     "function applyHistoryWindow(id, page) {",
-  "0077-chat-history-had-a-paging-cursor-and-no-producer.md>packages/web/public/group.js:2167":
+  "0077-chat-history-had-a-paging-cursor-and-no-producer.md>packages/web/public/group.js:2166":
     "async function loadMessages(id, markRead) {",
-  "0077-chat-history-had-a-paging-cursor-and-no-producer.md>packages/web/public/group.js:2232":
+  "0077-chat-history-had-a-paging-cursor-and-no-producer.md>packages/web/public/group.js:2231":
     "async function loadOlderMessages(id) {",
-  "0077-chat-history-had-a-paging-cursor-and-no-producer.md>packages/web/public/group.js:2655":
+  "0077-chat-history-had-a-paging-cursor-and-no-producer.md>packages/web/public/group.js:2654":
     "if (state.messagesHasMore) {",
-  "0077-chat-history-had-a-paging-cursor-and-no-producer.md>packages/web/public/group.js:2708":
+  "0077-chat-history-had-a-paging-cursor-and-no-producer.md>packages/web/public/group.js:2707":
     "dataset: { messageId: message.message_id, seq: message.seq_in_conv },",
   "0077-chat-history-had-a-paging-cursor-and-no-producer.md>test/e2e/group-workbench.spec.ts:2585":
     'test("\u4f1a\u8bdd\u5386\u53f2\u7ffb\u9875\uff1a\u6ee1\u4e00\u9875\u540e\u6709\u300c\u67e5\u770b\u66f4\u65e9\u300d\uff0c\u70b9\u51fb\u5e26\u6e38\u6807 prepend \u4e14\u5230\u5e95\u6536\u8d77", async ({',
@@ -1418,19 +1418,19 @@ const SNAP: Record<string, string> = {
     "function chatScrollAnchor(stream) {",
   "0078-background-reload-kept-yanking-the-chat-viewport-back-to-bottom.md>packages/web/public/group.js:770":
     "function applyChatScrollAnchor(stream, anchor) {",
-  "0078-background-reload-kept-yanking-the-chat-viewport-back-to-bottom.md>packages/web/public/group.js:2034":
+  "0078-background-reload-kept-yanking-the-chat-viewport-back-to-bottom.md>packages/web/public/group.js:2033":
     'const chatAnchor = chatScrollAnchor($(".message-stream"));',
-  "0078-background-reload-kept-yanking-the-chat-viewport-back-to-bottom.md>packages/web/public/group.js:2090":
+  "0078-background-reload-kept-yanking-the-chat-viewport-back-to-bottom.md>packages/web/public/group.js:2089":
     'applyChatScrollAnchor($(".message-stream", view), chatAnchor);',
-  "0078-background-reload-kept-yanking-the-chat-viewport-back-to-bottom.md>packages/web/public/group.js:2174":
+  "0078-background-reload-kept-yanking-the-chat-viewport-back-to-bottom.md>packages/web/public/group.js:2173":
     "const scrollAnchor =",
-  "0078-background-reload-kept-yanking-the-chat-viewport-back-to-bottom.md>packages/web/public/group.js:2178":
+  "0078-background-reload-kept-yanking-the-chat-viewport-back-to-bottom.md>packages/web/public/group.js:2177":
     "state.messageLoading = true;",
-  "0078-background-reload-kept-yanking-the-chat-viewport-back-to-bottom.md>packages/web/public/group.js:2209":
+  "0078-background-reload-kept-yanking-the-chat-viewport-back-to-bottom.md>packages/web/public/group.js:2208":
     "if (scrollAnchor === null) stream.scrollTop = stream.scrollHeight;",
-  "0078-background-reload-kept-yanking-the-chat-viewport-back-to-bottom.md>packages/web/public/group.js:2210":
+  "0078-background-reload-kept-yanking-the-chat-viewport-back-to-bottom.md>packages/web/public/group.js:2209":
     "else applyChatScrollAnchor(stream, scrollAnchor);",
-  "0078-background-reload-kept-yanking-the-chat-viewport-back-to-bottom.md>packages/web/public/group.js:2272":
+  "0078-background-reload-kept-yanking-the-chat-viewport-back-to-bottom.md>packages/web/public/group.js:2271":
     "if (stream) stream.scrollTop = stream.scrollHeight - anchorOffset;",
   "0078-background-reload-kept-yanking-the-chat-viewport-back-to-bottom.md>test/e2e/group-workbench.spec.ts:2764":
     'test("会话滚动位置：翻上去读旧史时背景重读留在原地，用户自己的动作照旧跳底", async ({',
@@ -1469,7 +1469,7 @@ const SNAP: Record<string, string> = {
     'request("/backlog?limit=200"),',
   "0079-middle-column-filters-rebuilt-their-own-controls-on-keystroke.md>packages/web/public/group.js:996":
     'request("/documents?limit=100"),',
-  "0079-middle-column-filters-rebuilt-their-own-controls-on-keystroke.md>packages/web/public/group.js:9352":
+  "0079-middle-column-filters-rebuilt-their-own-controls-on-keystroke.md>packages/web/public/group.js:9351":
     'location.href = "/";',
   "0079-middle-column-filters-rebuilt-their-own-controls-on-keystroke.md>test/e2e/group-workbench.spec.ts:3268":
     'test("中栏筛选器：逐字符敲不累加控件、不重复列表，焦点/取值/滚动留在原处", async ({',
@@ -1526,37 +1526,37 @@ const SNAP: Record<string, string> = {
     '"DELETE /api/v1/members/:id/executors/:seq",',
   "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/hub/src/members/service.ts:915":
     '"empty_executor_chain",',
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6848":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6847":
     "function bindExecutorKind(kind, config) {",
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6850":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6849":
     'kind.addEventListener("change", () => {',
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6863":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6862":
     "function skillSettingsRow(skill = {}, remove = null) {",
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6882":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6881":
     'row.append(iconButton("close", remove.label, () => remove.onClick(row)));',
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6887":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6886":
     "function executorSettingsRow(executor, remove = null) {",
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6917":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:6916":
     'row.append(iconButton("close", remove.label, () => remove.onClick(row)));',
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:7089":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:7088":
     'button("添加技能", () => addSkill(), "small"),',
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:7100":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:7099":
     'button("添加执行器", () => addExecutor(), "small"),',
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8432":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8431":
     "skillsEditor.insertBefore(",
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8451":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8450":
     "member.executors.length > 1",
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8469":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8468":
     "const nextSeq = Math.max(0, ...rows.map((el) => Number(el.value))) + 1;",
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8625":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8624":
     "async function updateSkills(event) {",
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8632":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8631":
     '...(note === "" ? {} : { note }),',
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8653":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8652":
     'kind: $("[name=executor_kind]", row).value,',
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8669":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8668":
     "async function removeSkill(memberId, skillId) {",
-  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8682":
+  "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>packages/web/public/group.js:8681":
     "async function removeExecutor(memberId, seq) {",
   "0081-member-settings-panel-had-no-way-to-add-or-remove-skills-and-executors.md>test/arch/ui-caller-roster.ts:242":
     "export const NO_UI_CALLER_ROSTER: readonly NoUiCallerEntry[] = [",
@@ -1569,15 +1569,15 @@ const SNAP: Record<string, string> = {
   "INDEX.md>packages/hub/src/http/people.ts:871":
     '"DELETE /api/v1/members/:id/executors/:seq",',
   "INDEX.md>packages/hub/src/members/service.ts:915": '"empty_executor_chain",',
-  "INDEX.md>packages/web/public/group.js:6848":
+  "INDEX.md>packages/web/public/group.js:6847":
     "function bindExecutorKind(kind, config) {",
-  "INDEX.md>packages/web/public/group.js:6863":
+  "INDEX.md>packages/web/public/group.js:6862":
     "function skillSettingsRow(skill = {}, remove = null) {",
-  "INDEX.md>packages/web/public/group.js:6887":
+  "INDEX.md>packages/web/public/group.js:6886":
     "function executorSettingsRow(executor, remove = null) {",
-  "INDEX.md>packages/web/public/group.js:7089":
+  "INDEX.md>packages/web/public/group.js:7088":
     'button("添加技能", () => addSkill(), "small"),',
-  "INDEX.md>packages/web/public/group.js:7100":
+  "INDEX.md>packages/web/public/group.js:7099":
     'button("添加执行器", () => addExecutor(), "small"),',
   "INDEX.md>packages/contracts/src/rhythm.ts:58":
     "export const listResearchQuerySchema = z",
@@ -1587,8 +1587,8 @@ const SNAP: Record<string, string> = {
     "const day = parsed.data.day ?? localDay(nowMs);",
   "INDEX.md>packages/hub/src/rhythm/service.ts:362":
     "`SELECT ${RESEARCH_COLS} FROM research_cards WHERE day = ? ORDER BY created_at DESC, card_id`,",
-  "INDEX.md>packages/web/public/group.js:3280": 'let path = "/research/today";',
-  "INDEX.md>packages/web/public/group.js:3286":
+  "INDEX.md>packages/web/public/group.js:3279": 'let path = "/research/today";',
+  "INDEX.md>packages/web/public/group.js:3285":
     "} else if (state.researchDay) {",
   "INDEX.md>packages/web/public/group.js:97":
     "const localDayValue = (offsetDays = 0) => {",
@@ -1612,25 +1612,25 @@ const SNAP: Record<string, string> = {
     "function localDay(nowMs: number): string {",
   "0082-daily-research-panel-could-not-look-at-any-day-but-today.md>packages/hub/src/http/work.ts:371":
     'router.add("GET /api/v1/research/today", ({ deps, req }) =>',
-  "0082-daily-research-panel-could-not-look-at-any-day-but-today.md>packages/web/public/group.js:3280":
+  "0082-daily-research-panel-could-not-look-at-any-day-but-today.md>packages/web/public/group.js:3279":
     'let path = "/research/today";',
-  "0082-daily-research-panel-could-not-look-at-any-day-but-today.md>packages/web/public/group.js:3281":
+  "0082-daily-research-panel-could-not-look-at-any-day-but-today.md>packages/web/public/group.js:3280":
     'if (tab === "rhythm") {',
   "0082-daily-research-panel-could-not-look-at-any-day-but-today.md>packages/web/public/group.js:636":
     'researchDay: "",',
   "0082-daily-research-panel-could-not-look-at-any-day-but-today.md>packages/web/public/group.js:97":
     "const localDayValue = (offsetDays = 0) => {",
-  "0082-daily-research-panel-could-not-look-at-any-day-but-today.md>packages/web/public/group.js:3286":
+  "0082-daily-research-panel-could-not-look-at-any-day-but-today.md>packages/web/public/group.js:3285":
     "} else if (state.researchDay) {",
-  "0082-daily-research-panel-could-not-look-at-any-day-but-today.md>packages/web/public/group.js:3611":
+  "0082-daily-research-panel-could-not-look-at-any-day-but-today.md>packages/web/public/group.js:3610":
     "const dayText = state.researchDay || localDayValue(0);",
-  "0082-daily-research-panel-could-not-look-at-any-day-but-today.md>packages/web/public/group.js:3618":
+  "0082-daily-research-panel-could-not-look-at-any-day-but-today.md>packages/web/public/group.js:3617":
     "text: `汇总 ${dayText} 的调研卡，直接打开来源、调研文档与服务端自动创建的待办草稿。清空日期回到今天。`,",
-  "0082-daily-research-panel-could-not-look-at-any-day-but-today.md>packages/web/public/group.js:3639":
+  "0082-daily-research-panel-could-not-look-at-any-day-but-today.md>packages/web/public/group.js:3638":
     "`${dayText} 还没有调研`,",
-  "0082-daily-research-panel-could-not-look-at-any-day-but-today.md>packages/web/public/group.js:3623":
+  "0082-daily-research-panel-could-not-look-at-any-day-but-today.md>packages/web/public/group.js:3622":
     'input("research_day", state.researchDay, "date", {',
-  "0082-daily-research-panel-could-not-look-at-any-day-but-today.md>packages/web/public/group.js:3467":
+  "0082-daily-research-panel-could-not-look-at-any-day-but-today.md>packages/web/public/group.js:3466":
     "state.rhythmGroup = event.target.value;",
   "0082-daily-research-panel-could-not-look-at-any-day-but-today.md>test/e2e/group-workbench.spec.ts:3947":
     'test("每日调研按日翻：面板钉在今天，昨天的卡在界面上永远看不到", async ({',
@@ -1644,10 +1644,10 @@ const SNAP: Record<string, string> = {
     "`SELECT ${RESEARCH_COLS} FROM research_cards WHERE day = ? AND url = ?`,",
   "INDEX.md>packages/hub/resources/migrations/0021_rhythm.sql:40":
     "CREATE UNIQUE INDEX idx_research_day_url ON research_cards(day, url) WHERE url IS NOT NULL;",
-  "INDEX.md>packages/web/public/group.js:3765":
+  "INDEX.md>packages/web/public/group.js:3764":
     "const initialDay = state.researchDay;",
-  "INDEX.md>packages/web/public/group.js:3834": "...(day ? { day } : {}),",
-  "INDEX.md>packages/web/public/group.js:3849":
+  "INDEX.md>packages/web/public/group.js:3833": "...(day ? { day } : {}),",
+  "INDEX.md>packages/web/public/group.js:3848":
     "? `${dayLabel} 调研已存在，已刷新关联状态`",
   "0083-research-card-form-had-no-day-and-could-only-log-against-today.md>packages/contracts/src/rhythm.ts:81":
     "day: z.string().regex(DAY_RE).optional(),",
@@ -1663,17 +1663,17 @@ const SNAP: Record<string, string> = {
     "CREATE UNIQUE INDEX idx_research_day_url ON research_cards(day, url) WHERE url IS NOT NULL;",
   "0083-research-card-form-had-no-day-and-could-only-log-against-today.md>packages/hub/resources/migrations/0021_rhythm.sql:38":
     "CHECK (url IS NOT NULL OR source = 'manual')",
-  "0083-research-card-form-had-no-day-and-could-only-log-against-today.md>packages/web/public/group.js:3765":
+  "0083-research-card-form-had-no-day-and-could-only-log-against-today.md>packages/web/public/group.js:3764":
     "const initialDay = state.researchDay;",
-  "0083-research-card-form-had-no-day-and-could-only-log-against-today.md>packages/web/public/group.js:3789":
+  "0083-research-card-form-had-no-day-and-could-only-log-against-today.md>packages/web/public/group.js:3788":
     'input("day", initialDay, "date", { "aria-label": "调研日期" }),',
-  "0083-research-card-form-had-no-day-and-could-only-log-against-today.md>packages/web/public/group.js:3827":
+  "0083-research-card-form-had-no-day-and-could-only-log-against-today.md>packages/web/public/group.js:3826":
     'const day = String(data.get("day") || "").trim();',
-  "0083-research-card-form-had-no-day-and-could-only-log-against-today.md>packages/web/public/group.js:3834":
+  "0083-research-card-form-had-no-day-and-could-only-log-against-today.md>packages/web/public/group.js:3833":
     "...(day ? { day } : {}),",
-  "0083-research-card-form-had-no-day-and-could-only-log-against-today.md>packages/web/public/group.js:3844":
+  "0083-research-card-form-had-no-day-and-could-only-log-against-today.md>packages/web/public/group.js:3843":
     "const dayLabel = day || localDayValue(0);",
-  "0083-research-card-form-had-no-day-and-could-only-log-against-today.md>packages/web/public/group.js:3849":
+  "0083-research-card-form-had-no-day-and-could-only-log-against-today.md>packages/web/public/group.js:3848":
     "? `${dayLabel} 调研已存在，已刷新关联状态`",
   "0083-research-card-form-had-no-day-and-could-only-log-against-today.md>packages/web/public/group.js:1044":
     "async function refreshAll() {",
@@ -1689,7 +1689,7 @@ const SNAP: Record<string, string> = {
     "...(faces === undefined ? {} : { faces }),",
   "INDEX.md>packages/web/public/group.js:623":
     "searchFaces: new Set(Object.keys(faceLabels)),",
-  "INDEX.md>packages/web/public/group.js:9225":
+  "INDEX.md>packages/web/public/group.js:9224":
     "function renderSearchFaces() {",
   "INDEX.md>test/web/search-face-parity.test.ts:68":
     "expect(faceLabelKeys(groupSrc)).toEqual([...SEARCH_FACES]);",
@@ -1707,13 +1707,13 @@ const SNAP: Record<string, string> = {
     "...(faces === undefined ? {} : { faces }),",
   "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:623":
     "searchFaces: new Set(Object.keys(faceLabels)),",
-  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9217":
+  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9216":
     "function normalizedSearchFaces() {",
-  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9225":
+  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9224":
     "function renderSearchFaces() {",
-  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9249":
+  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9248":
     "function toggleSearchFace(face) {",
-  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9258":
+  "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9257":
     "async function globalSearch(query) {",
   "0084-search-had-a-faces-param-no-ui-used.md>test/web/search-face-parity.test.ts:68":
     "expect(faceLabelKeys(groupSrc)).toEqual([...SEARCH_FACES]);",
@@ -1727,17 +1727,17 @@ const SNAP: Record<string, string> = {
     "child.due_at ?? null,",
   "0085-split-backlog-modal-dropped-the-parent-due-at-and-null-read-as-epoch.md>packages/web/public/group.js:85":
     'if (value === null || value === undefined) return "";',
-  "0085-split-backlog-modal-dropped-the-parent-due-at-and-null-read-as-epoch.md>packages/web/public/group.js:3241":
+  "0085-split-backlog-modal-dropped-the-parent-due-at-and-null-read-as-epoch.md>packages/web/public/group.js:3240":
     'if (value === null || value === undefined) return "";',
-  "0085-split-backlog-modal-dropped-the-parent-due-at-and-null-read-as-epoch.md>packages/web/public/group.js:4059":
+  "0085-split-backlog-modal-dropped-the-parent-due-at-and-null-read-as-epoch.md>packages/web/public/group.js:4058":
     'async function backlogMutation(path, method = "PATCH", body) {',
-  "0085-split-backlog-modal-dropped-the-parent-due-at-and-null-read-as-epoch.md>packages/web/public/group.js:4136":
+  "0085-split-backlog-modal-dropped-the-parent-due-at-and-null-read-as-epoch.md>packages/web/public/group.js:4135":
     'input("due_at", dateInputValue(item.due_at), "datetime-local"),',
-  "0085-split-backlog-modal-dropped-the-parent-due-at-and-null-read-as-epoch.md>packages/web/public/group.js:4204":
+  "0085-split-backlog-modal-dropped-the-parent-due-at-and-null-read-as-epoch.md>packages/web/public/group.js:4203":
     'input("child1_due", dateInputValue(item.due_at), "datetime-local"),',
-  "0085-split-backlog-modal-dropped-the-parent-due-at-and-null-read-as-epoch.md>packages/web/public/group.js:4224":
+  "0085-split-backlog-modal-dropped-the-parent-due-at-and-null-read-as-epoch.md>packages/web/public/group.js:4223":
     "...(child.due ? { due_at: new Date(child.due).getTime() } : {}),",
-  "0085-split-backlog-modal-dropped-the-parent-due-at-and-null-read-as-epoch.md>packages/web/public/group.js:4420":
+  "0085-split-backlog-modal-dropped-the-parent-due-at-and-null-read-as-epoch.md>packages/web/public/group.js:4419":
     "return `/api/v1/assets/${encodeURIComponent(assetId)}`;",
   "0085-split-backlog-modal-dropped-the-parent-due-at-and-null-read-as-epoch.md>test/e2e/group-workbench.spec.ts:4314":
     'test("拆分带上限的活：弹窗没有期限格，父项的期限拆完就丢", async ({ page }) => {',
@@ -1748,9 +1748,9 @@ const SNAP: Record<string, string> = {
   "INDEX.md>packages/hub/src/backlog/service.ts:599": "child.due_at ?? null,",
   "INDEX.md>packages/web/public/group.js:85":
     'if (value === null || value === undefined) return "";',
-  "INDEX.md>packages/web/public/group.js:4204":
+  "INDEX.md>packages/web/public/group.js:4203":
     'input("child1_due", dateInputValue(item.due_at), "datetime-local"),',
-  "INDEX.md>packages/web/public/group.js:4224":
+  "INDEX.md>packages/web/public/group.js:4223":
     "...(child.due ? { due_at: new Date(child.due).getTime() } : {}),",
   "0086-meeting-detail-and-minutes-never-recorded-the-moment-it-ended.md>packages/contracts/src/meeting.ts:51":
     "concluded_at: z.number().int().nullable(),",
@@ -1766,9 +1766,9 @@ const SNAP: Record<string, string> = {
     'concluded_at: row["concluded_at"],',
   "0086-meeting-detail-and-minutes-never-recorded-the-moment-it-ended.md>packages/web/public/group.js:80":
     "const fmtDateTime = (value) =>",
-  "0086-meeting-detail-and-minutes-never-recorded-the-moment-it-ended.md>packages/web/public/group.js:3023":
+  "0086-meeting-detail-and-minutes-never-recorded-the-moment-it-ended.md>packages/web/public/group.js:3022":
     'h("dt", { text: concluded ? "散会于" : "取消于" }),',
-  "0086-meeting-detail-and-minutes-never-recorded-the-moment-it-ended.md>packages/web/public/group.js:3122":
+  "0086-meeting-detail-and-minutes-never-recorded-the-moment-it-ended.md>packages/web/public/group.js:3121":
     "text: `主持：${memberName(meeting.moderator_member_id)} · 开场于 ${fmtDateTime(meeting.opened_at)}`,",
   "0086-meeting-detail-and-minutes-never-recorded-the-moment-it-ended.md>test/e2e/group-workbench.spec.ts:4541":
     'test("散会的时刻：详情只写开场于，散会/取消那刻既不进结论区也不进纪要", async ({',
@@ -1782,7 +1782,7 @@ const SNAP: Record<string, string> = {
     "`- 散会时刻：${deadlineText(meeting.concluded_at)}`,",
   "INDEX.md>packages/hub/src/meetings/service.ts:136":
     "\" status = 'concluded', concluded_at = ?, next_speaker_member_id = NULL\" +",
-  "INDEX.md>packages/web/public/group.js:3023":
+  "INDEX.md>packages/web/public/group.js:3022":
     'h("dt", { text: concluded ? "散会于" : "取消于" }),',
   "0087-member-profile-had-two-clocks-one-never-written-and-one-never-read.md>packages/contracts/src/member.ts:205":
     "hired_at: z.number().int(),",
@@ -1818,11 +1818,11 @@ const SNAP: Record<string, string> = {
     'it("旧形态反证：整删整插本身不算变更 —— 只改 enabled 才算", async () => {',
   "0087-member-profile-had-two-clocks-one-never-written-and-one-never-read.md>packages/web/public/group.js:80":
     "const fmtDateTime = (value) =>",
-  "0087-member-profile-had-two-clocks-one-never-written-and-one-never-read.md>packages/web/public/group.js:6605":
+  "0087-member-profile-had-two-clocks-one-never-written-and-one-never-read.md>packages/web/public/group.js:6604":
     "function memberDetail(member) {",
-  "0087-member-profile-had-two-clocks-one-never-written-and-one-never-read.md>packages/web/public/group.js:6654":
+  "0087-member-profile-had-two-clocks-one-never-written-and-one-never-read.md>packages/web/public/group.js:6653":
     'h("dt", { text: "入职于" }),',
-  "0087-member-profile-had-two-clocks-one-never-written-and-one-never-read.md>packages/web/public/group.js:6656":
+  "0087-member-profile-had-two-clocks-one-never-written-and-one-never-read.md>packages/web/public/group.js:6655":
     'h("dt", { text: "最近更新" }),',
   "0087-member-profile-had-two-clocks-one-never-written-and-one-never-read.md>test/e2e/group-workbench.spec.ts:4746":
     'test("成员档案的时刻：换技能与换执行器算不算档案变了", async ({ page }) => {',
@@ -1852,7 +1852,7 @@ const SNAP: Record<string, string> = {
     "// 线 8（执行器那一支自己那一次动作）：上面 线 3b 已经为技能那一支的 loadCore 站过岗，",
   "INDEX.md>packages/hub/src/members/service.ts:257":
     'const BUMP_MEMBER_SQL = "UPDATE members SET updated_at = ? WHERE member_id = ?";',
-  "INDEX.md>packages/web/public/group.js:6657":
+  "INDEX.md>packages/web/public/group.js:6656":
     'h("dd", { text: fmtDateTime(member.updated_at) }),',
   "INDEX.md>test/e2e/group-workbench.spec.ts:4746":
     'test("成员档案的时刻：换技能与换执行器算不算档案变了", async ({ page }) => {',
@@ -1882,17 +1882,17 @@ const SNAP: Record<string, string> = {
     'it("U2 PATCH 改名 + 端点 + 启停：变了三格，钟一毫秒不许动", async () => {',
   "0088-plugin-registration-clock-never-reached-the-ui.md>packages/hub/test/plugins/service.test.ts:668":
     'it("U3 探测落 last_probe_json：那一格归 probed_at，登记钟不许陪着动", async () => {',
-  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:7558":
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:7557":
     'if (state.plugins.some((p) => p.plugin_id === id)) return "plugins";',
-  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:7760":
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:7759":
     "function renderPluginSettings(view) {",
-  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:7809":
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:7808":
     "text: `安装于 ${fmtDateTime(plugin.installed_at)}`,",
   "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:81":
     'value ? new Date(value).toLocaleString("zh-CN", { hour12: false }) : "—";',
   "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:955":
     'history.replaceState(null, "", hash);',
-  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:9722":
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:9721":
     'else if (route === "settings") setRoute(route, decoded);',
   "0088-plugin-registration-clock-never-reached-the-ui.md>test/e2e/group-workbench.spec.ts:5053":
     'test("插件登记的钟：安装那一刻上界面且此后不再漂移", async ({ page }) => {',
@@ -1930,7 +1930,7 @@ const SNAP: Record<string, string> = {
     "installed_at: z.number().int(),",
   "INDEX.md>packages/hub/src/plugins/service.ts:218":
     '"installed_at, last_probe_json) VALUES (?, ?, ?, ?, ?, 1, ?, NULL)";',
-  "INDEX.md>packages/web/public/group.js:7809":
+  "INDEX.md>packages/web/public/group.js:7808":
     "text: `安装于 ${fmtDateTime(plugin.installed_at)}`,",
   "INDEX.md>test/e2e/group-workbench.spec.ts:5053":
     'test("插件登记的钟：安装那一刻上界面且此后不再漂移", async ({ page }) => {',
@@ -1964,15 +1964,15 @@ const SNAP: Record<string, string> = {
     'it("U4 PATCH 群：别的格子随便动，钟一毫秒不许动", async () => {',
   "0089-join-clock-never-reached-the-seat-rows.md>packages/hub/test/groups/service.test.ts:936":
     'it("U5 招聘即上岗 + 归档成员：INSERT 挂 nowMs，归档连陪跑都不许", async () => {',
-  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:7345":
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:7344":
     'const seatLabels = { cos: "特助席", member: "普通席" };',
-  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:7651":
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:7650":
     '{ class: "card", id: "group-seats" },',
-  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:7662":
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:7661":
     "text: `${roleName(seat.role_id)} · ${seatLabels[seat.seat]} · 入群于 ${fmtDateTime(seat.joined_at)}`,",
   "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:80":
     "const fmtDateTime = (value) =>",
-  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:9722":
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:9721":
     'else if (route === "settings") setRoute(route, decoded);',
   "0089-join-clock-never-reached-the-seat-rows.md>test/e2e/group-workbench.spec.ts:5234":
     'test("入群时刻的钟：席位行读出服务端那一枚 joined_at，拉人改名都不许碰", async ({',
@@ -2010,9 +2010,9 @@ const SNAP: Record<string, string> = {
     "const seatParams: unknown[] = [gid, memberId, o.req.role_id, o.nowMs];",
   "INDEX.md>packages/hub/test/groups/service.test.ts:851":
     'it("U1 建群：特助席与成员席的钟都是建群这一次 nowMs", async () => {',
-  "INDEX.md>packages/web/public/group.js:7662":
+  "INDEX.md>packages/web/public/group.js:7661":
     "text: `${roleName(seat.role_id)} · ${seatLabels[seat.seat]} · 入群于 ${fmtDateTime(seat.joined_at)}`,",
-  "INDEX.md>packages/web/public/group.js:9722":
+  "INDEX.md>packages/web/public/group.js:9721":
     'else if (route === "settings") setRoute(route, decoded);',
   "INDEX.md>test/e2e/group-workbench.spec.ts:5234":
     'test("入群时刻的钟：席位行读出服务端那一枚 joined_at，拉人改名都不许碰", async ({',
@@ -2042,15 +2042,15 @@ const SNAP: Record<string, string> = {
     'it("U3: the stored row\'s size matches the BLOB it reads back", async () => {',
   "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:293":
     '$("#toastRegion").append(item);',
-  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:6380":
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:6379":
     "async function uploadAssetBase64(file, purpose) {",
-  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:6423":
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:6422":
     "`头像图片已上传（${fmtBytes(asset.asset.size_bytes)}），点保存按钮生效。`,",
-  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:6461":
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:6460":
     'text: "文件先以 base64 上传到 assets，再由 Hub 解析并登记为文档。最大 20 MB。",',
-  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:6480":
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:6479":
     "toast(`文档已导入（${fmtBytes(asset.asset.size_bytes)}）`);",
-  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:9756":
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:9755":
     "function fmtBytes(size) {",
   "0090-upload-receipt-size-never-read-by-the-ui.md>test/e2e/group-workbench.spec.ts:5444":
     'test("上传回执的大小：头像与导入都读出服务端那一枚 size_bytes", async ({',
@@ -2076,11 +2076,11 @@ const SNAP: Record<string, string> = {
     'router.add("POST /api/v1/assets", async ({ deps, req }) => {',
   "INDEX.md>packages/hub/test/assets/service.test.ts:184":
     'describe("asset size_bytes caliber (0090)", () => {',
-  "INDEX.md>packages/web/public/group.js:6423":
+  "INDEX.md>packages/web/public/group.js:6422":
     "`头像图片已上传（${fmtBytes(asset.asset.size_bytes)}），点保存按钮生效。`,",
-  "INDEX.md>packages/web/public/group.js:6480":
+  "INDEX.md>packages/web/public/group.js:6479":
     "toast(`文档已导入（${fmtBytes(asset.asset.size_bytes)}）`);",
-  "INDEX.md>packages/web/public/group.js:9756": "function fmtBytes(size) {",
+  "INDEX.md>packages/web/public/group.js:9755": "function fmtBytes(size) {",
   "INDEX.md>test/e2e/group-workbench.spec.ts:5444":
     'test("上传回执的大小：头像与导入都读出服务端那一枚 size_bytes", async ({',
   "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/contracts/src/asset.ts:10":
@@ -2109,13 +2109,13 @@ const SNAP: Record<string, string> = {
     'it("非法与非规范的 base64 各挡在自己的那道：422，不是 500 也不是 413", async () => {',
   "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/hub/test/http/transport-cap.test.ts:177":
     'it("20MB+1 的资产过了传输墙与 schema、由服务端判 422：墙与判据各守各的门", async () => {',
-  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:6381":
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:6380":
     'if (file.size > 20 * 1024 * 1024) throw new Error("文件超过 20 MB 上限。");',
-  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:6461":
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:6460":
     'text: "文件先以 base64 上传到 assets，再由 Hub 解析并登记为文档。最大 20 MB。",',
-  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:9756":
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:9755":
     "function fmtBytes(size) {",
-  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:9759":
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:9758":
     "return `${(size / (1024 * 1024)).toFixed(1)} MB`;",
   "0091-transport-body-wall-killed-every-upload-above-64kb.md>test/e2e/group-workbench.spec.ts:5607":
     'test("超过旧 64KiB 墙的文件能真导入，回执按 MB 档读服务端 size_bytes", async ({',
@@ -2135,7 +2135,7 @@ const SNAP: Record<string, string> = {
     "export async function readBody(",
   "INDEX.md>packages/hub/test/http/transport-cap.test.ts:109":
     'describe("传输层上限与契约上界（0091）", () => {',
-  "INDEX.md>packages/web/public/group.js:6461":
+  "INDEX.md>packages/web/public/group.js:6460":
     'text: "文件先以 base64 上传到 assets，再由 Hub 解析并登记为文档。最大 20 MB。",',
   "INDEX.md>test/e2e/group-workbench.spec.ts:5607":
     'test("超过旧 64KiB 墙的文件能真导入，回执按 MB 档读服务端 size_bytes", async ({',
@@ -2183,7 +2183,7 @@ const SNAP: Record<string, string> = {
   // ── 0094（JS 里按 id 取元素指向从未被造出的 id）本轮登记 ───────────
   // 删 group.js:939 一行后 N>=940 坐标全体上移 1 行：本组 5598/5618/6922/6942
   // 都是移位后的真坐标；:939 是删完之后那个 class 选择器活线（N<940 不动）。
-  "0094-dom-id-selectors-pointed-at-ids-that-nothing-creates.md>group.js:5598":
+  "0094-dom-id-selectors-pointed-at-ids-that-nothing-creates.md>group.js:5597":
     'id: "docListToggle",',
   "0094-dom-id-selectors-pointed-at-ids-that-nothing-creates.md>group.js:939":
     '$(".workspace").classList.remove("list-open");',
@@ -2192,11 +2192,24 @@ const SNAP: Record<string, string> = {
     '$(".workspace").classList.remove("list-open");',
   "INDEX.md>test/arch/dom-id-pointer.test.ts:56":
     'it("⭐ 0 条死指针（照 0094 把 `#workspace` 那种改指真元素）", () => {',
-  "INDEX.md>group.js:5598": 'id: "docListToggle",',
-  "INDEX.md>group.js:5618": 'id: "saveDocument",',
-  "INDEX.md>group.js:6922": 'const skills = h("div", { id: "hireSkills" });',
-  "INDEX.md>group.js:6942":
+  "INDEX.md>group.js:5597": 'id: "docListToggle",',
+  "INDEX.md>group.js:5617": 'id: "saveDocument",',
+  "INDEX.md>group.js:6921": 'const skills = h("div", { id: "hireSkills" });',
+  "INDEX.md>group.js:6941":
     'const executorList = h("div", { id: "hireExecutors" });',
+
+  // ── 0095（JS 写一个既没 CSS 规则引用、也没 JS 读回的类名）本轮登记 ──────
+  // 删 group.js:1913（案发 .is-collapsed 空写）一行后 N>=1914 坐标全体上移 1 行；
+  // 本组只钉【删完之后仍成立的稳定坐标】：1906 是幸存的真折叠写（N<1913 不动）。
+  "0095-js-wrote-a-class-no-css-rule-references-and-no-js-reads-back.md>packages/web/public/group.js:1906":
+    '$(".workspace").classList.toggle("list-collapsed", collapsed);',
+  // INDEX.md 0095 那条摘要用到的三枚坐标（幸存真折叠写 + 判据入口 ⭐ + 承重谓词）。
+  "INDEX.md>packages/web/public/group.js:1906":
+    '$(".workspace").classList.toggle("list-collapsed", collapsed);',
+  "INDEX.md>test/arch/css-class-pointer.test.ts:81":
+    'it("⭐ 0 条死写（照 0095 把 `is-collapsed` 那种空写删掉，或给它接上消费者）", () => {',
+  "INDEX.md>test/arch/css-class-pointer.ts:116":
+    "export function findDeadClassWrites(",
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {

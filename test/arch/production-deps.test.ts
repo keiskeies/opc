@@ -373,6 +373,12 @@ describe("运行期夹具名单本身", () => {
       // ⚠ 成立条件是【取材根还锁在 packages/web/public】：哪天扩到仓库根或扫 hub/src，
       //    这一格作废、搬去 NEEDS。
       "dom-id-pointer.test.ts",
+      // 0095 新增（css-class-pointer 守卫）。readdirSync 两处：顶层 public/*.js（类名写）
+      // 与递归 public/**/*.css（类名消费者，含 vendor）⇒ 全在 packages/web/public 之下，
+      // 走不到 packages/hub/src ⇒ OUT_OF_SCOPE（与 0094 dom-id-pointer 同格）。
+      // ⚠ 成立条件是【取材根还锁在 packages/web/public】：哪天扩到仓库根或扫 hub/src，
+      //    这一格作废、搬去 NEEDS。
+      "css-class-pointer.test.ts",
       // 它调 readdirSync 只为在 node_modules/.pnpm 里找 typescript 的 tsc，
       // 一个目录名都不碰 packages/hub/src ⇒ 短命探针天然不在射程里。
       // ⚠ 它【同时】是个扫全仓的守卫（tsc 吃 test/** 与 packages/*/test/**），
