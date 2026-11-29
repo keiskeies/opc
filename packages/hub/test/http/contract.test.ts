@@ -24,6 +24,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import {
   API_ENDPOINTS,
+  approvalDecisionRequestSchema,
   approvalOutcome,
   decodeSseFrame,
   encodeSseFrame,
@@ -1411,5 +1412,79 @@ describe("④ 契约端点清单 ↔ matchRoute 路由表：双向对拍", () =>
         expect(samplePath(ep)).toContain("x");
       }
     }
+  });
+});
+
+/* ── 决策请求体的字段名单（0092）──────────────────────────────────────────
+ * 为什么钉这张名单，而不是钉「某字段能用」：请求侧扫描（44 个请求 schema / 151 个字段，
+ * 控制组 idea 命中 62、note 命中 312）在全仓只找到【一个】零读者的字段，而它的注释恰恰
+ * 在承诺一个实现里没有的机制。这类字段的代价不在多一行 `.optional()`，在于读注释的人
+ * 会以为「点两次不会生成两条决策」是发送方靠 key 换来的 —— 而真正的去重是结构性的：
+ * 状态闸门 + 带 WHERE status='pending' 的条件 UPDATE（见 approvalOutcome 只读
+ * exists/alreadyDecided/request.resume/request.note，从不读那个键）。
+ * 名单钉死 ⇒ 下一轮加字段的人必须同时给出读者，否则这里红。
+ */
+describe("POST /approvals/:id 请求体字段名单（0092）", () => {
+  it("schema 只认 resume 与 note：没有任何字段的读者在别处", () => {
+    expect(Object.keys(approvalDecisionRequestSchema.shape)).toStrictEqual([
+      "resume",
+      "note",
+    ]);
+  });
+
+  it("反例：带一个没人读的键 ⇒ 422（strict 拒绝，静默剥离才是这条的失败形状）", async () => {
+    const h = await harness();
+    h.approvals("k-1");
+    const body = JSON.stringify({
+      resume: "approve",
+      idempotency_key: "click-1",
+    });
+    const res = await handleRequest(
+      h.deps,
+      h.req({
+        method: "POST",
+        path: "/approvals/k-1",
+        headers: h.sign("POST", "/approvals/k-1", body),
+        body,
+      }),
+    );
+    expect(res.status).toBe(422);
+    expect(h.calls.decision).toBe(0);
+  });
+
+  it("发方现状不被收紧：web/desktop 的 {resume} 与 {resume,note} 两种体照常 200", async () => {
+    const h = await harness();
+    // web 端 decide() 与桌面端 hub:decideApproval 拼的都是这两个形状：
+    // {resume} 或 {resume, ...(note ? {note} : {})}，谁都没带过第三个键。
+    h.approvals("k-2");
+    const bare = JSON.stringify({ resume: "approve" });
+    const bareRes = await handleRequest(
+      h.deps,
+      h.req({
+        method: "POST",
+        path: "/approvals/k-2",
+        headers: h.sign("POST", "/approvals/k-2", bare),
+        body: bare,
+      }),
+    );
+    expect(bareRes.status).toBe(200);
+    expect(h.calls.decision).toBe(1);
+
+    h.approvals("k-3");
+    const withNote = JSON.stringify({
+      resume: "reject_with_comment",
+      note: "缺压测数据",
+    });
+    const noteRes = await handleRequest(
+      h.deps,
+      h.req({
+        method: "POST",
+        path: "/approvals/k-3",
+        headers: h.sign("POST", "/approvals/k-3", withNote),
+        body: withNote,
+      }),
+    );
+    expect(noteRes.status).toBe(200);
+    expect(h.calls.decision).toBe(2);
   });
 });

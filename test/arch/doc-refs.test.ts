@@ -2139,6 +2139,33 @@ const SNAP: Record<string, string> = {
     'text: "文件先以 base64 上传到 assets，再由 Hub 解析并登记为文档。最大 20 MB。",',
   "INDEX.md>test/e2e/group-workbench.spec.ts:5607":
     'test("超过旧 64KiB 墙的文件能真导入，回执按 MB 档读服务端 size_bytes", async ({',
+  // ── 0092（请求 schema 的零读者键）本轮登记 ─────────────────────────────
+  // 先在目标文件 `sed -n '<n>p'` 读原文再抄，不从台账正文复制措辞。
+  "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/contracts/src/api.ts:418":
+    "export const approvalDecisionRequestSchema = z",
+  "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/contracts/src/api.ts:1087":
+    "export function approvalOutcome(o: {",
+  "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/hub/src/http/app.ts:1341":
+    "const parsed = approvalDecisionRequestSchema.safeParse(parseJson(body));",
+  "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/web/public/app.js:1837":
+    "resume: act,",
+  "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/desktop/src/main/channels.ts:211":
+    "const body: Record<string, unknown> = { resume: o.resume };",
+  "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/hub/test/http/contract.test.ts:1427":
+    'describe("POST /approvals/:id 请求体字段名单（0092）", () => {',
+  "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/hub/test/http/contract.test.ts:1428":
+    'it("schema 只认 resume 与 note：没有任何字段的读者在别处", () => {',
+  "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/hub/test/http/contract.test.ts:1435":
+    'it("反例：带一个没人读的键 ⇒ 422（strict 拒绝，静默剥离才是这条的失败形状）", async () => {',
+  "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/hub/test/http/contract.test.ts:1455":
+    'it("发方现状不被收紧：web/desktop 的 {resume} 与 {resume,note} 两种体照常 200", async () => {',
+  // INDEX.md 0092 那条新写的摘要用到的三枚坐标（其余坐标都是既有键的复引用）。
+  "INDEX.md>packages/contracts/src/api.ts:418":
+    "export const approvalDecisionRequestSchema = z",
+  "INDEX.md>packages/hub/src/http/app.ts:1341":
+    "const parsed = approvalDecisionRequestSchema.safeParse(parseJson(body));",
+  "INDEX.md>packages/hub/test/http/contract.test.ts:1427":
+    'describe("POST /approvals/:id 请求体字段名单（0092）", () => {',
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {

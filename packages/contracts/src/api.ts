@@ -425,8 +425,6 @@ export const approvalDecisionRequestSchema = z
      * 也得是可执行的。判据放在 schema 的 refine 里而不是让调用方各判一遍。
      */
     note: z.string().trim().min(1).max(4000).optional(),
-    /** 幂等凭据：同一次点击重发两次不该产生两条决策（见 approvalOutcome）。 */
-    idempotency_key: z.string().min(1).max(200).optional(),
   })
   .strict()
   .superRefine((data, ctx) => {
