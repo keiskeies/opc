@@ -2237,6 +2237,22 @@ const SNAP: Record<string, string> = {
     'it("⭐ 0 条死写（照 0096 把 `personalStatus` 那种空写删掉，或给它接上消费者）", () => {',
   "INDEX.md>test/arch/data-attr-write.ts:143":
     "export function findDeadDataAttrWrites(",
+
+  // ── 0097（CSS 选了一个没有任何代码会产生的类名，0095 的镜像）本轮登记 ─
+  // 台账 §1 唯一机器可查的坐标：DOC_KINDS 是 kind-* 保留族的闭集证据（kind-${doc.kind}
+  // 那枚插值本身含 ${}，台账里改成非坐标散文「group.js 第 5064 行」，不造会触发
+  // noTemplateCurlyInString 的 SNAP 值；group.css:1024 是 .css，机器不查，散文形态即可）。
+  "0097-css-rule-selected-a-class-no-code-produces.md>packages/contracts/src/document.ts:10":
+    'export const DOC_KINDS = ["doc", "sheet", "markdown", "mindmap"] as const;',
+  // INDEX.md 0097 那条摘要用到的三枚机器可查坐标（DOC_KINDS 闭集 + 判据入口 ⭐ + 承重谓词）。
+  // group.js 第 5064 行（kind-${doc.kind} 插值产生方）含 ${}，INDEX 里写成非坐标散文，不造
+  // noTemplateCurlyInString 的 SNAP 值；group.css:1024 是 .css，机器不查。
+  "INDEX.md>packages/contracts/src/document.ts:10":
+    'export const DOC_KINDS = ["doc", "sheet", "markdown", "mindmap"] as const;',
+  "INDEX.md>test/arch/css-rule-dead.test.ts:85":
+    'it("⭐ 0 条死规则（选了一个没人产生的类 ⇒ 死字节；vendor 族与 kind-* 保留族已被谓词内排除）", () => {',
+  "INDEX.md>test/arch/css-rule-dead.ts:150":
+    "export function findDeadCssRules(",
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {

@@ -329,6 +329,12 @@ describe("运行期夹具名单本身", () => {
       // packages/web/public（含 packages/hub/src）并读文件内容做语料，正踩探针住址；
       // 已按 WIRED 第一种接法在 walk 里调 isRuntimeFixture 排除。
       "comment-symbol-pointer.test.ts",
+      // 0097 新增（css-rule-dead 守卫）。sourceCorpus 那处 walk 根是【仓库 packages】、
+      // 会读文件内容做子串语料，正踩在探针住址 packages/hub/src 上；已按 WIRED 第一种
+      // 接法在 walk 里用 isRuntimeFixture(entry.name) 排除。
+      // 取材面另一处 topCssFiles 只读 packages/web/public/*.css（锁在 public 之下，
+      // 天然到不了 hub/src），排夹具只需接 sourceCorpus 那一条 walk。
+      "css-rule-dead.test.ts",
     ]);
     /** walk 的根不含 packages/hub/src，或只收【名字像测试】的文件：短命夹具碰不到。 */
     const OUT_OF_SCOPE = new Set([
