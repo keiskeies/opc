@@ -1892,7 +1892,7 @@ const SNAP: Record<string, string> = {
     'value ? new Date(value).toLocaleString("zh-CN", { hour12: false }) : "—";',
   "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:955":
     'history.replaceState(null, "", hash);',
-  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:9721":
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:9720":
     'else if (route === "settings") setRoute(route, decoded);',
   "0088-plugin-registration-clock-never-reached-the-ui.md>test/e2e/group-workbench.spec.ts:5053":
     'test("插件登记的钟：安装那一刻上界面且此后不再漂移", async ({ page }) => {',
@@ -1972,7 +1972,7 @@ const SNAP: Record<string, string> = {
     "text: `${roleName(seat.role_id)} · ${seatLabels[seat.seat]} · 入群于 ${fmtDateTime(seat.joined_at)}`,",
   "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:80":
     "const fmtDateTime = (value) =>",
-  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:9721":
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:9720":
     'else if (route === "settings") setRoute(route, decoded);',
   "0089-join-clock-never-reached-the-seat-rows.md>test/e2e/group-workbench.spec.ts:5234":
     'test("入群时刻的钟：席位行读出服务端那一枚 joined_at，拉人改名都不许碰", async ({',
@@ -2012,7 +2012,7 @@ const SNAP: Record<string, string> = {
     'it("U1 建群：特助席与成员席的钟都是建群这一次 nowMs", async () => {',
   "INDEX.md>packages/web/public/group.js:7661":
     "text: `${roleName(seat.role_id)} · ${seatLabels[seat.seat]} · 入群于 ${fmtDateTime(seat.joined_at)}`,",
-  "INDEX.md>packages/web/public/group.js:9721":
+  "INDEX.md>packages/web/public/group.js:9720":
     'else if (route === "settings") setRoute(route, decoded);',
   "INDEX.md>test/e2e/group-workbench.spec.ts:5234":
     'test("入群时刻的钟：席位行读出服务端那一枚 joined_at，拉人改名都不许碰", async ({',
@@ -2050,7 +2050,7 @@ const SNAP: Record<string, string> = {
     'text: "文件先以 base64 上传到 assets，再由 Hub 解析并登记为文档。最大 20 MB。",',
   "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:6479":
     "toast(`文档已导入（${fmtBytes(asset.asset.size_bytes)}）`);",
-  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:9755":
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:9754":
     "function fmtBytes(size) {",
   "0090-upload-receipt-size-never-read-by-the-ui.md>test/e2e/group-workbench.spec.ts:5444":
     'test("上传回执的大小：头像与导入都读出服务端那一枚 size_bytes", async ({',
@@ -2080,7 +2080,7 @@ const SNAP: Record<string, string> = {
     "`头像图片已上传（${fmtBytes(asset.asset.size_bytes)}），点保存按钮生效。`,",
   "INDEX.md>packages/web/public/group.js:6479":
     "toast(`文档已导入（${fmtBytes(asset.asset.size_bytes)}）`);",
-  "INDEX.md>packages/web/public/group.js:9755": "function fmtBytes(size) {",
+  "INDEX.md>packages/web/public/group.js:9754": "function fmtBytes(size) {",
   "INDEX.md>test/e2e/group-workbench.spec.ts:5444":
     'test("上传回执的大小：头像与导入都读出服务端那一枚 size_bytes", async ({',
   "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/contracts/src/asset.ts:10":
@@ -2113,9 +2113,9 @@ const SNAP: Record<string, string> = {
     'if (file.size > 20 * 1024 * 1024) throw new Error("文件超过 20 MB 上限。");',
   "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:6460":
     'text: "文件先以 base64 上传到 assets，再由 Hub 解析并登记为文档。最大 20 MB。",',
-  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:9755":
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:9754":
     "function fmtBytes(size) {",
-  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:9758":
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:9757":
     "return `${(size / (1024 * 1024)).toFixed(1)} MB`;",
   "0091-transport-body-wall-killed-every-upload-above-64kb.md>test/e2e/group-workbench.spec.ts:5607":
     'test("超过旧 64KiB 墙的文件能真导入，回执按 MB 档读服务端 size_bytes", async ({',
@@ -2210,6 +2210,33 @@ const SNAP: Record<string, string> = {
     'it("⭐ 0 条死写（照 0095 把 `is-collapsed` 那种空写删掉，或给它接上消费者）", () => {',
   "INDEX.md>test/arch/css-class-pointer.ts:116":
     "export function findDeadClassWrites(",
+
+  // ── 0096（JS 往 dataset 写一个既没 CSS 属性选择器、也没 JS 读回的键）本轮登记 ─
+  // 删 group.js:9366（案发 dataset.personalStatus 空写）一行后 N>=9367 坐标全体上移 1 行
+  // （9721/9755/9758 已重钉成 9720/9754/9757）；本组只钉删完之后仍成立的稳定坐标。
+  // 目标行值含 `${` 的两枚兄弟写（:9364/:9365）在散文里改写成非坐标形态，不造会触发
+  // noTemplateCurlyInString 的 SNAP 值（round411 同款教训：逐字抄目标行含 `${` 会新增 lint）。
+  "0096-js-wrote-a-dataset-key-no-css-attribute-selector-and-no-js-reads-back.md>group.js:5095":
+    'else readContent = () => watermark.dataset.draftBody || doc.body_text || "";',
+  "0096-js-wrote-a-dataset-key-no-css-attribute-selector-and-no-js-reads-back.md>packages/web/public/group.js:9363":
+    '$("#personalStatus").value = state.personalStatus;',
+  "0096-js-wrote-a-dataset-key-no-css-attribute-selector-and-no-js-reads-back.md>theme.js:37":
+    "const v = root().dataset.theme;",
+  "0096-js-wrote-a-dataset-key-no-css-attribute-selector-and-no-js-reads-back.md>theme.js:123":
+    "btn.dataset.themeState = theme;",
+  "0096-js-wrote-a-dataset-key-no-css-attribute-selector-and-no-js-reads-back.md>theme.js:124":
+    "// next 供宿主（可选）渲染文字标签；目前图标即语义，保留在 dataset 上备查。",
+  "INDEX.md>group.js:9363":
+    '$("#personalStatus").value = state.personalStatus;',
+  "INDEX.md>packages/web/public/group.js:9363":
+    '$("#personalStatus").value = state.personalStatus;',
+  "INDEX.md>theme.js:37": "const v = root().dataset.theme;",
+  "INDEX.md>theme.js:124":
+    "// next 供宿主（可选）渲染文字标签；目前图标即语义，保留在 dataset 上备查。",
+  "INDEX.md>test/arch/data-attr-write.test.ts:85":
+    'it("⭐ 0 条死写（照 0096 把 `personalStatus` 那种空写删掉，或给它接上消费者）", () => {',
+  "INDEX.md>test/arch/data-attr-write.ts:143":
+    "export function findDeadDataAttrWrites(",
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {

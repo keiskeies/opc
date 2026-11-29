@@ -9363,7 +9363,6 @@ function applyPersonalStatus() {
   $("#personalStatus").value = state.personalStatus;
   $("#profileStatusDot").className = `status-dot ${state.personalStatus}`;
   $("#profileStatusText").textContent = `${label} · 本机 · 决策人`;
-  $(".profile-button").dataset.personalStatus = state.personalStatus;
 }
 function setPersonalStatus(value) {
   if (!Object.hasOwn(personalStatusLabels, value)) return;
