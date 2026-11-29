@@ -367,6 +367,12 @@ describe("运行期夹具名单本身", () => {
       // ⚠ 成立条件是【那个 UI_ROOT 还在 web/ 之下且 SKIP 还在】：哪天把扫描根扩到仓库根
       //    （例如一并扫 packages/desktop 的渲染层），这一格作废、搬去 NEEDS。
       "ui-caller-roster.test.ts",
+      // 0094 新增（dom-id-pointer 守卫）。readdirSync 只有一处：读 packages/web/public
+      // 下 5 个 .js/.html 做「按 id 取元素 vs 造 id」配平 ⇒ 走不到 packages/hub/src
+      // ⇒ OUT_OF_SCOPE。
+      // ⚠ 成立条件是【取材根还锁在 packages/web/public】：哪天扩到仓库根或扫 hub/src，
+      //    这一格作废、搬去 NEEDS。
+      "dom-id-pointer.test.ts",
       // 它调 readdirSync 只为在 node_modules/.pnpm 里找 typescript 的 tsc，
       // 一个目录名都不碰 packages/hub/src ⇒ 短命探针天然不在射程里。
       // ⚠ 它【同时】是个扫全仓的守卫（tsc 吃 test/** 与 packages/*/test/**），

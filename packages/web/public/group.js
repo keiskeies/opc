@@ -936,7 +936,6 @@ function setRoute(route, id = null) {
   // 镜像【照抄 hash】而不是对着名单验一遍：hash 是唯一真相；手打一个不存在的
   // 页名时控制室本来就停在当前页，列表选中态跟着 hash 走，两边不会各说各话。
   if (route === "admin" && id) adminPage = id;
-  $("#workspace")?.classList.remove("list-open");
   $(".workspace").classList.remove("list-open");
   $$(".nav-item[data-nav]").forEach((item) => {
     const active = item.dataset.nav === route;
