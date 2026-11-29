@@ -2275,6 +2275,22 @@ const SNAP: Record<string, string> = {
     'it("⭐ 0 枚孤儿（i-* 图标与路由/分区数据键已被保留族内排除，e2e 读者已进读法面）", () => {',
   "INDEX.md>test/arch/dom-id-orphan.ts:141":
     "export function findOrphanDomIds(",
+
+  // ── 0099（一枚 SVG 图标 symbol 被声明却没有任何消费路径，0098 的收尾追问）本轮登记 ─
+  // group.js 第 21 行（icon() 助手 `use.setAttribute("href", \`#i-${name}\`)`）那枚插值含 ${}，
+  // 台账/INDEX 里都写成非坐标散文「group.js 第 21 行」，不造会触发 noTemplateCurlyInString 的
+  // SNAP 值。group.html 是 .html，机器不查（行号散文即可）。group.js:151 是 docKindIcons 值表
+  // 那行（喂进动态 #i-${name} 锚点的裸字符串消费方），icon-orphan.ts/.test.ts 是 .ts，行号机查。
+  "0099-icon-sprite-symbol-declared-but-consumed-by-nothing.md>group.js:151":
+    "const docKindIcons = {",
+  "0099-icon-sprite-symbol-declared-but-consumed-by-nothing.md>test/arch/icon-orphan.ts:105":
+    "export function findOrphanIconSymbols(",
+  // INDEX.md 0099 那条摘要用到的机器可查坐标（docKindIcons 值表 + 判据入口 ⭐ + 承重谓词）。
+  "INDEX.md>group.js:151": "const docKindIcons = {",
+  "INDEX.md>test/arch/icon-orphan.test.ts:75":
+    'it("⭐ 0 枚孤儿（26 枚活 symbol 全被 <use> 目标或喂进动态锚点的裸字符串接住）", () => {',
+  "INDEX.md>test/arch/icon-orphan.ts:105":
+    "export function findOrphanIconSymbols(",
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {
