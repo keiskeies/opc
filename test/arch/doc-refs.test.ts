@@ -2166,6 +2166,20 @@ const SNAP: Record<string, string> = {
     "const parsed = approvalDecisionRequestSchema.safeParse(parseJson(body));",
   "INDEX.md>packages/hub/test/http/contract.test.ts:1427":
     'describe("POST /approvals/:id 请求体字段名单（0092）", () => {',
+  // ── 0093（注释里的跨文件符号指针）本轮登记 ─────────────────────────
+  "0093-cross-file-comments-pointed-at-symbol-names-the-code-renamed.md>packages/hub/src/heartbeat/patrol.ts:302":
+    "function num(v: unknown): number {",
+  "0093-cross-file-comments-pointed-at-symbol-names-the-code-renamed.md>im.ts:130":
+    "* 而 node:sqlite 对 INTEGER 列**可能交回 bigint**（patrol.ts 的 `num` 就是在处理这件事）。",
+  "0093-cross-file-comments-pointed-at-symbol-names-the-code-renamed.md>test/arch/comment-symbol-pointer.test.ts:57":
+    'describe("① 全语料：注释里跨文件符号指针今天一条错指都没有", () => {',
+  // INDEX.md 0093 那条新写的摘要用到的三枚坐标（其余坐标都是既有键的复引用）。
+  "INDEX.md>packages/hub/src/bindings/im.ts:130":
+    "* 而 node:sqlite 对 INTEGER 列**可能交回 bigint**（patrol.ts 的 `num` 就是在处理这件事）。",
+  "INDEX.md>packages/hub/src/heartbeat/patrol.ts:302":
+    "function num(v: unknown): number {",
+  "INDEX.md>test/arch/comment-symbol-pointer.test.ts:57":
+    'describe("① 全语料：注释里跨文件符号指针今天一条错指都没有", () => {',
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {

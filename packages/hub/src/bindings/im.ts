@@ -127,7 +127,7 @@ export function normalizePlatform(raw: string): PlatformVerdict {
  *
  * ⚠ 这里**刻意不描一份 `interface BindingRow`**。描了就是声称
  * 「`verified` 一定是 `number | null`、`created_at` 一定是 `number`」，
- * 而 node:sqlite 对 INTEGER 列**可能交回 bigint**（patrol.ts 的 `asNumber` 就是在处理这件事）。
+ * 而 node:sqlite 对 INTEGER 列**可能交回 bigint**（patrol.ts 的 `num` 就是在处理这件事）。
  * 一份乐观的行类型不会报错，它只会让下游那个 `row.created_at + ttl` 在某天
  * 变成字符串拼接 —— 本仓抓过这一族（0021 §1 那条「`?? 0` 把类型错误兑换成合法假数字」）。
  * 所以行一律按 `Record<string, unknown>` 收，取值走下面那几个 `asXxx`。
@@ -514,7 +514,7 @@ export async function rebindRole(
  * ② INTEGER 列在 node:sqlite 里可能是 `number` **也可能是 `bigint`**，
  *   描出来的行类型写 `number` 是一句**假话**（它当场过了编译，
  *   然后在某个 SQLite 把那一列读成 bigint 的时刻变成一个字符串拼接）。
- *   `Number()` 一层把这件事收敛掉，与 patrol.ts 的 `asNumber` 同一条口径。
+ *   `Number()` 一层把这件事收敛掉，与 patrol.ts 的 `num` 同一条口径。
  */
 function asText(v: unknown): string {
   return typeof v === "string" ? v : String(v ?? "");

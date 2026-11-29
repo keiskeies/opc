@@ -325,6 +325,10 @@ describe("运行期夹具名单本身", () => {
       // 另一处从仓库根收 *.test.ts 的基名 —— 前者正踩在探针的住址上。
       // 已按 WIRED 第一种接法接了 isRuntimeFixture（两处 walk 都排）。
       "comment-test-readers.test.ts",
+      // 0093 新增（comment-symbol-pointer 守卫）。四处 walk 根都在 packages/*/src 与
+      // packages/web/public（含 packages/hub/src）并读文件内容做语料，正踩探针住址；
+      // 已按 WIRED 第一种接法在 walk 里调 isRuntimeFixture 排除。
+      "comment-symbol-pointer.test.ts",
     ]);
     /** walk 的根不含 packages/hub/src，或只收【名字像测试】的文件：短命夹具碰不到。 */
     const OUT_OF_SCOPE = new Set([
