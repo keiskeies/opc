@@ -2623,6 +2623,75 @@ const SNAP: Record<string, string> = {
     "export function checkPathParamUsage(",
   "INDEX.md>test/arch/path-param-usage.test.ts:65":
     'expect(checkPathParamUsage(FACTS)).toBe("");',
+  // 0108（round428，css-var-pairing 守卫）：「CSS 消费的 var(--x) ⟺ 真声明的 --x」。
+  //  242 条声明（130/73/5/17/17）/ 1,055 次消费 / distinct 139 = 139 / 四臂全零。
+  //  .css 坐标 doc-refs 的取材正则不收（见上面 :2244 那条注释的先例），只以散文形态在台账里。
+  //  台账与 INDEX 各钉同一 17 枚坐标。
+  "0108-css-var-declared-vs-consumed.md>packages/web/public/app.js:1842":
+    'out.style.color = ok ? "var(--green)" : "";',
+  "0108-css-var-declared-vs-consumed.md>test/arch/css-var-pairing.ts:53":
+    "export const RUNTIME_CSS = [",
+  "0108-css-var-declared-vs-consumed.md>test/arch/css-var-pairing.ts:60":
+    "export const RUNTIME_JS_HTML = [",
+  "0108-css-var-declared-vs-consumed.md>test/arch/css-var-pairing.ts:121":
+    "export function splitTopLevelBlocks(src: string): TopBlock[] {",
+  "0108-css-var-declared-vs-consumed.md>test/arch/css-var-pairing.ts:166":
+    "export function extractVarDecls(srcStripped: string, file: string): VarDecl[] {",
+  "0108-css-var-declared-vs-consumed.md>test/arch/css-var-pairing.ts:183":
+    "export function extractVarUses(srcStripped: string, file: string): VarUse[] {",
+  "0108-css-var-declared-vs-consumed.md>test/arch/css-var-pairing.ts:207":
+    "export function extractVarUsesJsHtml(src: string, file: string): VarUse[] {",
+  "0108-css-var-declared-vs-consumed.md>test/arch/css-var-pairing.ts:230":
+    "export const INTENTIONAL_UNUSED_VAR_ROSTER: readonly {",
+  "0108-css-var-declared-vs-consumed.md>test/arch/css-var-pairing.ts:236":
+    "export function findUndeclaredUses(",
+  "0108-css-var-declared-vs-consumed.md>test/arch/css-var-pairing.ts:253":
+    "export function findScopeViolations(",
+  "0108-css-var-declared-vs-consumed.md>test/arch/css-var-pairing.ts:284":
+    "export function findDarkOnlyTokens(decls: readonly VarDecl[]): string[] {",
+  "0108-css-var-declared-vs-consumed.md>test/arch/css-var-pairing.ts:302":
+    "export function findDeclaredButNeverUsed(",
+  "0108-css-var-declared-vs-consumed.md>test/arch/css-var-pairing.ts:318":
+    "export function findStaleRoster(",
+  "0108-css-var-declared-vs-consumed.md>test/arch/css-var-pairing.ts:343":
+    "export function checkCssVarPairing(input: {",
+  "0108-css-var-declared-vs-consumed.md>test/arch/css-var-pairing.ts:441":
+    "export function extractThemeLayer(twSrc: string): string {",
+  "0108-css-var-declared-vs-consumed.md>test/arch/css-var-pairing.test.ts:114":
+    'expect(check()).toBe("");',
+  "0108-css-var-declared-vs-consumed.md>test/arch/doc-refs.test.ts:2244":
+    "// noTemplateCurlyInString 的 SNAP 值；group.css:1024 是 .css，机器不查，散文形态即可）。",
+  // INDEX.md 0108 那条摘要用到的机器可查坐标（键换到 INDEX.md 前缀，同一 17 枚）。
+  "INDEX.md>packages/web/public/app.js:1842":
+    'out.style.color = ok ? "var(--green)" : "";',
+  "INDEX.md>test/arch/css-var-pairing.ts:53": "export const RUNTIME_CSS = [",
+  "INDEX.md>test/arch/css-var-pairing.ts:60":
+    "export const RUNTIME_JS_HTML = [",
+  "INDEX.md>test/arch/css-var-pairing.ts:121":
+    "export function splitTopLevelBlocks(src: string): TopBlock[] {",
+  "INDEX.md>test/arch/css-var-pairing.ts:166":
+    "export function extractVarDecls(srcStripped: string, file: string): VarDecl[] {",
+  "INDEX.md>test/arch/css-var-pairing.ts:183":
+    "export function extractVarUses(srcStripped: string, file: string): VarUse[] {",
+  "INDEX.md>test/arch/css-var-pairing.ts:207":
+    "export function extractVarUsesJsHtml(src: string, file: string): VarUse[] {",
+  "INDEX.md>test/arch/css-var-pairing.ts:230":
+    "export const INTENTIONAL_UNUSED_VAR_ROSTER: readonly {",
+  "INDEX.md>test/arch/css-var-pairing.ts:236":
+    "export function findUndeclaredUses(",
+  "INDEX.md>test/arch/css-var-pairing.ts:253":
+    "export function findScopeViolations(",
+  "INDEX.md>test/arch/css-var-pairing.ts:284":
+    "export function findDarkOnlyTokens(decls: readonly VarDecl[]): string[] {",
+  "INDEX.md>test/arch/css-var-pairing.ts:302":
+    "export function findDeclaredButNeverUsed(",
+  "INDEX.md>test/arch/css-var-pairing.ts:318":
+    "export function findStaleRoster(",
+  "INDEX.md>test/arch/css-var-pairing.ts:343":
+    "export function checkCssVarPairing(input: {",
+  "INDEX.md>test/arch/css-var-pairing.ts:441":
+    "export function extractThemeLayer(twSrc: string): string {",
+  "INDEX.md>test/arch/css-var-pairing.test.ts:114": 'expect(check()).toBe("");',
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {
