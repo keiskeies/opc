@@ -361,6 +361,13 @@ describe("运行期夹具名单本身", () => {
       // packages/hub/src/events/bus.ts 单文件（联合声明侧、被 EXCLUDED_CONSUMER_PATHS
       // 排掉）。排夹具只需接 producerCorpus 与 consumerCorpus 那两条 walk。
       "event-kind-consumer.test.ts",
+      // 0104 新增（ddl-table-orphan 守卫）。consumerCorpus 那处 walk 根是
+      // 【packages/hub/src + packages/web】、读文件内容拼子串语料，正踩在探针住址上；
+      // 已按 WIRED 第一种接法在 walk 里用 isRuntimeFixture(entry.name) 排除。取材面另一处
+      // 读 packages/hub/resources/migrations/*.sql + packages/hub/src/checkpoint/schema.ts
+      // （DDL 声明侧、被 collectDeclaredTables 排掉 RENAME 过渡表）。排夹具只需接
+      // consumerCorpus 那一条 walk。
+      "ddl-table-orphan.test.ts",
     ]);
     /** walk 的根不含 packages/hub/src，或只收【名字像测试】的文件：短命夹具碰不到。 */
     const OUT_OF_SCOPE = new Set([

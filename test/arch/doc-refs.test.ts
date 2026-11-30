@@ -2451,6 +2451,45 @@ const SNAP: Record<string, string> = {
     "export function findUnconsumedEventKinds(",
   "INDEX.md>test/arch/event-kind-consumer.ts:138":
     "export const UNCONSUMED_EVENT_KIND_ROSTER: readonly UnconsumedEntry[] = [",
+  // ── 0104（DDL 里建出来的表，被任何一条活查询路径 FROM/INTO/UPDATE/JOIN/ALTER 都没碰过）
+  //  开【数据库表】这片此前没探过的取材面：44 张活表（45 减 0028 的 RENAME 过渡表
+  //  conversations_new）里 5 张「建了却 5 格全零」（charters / skill_mounts /
+  //  artifacts_meta 被取代残留 + trust_scores / secrets 契约先行）登记进具名保留名单。
+  //  8 枚坐标在台账与 INDEX 各钉一遍（同一行、两份文档、两套键；
+  //  5 张建表 DDL 那枚 + RENAME 过渡表那枚 + 判据入口 + 引用判定 + 承重谓词 + 名单）。
+  "0104-ddl-table-declared-but-read-written-by-no-live-query-path.md>packages/hub/resources/migrations/0001_init.sql:178":
+    "CREATE TABLE trust_scores (",
+  "0104-ddl-table-declared-but-read-written-by-no-live-query-path.md>packages/hub/resources/migrations/0001_init.sql:188":
+    "CREATE TABLE charters (",
+  "0104-ddl-table-declared-but-read-written-by-no-live-query-path.md>packages/hub/resources/migrations/0001_init.sql:212":
+    "CREATE TABLE artifacts_meta (",
+  "0104-ddl-table-declared-but-read-written-by-no-live-query-path.md>packages/hub/resources/migrations/0001_init.sql:225":
+    "CREATE TABLE skill_mounts (",
+  "0104-ddl-table-declared-but-read-written-by-no-live-query-path.md>packages/hub/resources/migrations/0001_init.sql:264":
+    "CREATE TABLE secrets (",
+  "0104-ddl-table-declared-but-read-written-by-no-live-query-path.md>packages/hub/resources/migrations/0028_boss_private_conversations.sql:42":
+    "ALTER TABLE conversations_new RENAME TO conversations;",
+  "0104-ddl-table-declared-but-read-written-by-no-live-query-path.md>test/arch/ddl-table-orphan.test.ts:107":
+    'it("⭐ checkOrphanRoster 返回空串（名单与今天的读数自洽）", () => {',
+  "0104-ddl-table-declared-but-read-written-by-no-live-query-path.md>test/arch/ddl-table-orphan.ts:95":
+    "export function isTableReferencedIn(",
+  // INDEX.md 0104 那条摘要用到的机器可查坐标（同一 8 枚，键换到 INDEX.md 前缀）。
+  "INDEX.md>packages/hub/resources/migrations/0001_init.sql:178":
+    "CREATE TABLE trust_scores (",
+  "INDEX.md>packages/hub/resources/migrations/0001_init.sql:188":
+    "CREATE TABLE charters (",
+  "INDEX.md>packages/hub/resources/migrations/0001_init.sql:212":
+    "CREATE TABLE artifacts_meta (",
+  "INDEX.md>packages/hub/resources/migrations/0001_init.sql:225":
+    "CREATE TABLE skill_mounts (",
+  "INDEX.md>packages/hub/resources/migrations/0001_init.sql:264":
+    "CREATE TABLE secrets (",
+  "INDEX.md>packages/hub/resources/migrations/0028_boss_private_conversations.sql:42":
+    "ALTER TABLE conversations_new RENAME TO conversations;",
+  "INDEX.md>test/arch/ddl-table-orphan.test.ts:107":
+    'it("⭐ checkOrphanRoster 返回空串（名单与今天的读数自洽）", () => {',
+  "INDEX.md>test/arch/ddl-table-orphan.ts:95":
+    "export function isTableReferencedIn(",
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {
