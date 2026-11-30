@@ -2368,6 +2368,53 @@ const SNAP: Record<string, string> = {
     "export function findUnproducedEventKinds(",
   "INDEX.md>test/arch/event-kind-producer.ts:131":
     "export const UNPRODUCED_EVENT_KIND_ROSTER: readonly UnproducedEntry[] = [",
+  // ── 0102（契约读侧（视图/响应）schema 以「唯一真源」重导出、却没在它的读路径上被拦过一行）
+  //  0100 请求侧尺子的读侧镜像：守的是「输出校验有没有落地」。登记台账 + INDEX 用到的
+  //  机器可查坐标：5 枚保留 schema 的契约声明 + 传递强制那根线的证明（plugin.ts 的 z.array
+  //  成员 + plugins/service.ts 已落地的父 schema）+ 判据入口 + 承重谓词 + 名单。
+  //  10 枚坐标在台账与 INDEX 各钉一遍（同一行、两份文档、两套键；台账 ref 集与 INDEX ref 集
+  //  逐枚相同，故 10 + 10 条快照键）。
+  "0102-read-side-view-response-schema-declared-but-never-parsed-at-its-read-path.md>packages/contracts/src/asset.ts:24":
+    "export const assetViewSchema = z",
+  "0102-read-side-view-response-schema-declared-but-never-parsed-at-its-read-path.md>packages/contracts/src/role.ts:24":
+    "export const roleViewSchema = z",
+  "0102-read-side-view-response-schema-declared-but-never-parsed-at-its-read-path.md>packages/contracts/src/dispatch-rules.ts:39":
+    "export const dispatchRuleListResponseSchema = z",
+  "0102-read-side-view-response-schema-declared-but-never-parsed-at-its-read-path.md>packages/contracts/src/api.ts:774":
+    "export const approvalDetailResponseSchema = z",
+  "0102-read-side-view-response-schema-declared-but-never-parsed-at-its-read-path.md>packages/contracts/src/api.ts:899":
+    "export const feedItemSchema = z",
+  "0102-read-side-view-response-schema-declared-but-never-parsed-at-its-read-path.md>packages/contracts/src/plugin.ts:35":
+    "tools: z.array(pluginToolViewSchema),",
+  "0102-read-side-view-response-schema-declared-but-never-parsed-at-its-read-path.md>packages/hub/src/plugins/service.ts:315":
+    "const parsed = pluginViewSchema.safeParse(candidate);",
+  "0102-read-side-view-response-schema-declared-but-never-parsed-at-its-read-path.md>test/arch/read-side-view-schema.test.ts:111":
+    'it("⭐ checkRoster 返回空串（名单与今天的读数自洽）", () => {',
+  "0102-read-side-view-response-schema-declared-but-never-parsed-at-its-read-path.md>test/arch/read-side-view-schema.ts:230":
+    "export function findUnappliedReadSideSchemas(",
+  "0102-read-side-view-response-schema-declared-but-never-parsed-at-its-read-path.md>test/arch/read-side-view-schema.ts:256":
+    "export const UNAPPLIED_READ_SIDE_ROSTER: readonly UnappliedEntry[] = [",
+  // INDEX.md 0102 那条摘要用到的机器可查坐标（同一 10 枚，键换到 INDEX.md 前缀）。
+  "INDEX.md>packages/contracts/src/asset.ts:24":
+    "export const assetViewSchema = z",
+  "INDEX.md>packages/contracts/src/role.ts:24":
+    "export const roleViewSchema = z",
+  "INDEX.md>packages/contracts/src/dispatch-rules.ts:39":
+    "export const dispatchRuleListResponseSchema = z",
+  "INDEX.md>packages/contracts/src/api.ts:774":
+    "export const approvalDetailResponseSchema = z",
+  "INDEX.md>packages/contracts/src/api.ts:899":
+    "export const feedItemSchema = z",
+  "INDEX.md>packages/contracts/src/plugin.ts:35":
+    "tools: z.array(pluginToolViewSchema),",
+  "INDEX.md>packages/hub/src/plugins/service.ts:315":
+    "const parsed = pluginViewSchema.safeParse(candidate);",
+  "INDEX.md>test/arch/read-side-view-schema.test.ts:111":
+    'it("⭐ checkRoster 返回空串（名单与今天的读数自洽）", () => {',
+  "INDEX.md>test/arch/read-side-view-schema.ts:230":
+    "export function findUnappliedReadSideSchemas(",
+  "INDEX.md>test/arch/read-side-view-schema.ts:256":
+    "export const UNAPPLIED_READ_SIDE_ROSTER: readonly UnappliedEntry[] = [",
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {
