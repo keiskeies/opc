@@ -463,6 +463,15 @@ describe("运行期夹具名单本身", () => {
       // ⚠ 成立条件是【枚举根还锁在 packages/hub/src/http 子目录】：哪天把根扩到
       //    packages/hub/src（顶层）或仓库根、能枚举到探针那个住址，这一格作废、搬去 NEEDS。
       "endpoint-wiring.test.ts",
+      // 0107 新增（path-param-usage 守卫）。readdirSync 只有一处：枚举
+      // 【packages/hub/src/http】这个**子目录**（非递归、只收 .ts）做「端点模板声明的
+      // :param ⟺ handler 真读」对账。依赖边界越界探针（BOUNDARY_PROBE）落在
+      // packages/hub/src【顶层】，到不了 http/ 子目录 ⇒ 探针天然不在射程里 ⇒ OUT_OF_SCOPE
+      // （与 0106 endpoint-wiring / dom-id-orphan / icon-orphan 同格：取材根锁在 hub/src
+      // 之外的那个子目录上）。
+      // ⚠ 成立条件是【枚举根还锁在 packages/hub/src/http 子目录】：哪天把根扩到
+      //    packages/hub/src（顶层）或仓库根、能枚举到探针那个住址，这一格作废、搬去 NEEDS。
+      "path-param-usage.test.ts",
     ]);
     /** 接上名单的四种写法。walkFiles 算一种：它内部已经排了（第 14 格那一行），
      *  且这一格由下面那发【临时树当场验】，不是只认一个名字。带括号是为了不让

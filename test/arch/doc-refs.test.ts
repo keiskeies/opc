@@ -2575,6 +2575,54 @@ const SNAP: Record<string, string> = {
     "export function checkEndpointWiring(facts: EndpointWiringFacts): string {",
   "INDEX.md>test/arch/endpoint-wiring.test.ts:79":
     'it("⭐ 老表 ∪ 新表 = 95 恰好覆盖 IMPLEMENTED 全部、无幽灵（checkEndpointWiring 返回空串）", () => {',
+  // 0107（round427，path-param-usage 守卫）：「端点模板声明的 :param ⟺ handler 真读这个名字」。
+  //  params 唯一注入口在 api.ts:362（matchContractEndpoint 只把模板里 : 起头的段拼进去），
+  //  B 硬线（读模板没有的名字）今天 0 命中；A 精确判据 1 命中＝social.ts 的 open-private（名单内，
+  //  id 由 body 的 member_a/member_b 决定、路径 :id 是 REST 装饰）。台账与 INDEX 各钉同一 11 枚坐标。
+  "0107-pathparam-declared-vs-read-in-handler.md>packages/contracts/src/api.ts:316":
+    "const ENDPOINT_PATTERNS: readonly EndpointPattern[] = API_ENDPOINTS.map((e) => {",
+  "0107-pathparam-declared-vs-read-in-handler.md>packages/contracts/src/api.ts:362":
+    "params[seg.slice(1)] = got;",
+  "0107-pathparam-declared-vs-read-in-handler.md>packages/hub/src/http/router.ts:40":
+    "params[key] = decodeURIComponent(value);",
+  "0107-pathparam-declared-vs-read-in-handler.md>packages/hub/src/http/app.ts:722":
+    "export function matchRoute(method: string, path: string): Route | null {",
+  "0107-pathparam-declared-vs-read-in-handler.md>packages/hub/src/http/social.ts:127":
+    '"POST /api/v1/conversations/:id/open-private",',
+  "0107-pathparam-declared-vs-read-in-handler.md>test/arch/path-param-usage.ts:112":
+    "export function extractParamUsage(",
+  "0107-pathparam-declared-vs-read-in-handler.md>test/arch/path-param-usage.ts:174":
+    "export function findReadsOutsideDeclared(",
+  "0107-pathparam-declared-vs-read-in-handler.md>test/arch/path-param-usage.ts:192":
+    "export function findDeclaredButNeverRead(",
+  "0107-pathparam-declared-vs-read-in-handler.md>test/arch/path-param-usage.ts:207":
+    "export function findStaleRoster(",
+  "0107-pathparam-declared-vs-read-in-handler.md>test/arch/path-param-usage.ts:235":
+    "export function checkPathParamUsage(",
+  "0107-pathparam-declared-vs-read-in-handler.md>test/arch/path-param-usage.test.ts:65":
+    'expect(checkPathParamUsage(FACTS)).toBe("");',
+  // INDEX.md 0107 那条摘要用到的机器可查坐标（键换到 INDEX.md 前缀，同一 11 枚）。
+  "INDEX.md>packages/contracts/src/api.ts:316":
+    "const ENDPOINT_PATTERNS: readonly EndpointPattern[] = API_ENDPOINTS.map((e) => {",
+  "INDEX.md>packages/contracts/src/api.ts:362": "params[seg.slice(1)] = got;",
+  "INDEX.md>packages/hub/src/http/router.ts:40":
+    "params[key] = decodeURIComponent(value);",
+  "INDEX.md>packages/hub/src/http/app.ts:722":
+    "export function matchRoute(method: string, path: string): Route | null {",
+  "INDEX.md>packages/hub/src/http/social.ts:127":
+    '"POST /api/v1/conversations/:id/open-private",',
+  "INDEX.md>test/arch/path-param-usage.ts:112":
+    "export function extractParamUsage(",
+  "INDEX.md>test/arch/path-param-usage.ts:174":
+    "export function findReadsOutsideDeclared(",
+  "INDEX.md>test/arch/path-param-usage.ts:192":
+    "export function findDeclaredButNeverRead(",
+  "INDEX.md>test/arch/path-param-usage.ts:207":
+    "export function findStaleRoster(",
+  "INDEX.md>test/arch/path-param-usage.ts:235":
+    "export function checkPathParamUsage(",
+  "INDEX.md>test/arch/path-param-usage.test.ts:65":
+    'expect(checkPathParamUsage(FACTS)).toBe("");',
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {
