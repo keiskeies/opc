@@ -1,0 +1,310 @@
+/**
+ * 事件 kind「有没有消费者」守卫（0103）—— 0101（event-kind-producer.ts）的镜像：DomainEvent
+ * 联合（packages/hub/src/events/bus.ts）声明的 24 枚 kind，若它【有生产点】却没有任何一格
+ * 读位置（case / kind 比较 / SQL 字面量读回 / 查找键 / 白名单元素）认领它，就是静默未消费的
+ * 契约先行事件。判据与「为什么消费语料必须排掉 bus.ts 与 recorder.ts、为什么读位置是这 5 格、
+ * 为什么具名保留 ReviewDecided/BudgetPaused/DocumentAccessed」写在 event-kind-consumer.ts 头部。
+ *
+ * 四段（照 event-kind-producer / contract-request-schema 的形状）：
+ *  ① 取材面非空（联合采得出 24 枚；生产语料非空、消费语料非空——漏扫会让 ② 把 24 枚全判成未消费）。
+ *  ② 今天 3 枚「生产了却零读位置」，全部具名保留（checkUnconsumedRoster 返回 ""）。
+ *  ③ 判据承重（合成：5 格读位置各自承重；生产写法单独不算消费；
+ *     名单外出现未消费 kind 必须红；名单内已消费必须红；空理由/不在取材面必须红）。
+ *  ④ 反向自证（给具名保留那枚接一个读位置 ⇒ 判据当场判它已消费 ⇒ 名单那一格红）。
+ */
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import {
+  checkUnconsumedRoster,
+  EXCLUDED_CONSUMER_PATHS,
+  findUnconsumedEventKinds,
+  HUB_SRC_ROOT,
+  isKindConsumedIn,
+  UNCONSUMED_EVENT_KIND_ROSTER,
+  WEB_SRC_ROOT,
+} from "./event-kind-consumer.js";
+import {
+  collectDeclaredEventKinds,
+  isKindProducedIn,
+} from "./event-kind-producer.js";
+import { isRuntimeFixture } from "./run-fixtures.js";
+
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+
+/** 取材面：bus.ts 的 DomainEvent 联合里声明的全部 kind 判别字面量（复用 0101 的提取）。 */
+const declaredKinds = (): Set<string> =>
+  collectDeclaredEventKinds(
+    readFileSync(join(REPO_ROOT, "packages/hub/src/events/bus.ts"), "utf8"),
+  );
+
+/** 从一棵根 walk 出全部源码语料（js/ts/tsx/mjs，排 node_modules/dist/运行期夹具）。 */
+const walk = (
+  root: string,
+  rel: (f: string) => string,
+  excluded: Set<string>,
+): string => {
+  const parts: string[] = [];
+  const rec = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name === "node_modules" || entry.name === "dist") continue;
+        rec(full);
+      } else if (/\.(js|ts|tsx|mjs)$/.test(entry.name)) {
+        if (isRuntimeFixture(entry.name)) continue;
+        const r = rel(full);
+        if (excluded.has(r)) continue;
+        parts.push(readFileSync(full, "utf8"));
+      }
+    }
+  };
+  rec(root);
+  return parts.join("\n");
+};
+
+/** 生产语料：packages/hub/src 全部源码（排 bus.ts 与运行期夹具）——同 0101。 */
+const producerCorpus = (): string =>
+  walk(
+    join(REPO_ROOT, HUB_SRC_ROOT),
+    (f) => relative(join(REPO_ROOT, HUB_SRC_ROOT), f).replace(/\\/gu, "/"),
+    new Set(EXCLUDED_CONSUMER_PATHS.filter((p) => p === "events/bus.ts")),
+  );
+
+/**
+ * 消费语料：packages/hub/src + packages/web（排 bus.ts / recorder.ts 与运行期夹具）。
+ * recorder.ts 是对 24 枚 kind 各写一条 `case` 的均匀管线，并入会让判据恒绿（见模块头部）。
+ */
+const consumerCorpus = (): string => {
+  const hubRoot = join(REPO_ROOT, HUB_SRC_ROOT);
+  const webRoot = join(REPO_ROOT, WEB_SRC_ROOT);
+  const excluded = new Set(EXCLUDED_CONSUMER_PATHS);
+  const hubPart = walk(
+    hubRoot,
+    (f) => relative(hubRoot, f).replace(/\\/gu, "/"),
+    excluded,
+  );
+  const webPart = walk(
+    webRoot,
+    (f) => relative(webRoot, f).replace(/\\/gu, "/"),
+    new Set<string>(),
+  );
+  return [hubPart, webPart].join("\n");
+};
+
+describe("① 取材面非空（漏扫会让 ② 把 24 枚全判成未消费 = 假红一片）", () => {
+  it("联合采得出 24 枚 kind 判别字面量（体量有下限，且确含 3 枚具名保留）", () => {
+    const declared = declaredKinds();
+    expect(declared.size).toBe(24);
+    expect(declared).toContain("ReviewDecided");
+    expect(declared).toContain("BudgetPaused");
+    expect(declared).toContain("DocumentAccessed");
+    // 正控制组：一枚【确实】被 hub 生产代码构造、且【确实】被读位置认领的 kind 也在取材面里。
+    expect(declared).toContain("DispatchAssigned");
+  });
+
+  it("生产语料非空（空语料会把 24 枚全判成『无生产』⇒ 无一枚进消费判定 = 假红一片）", () => {
+    expect(producerCorpus().length).toBeGreaterThan(100_000);
+  });
+
+  it("消费语料非空（hub+web 都在，漏了 web 会把 11 枚 case/白名单全判成未消费）", () => {
+    const corpus = consumerCorpus();
+    expect(corpus.length).toBeGreaterThan(200_000);
+    // 确含 web 白名单与投影那枚 case（判据不是只认 hub 侧）。
+    expect(isKindConsumedIn("GroupUpdated", corpus)).toBe(true);
+  });
+
+  it("确有一枚 kind 是被 hub 生产代码构造的（判据能判出『已生产』，不是一边倒）", () => {
+    expect(isKindProducedIn("DispatchAssigned", producerCorpus())).toBe(true);
+  });
+});
+
+describe("② 今天 3 枚『生产了却零读位置』，全部具名保留", () => {
+  it("⭐ checkUnconsumedRoster 返回空串（名单与今天的读数自洽）", () => {
+    expect(
+      checkUnconsumedRoster({
+        declared: declaredKinds(),
+        producerCorpus: producerCorpus(),
+        consumerCorpus: consumerCorpus(),
+        roster: UNCONSUMED_EVENT_KIND_ROSTER,
+      }),
+    ).toBe("");
+  });
+
+  it("3 枚具名保留今天确实『有生产点却零读位置』（名单格不是无主装饰）", () => {
+    const prod = producerCorpus();
+    const cons = consumerCorpus();
+    for (const k of ["ReviewDecided", "BudgetPaused", "DocumentAccessed"]) {
+      expect(isKindProducedIn(k, prod), `${k} 应确有生产点`).toBe(true);
+      expect(isKindConsumedIn(k, cons), `${k} 应仍零读位置`).toBe(false);
+    }
+  });
+
+  it("零读位置的读数非平凡（恰 3 枚，不是 24 全报，也不是 0 报；无生产点那枚 ExecutorRunFinished 不在内）", () => {
+    const unconsumed = findUnconsumedEventKinds(
+      declaredKinds(),
+      producerCorpus(),
+      consumerCorpus(),
+    );
+    expect(unconsumed).toEqual([
+      "BudgetPaused",
+      "DocumentAccessed",
+      "ReviewDecided",
+    ]);
+  });
+});
+
+describe("③ 判据承重：合成各种改法，各自红在该红的那一格上", () => {
+  // 一枚只被某【单格】读位置认领的 kind，逐格验证那一格承重（缺哪格哪格就必须报）。
+  const ghost = "GhostKind";
+
+  it("case 分派一格承重：只 case ⇒ 已消费；生产写法单独 ⇒ 未消费", () => {
+    expect(
+      isKindConsumedIn(
+        ghost,
+        `switch (item.kind) { case "GhostKind": return; }`,
+      ),
+    ).toBe(true);
+    // 纯生产写法（kind: 字面量、无 5 格位置）不算消费。
+    expect(
+      isKindConsumedIn(
+        ghost,
+        `bus.publishPersisted({ kind: "GhostKind", taskId: "t" }, seq);`,
+      ),
+    ).toBe(false);
+  });
+
+  it("kind 比较一格承重（另一条线，非 case）", () => {
+    expect(
+      isKindConsumedIn(ghost, `if (item.kind === "GhostKind") { bump(); }`),
+    ).toBe(true);
+  });
+
+  it("SQL 字面量读回一格承重（= 'K' 两侧任一方向）", () => {
+    expect(isKindConsumedIn(ghost, `WHERE kind = 'GhostKind'`)).toBe(true);
+    expect(isKindConsumedIn(ghost, `kind <> 'GhostKind'`)).toBe(true);
+    expect(isKindConsumedIn(ghost, `kind IN ('GhostKind','Other')`)).toBe(true);
+  });
+
+  it("查找键 { kind, label } 一格承重（kind 侧相邻 label）", () => {
+    expect(
+      isKindConsumedIn(ghost, `{ kind: "GhostKind", label: "某句人话" },`),
+    ).toBe(true);
+  });
+
+  it("白名单/数组元素一格承重（new Set([ … 元素 … ])）", () => {
+    expect(
+      isKindConsumedIn(
+        ghost,
+        `const kinds = new Set([ "GhostKind", "Other" ]);`,
+      ),
+    ).toBe(true);
+  });
+
+  it("一枚新接生产点、却零读位置的 kind ⇒ 判据报出它（缺口不能静默入库）", () => {
+    const declared = new Set([ghost]);
+    const producer = `recorder.record({ kind: "GhostKind", taskId: "t" });\n`;
+    const consumer = `recorder.record({ kind: "OtherKind", taskId: "t" });\n`;
+    expect(findUnconsumedEventKinds(declared, producer, consumer)).toEqual([
+      ghost,
+    ]);
+  });
+
+  it("⭐ 名单外的未消费 kind ⇒ checkUnconsumedRoster 红（新缺口不能静默入库）", () => {
+    const msg = checkUnconsumedRoster({
+      declared: new Set([ghost]),
+      producerCorpus: `recorder.record({ kind: "GhostKind", taskId: "t" });\n`,
+      consumerCorpus: `recorder.record({ kind: "Other", taskId: "t" });\n`,
+      roster: [],
+    });
+    expect(msg).toContain("名单外");
+    expect(msg).toContain(ghost);
+  });
+
+  it("⭐ 名单里的 kind 一旦有读位置 ⇒ checkUnconsumedRoster 红（接了消费者要摘掉主张）", () => {
+    const msg = checkUnconsumedRoster({
+      declared: declaredKinds(),
+      producerCorpus: `recorder.record({ kind: "ReviewDecided", taskId: "t", gate: "g", decision: "pass" });\n`,
+      consumerCorpus: `switch (item.kind) { case "ReviewDecided": claim(); }`,
+      roster: UNCONSUMED_EVENT_KIND_ROSTER,
+    });
+    expect(msg).toContain("现在【已】有读位置");
+  });
+
+  it("名单格空理由 ⇒ 红（没理由的登记等于把缺口登记成豁免）", () => {
+    const msg = checkUnconsumedRoster({
+      declared: new Set([ghost]),
+      producerCorpus: `recorder.record({ kind: "GhostKind", taskId: "t" });\n`,
+      consumerCorpus: `x;\n`,
+      roster: [{ kind: ghost, reason: "   " }],
+    });
+    expect(msg).toContain("没有理由");
+  });
+
+  it("名单格指向一个已不在取材面的 kind ⇒ 红（守着不存在的东西）", () => {
+    const msg = checkUnconsumedRoster({
+      declared: new Set(["LiveKind"]),
+      producerCorpus: `recorder.record({ kind: "LiveKind", taskId: "t" });\n`,
+      consumerCorpus: `switch (k) { case "LiveKind": use(); }`,
+      roster: [{ kind: "GoneKind", reason: "【契约先行】旧格" }],
+    });
+    expect(msg).toContain("不在取材面里");
+  });
+
+  it("同名 kind 登记两次 ⇒ 红", () => {
+    const msg = checkUnconsumedRoster({
+      declared: new Set([ghost]),
+      producerCorpus: `recorder.record({ kind: "GhostKind", taskId: "t" });\n`,
+      consumerCorpus: `x;\n`,
+      roster: [
+        { kind: ghost, reason: "【契约先行】甲" },
+        { kind: ghost, reason: "【契约先行】乙" },
+      ],
+    });
+    expect(msg).toContain("登记了两次");
+  });
+
+  it("取材面 0 枚（联合断掉）⇒ checkUnconsumedRoster 红在取材而非退回全对", () => {
+    const msg = checkUnconsumedRoster({
+      declared: new Set(),
+      producerCorpus: `recorder.record({ kind: "X", taskId: "t" });\n`,
+      consumerCorpus: `x;\n`,
+      roster: [],
+    });
+    expect(msg).toContain("取材断了");
+  });
+});
+
+describe("④ 反向自证：给具名保留那枚接上读位置，判据当场改判它已消费", () => {
+  it("给 ReviewDecided 加一个 case 读位置 ⇒ 它从未消费变已消费", () => {
+    const consumed = `switch (item.kind) { case "ReviewDecided": applyReview(); }`;
+    expect(isKindConsumedIn("ReviewDecided", consumed)).toBe(true);
+    // 对照：纯生产写法（无 5 格位置）不触发消费判定（这发是 ② 保留格的反面自证）。
+    expect(
+      isKindConsumedIn(
+        "ReviewDecided",
+        `recorder.record({ kind: "ReviewDecided", taskId: "t", gate: "g", decision: "pass" });`,
+      ),
+    ).toBe(false);
+  });
+
+  it("kind 名带特殊字面量前缀的判定不吃子串（'Task' 不会误判 'TaskStateChanged' 的消费）", () => {
+    const corpus = `switch (item.kind) { case "TaskStateChanged": apply(); }`;
+    expect(isKindConsumedIn("Task", corpus)).toBe(false);
+    expect(isKindConsumedIn("TaskStateChanged", corpus)).toBe(true);
+  });
+
+  it("当前真实语料里 3 枚具名保留确实零读位置（保留格是『今天确实没人读』，不是误判）", () => {
+    const prod = producerCorpus();
+    const cons = consumerCorpus();
+    for (const k of ["ReviewDecided", "BudgetPaused", "DocumentAccessed"]) {
+      expect(isKindProducedIn(k, prod), `${k} 若已无生产点则应归 0101`).toBe(
+        true,
+      );
+      expect(isKindConsumedIn(k, cons), `${k} 若已有读位置就该摘掉`).toBe(
+        false,
+      );
+    }
+  });
+});

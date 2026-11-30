@@ -2415,6 +2415,42 @@ const SNAP: Record<string, string> = {
     "export function findUnappliedReadSideSchemas(",
   "INDEX.md>test/arch/read-side-view-schema.ts:256":
     "export const UNAPPLIED_READ_SIDE_ROSTER: readonly UnappliedEntry[] = [",
+  // ── 0103（事件联合里有生产点的 kind，被任何一处读位置都没认领——只有生产者在发它）
+  //  0101 事件侧的镜像：0101 守「事件 kind 有没有生产者」，这里守「事件 kind 有没有消费者」。
+  //  3 枚「有生产点却零读位置」的契约先行格（ReviewDecided / BudgetPaused / DocumentAccessed）
+  //  登记进具名保留名单。8 枚坐标在台账与 INDEX 各钉一遍（同一行、两份文档、两套键；
+  //  生产点 3 枚 + web 注释那枚读视图立场 + 判据入口 + 承重谓词 + 消费判定 + 名单）。
+  "0103-event-kind-produced-but-consumed-by-no-route.md>packages/hub/src/engine/dispatch.ts:2178":
+    'kind: "ReviewDecided",',
+  "0103-event-kind-produced-but-consumed-by-no-route.md>packages/hub/src/budget/tracker.ts:252":
+    'kind: "BudgetPaused",',
+  "0103-event-kind-produced-but-consumed-by-no-route.md>packages/hub/src/http/documents.ts:136":
+    '{ kind: "DocumentAccessed", docId: document.doc_id, op },',
+  "0103-event-kind-produced-but-consumed-by-no-route.md>packages/web/src/hub/projection.ts:333":
+    "* BudgetPaused 与 ApprovalRequired 各自带一个需要上浮给 UI 的信息",
+  "0103-event-kind-produced-but-consumed-by-no-route.md>test/arch/event-kind-consumer.test.ts:124":
+    'it("⭐ checkUnconsumedRoster 返回空串（名单与今天的读数自洽）", () => {',
+  "0103-event-kind-produced-but-consumed-by-no-route.md>test/arch/event-kind-consumer.ts:85":
+    "export function isKindConsumedIn(",
+  "0103-event-kind-produced-but-consumed-by-no-route.md>test/arch/event-kind-consumer.ts:124":
+    "export function findUnconsumedEventKinds(",
+  "0103-event-kind-produced-but-consumed-by-no-route.md>test/arch/event-kind-consumer.ts:138":
+    "export const UNCONSUMED_EVENT_KIND_ROSTER: readonly UnconsumedEntry[] = [",
+  // INDEX.md 0103 那条摘要用到的机器可查坐标（同一 8 枚，键换到 INDEX.md 前缀）。
+  "INDEX.md>packages/hub/src/engine/dispatch.ts:2178": 'kind: "ReviewDecided",',
+  "INDEX.md>packages/hub/src/budget/tracker.ts:252": 'kind: "BudgetPaused",',
+  "INDEX.md>packages/hub/src/http/documents.ts:136":
+    '{ kind: "DocumentAccessed", docId: document.doc_id, op },',
+  "INDEX.md>packages/web/src/hub/projection.ts:333":
+    "* BudgetPaused 与 ApprovalRequired 各自带一个需要上浮给 UI 的信息",
+  "INDEX.md>test/arch/event-kind-consumer.test.ts:124":
+    'it("⭐ checkUnconsumedRoster 返回空串（名单与今天的读数自洽）", () => {',
+  "INDEX.md>test/arch/event-kind-consumer.ts:85":
+    "export function isKindConsumedIn(",
+  "INDEX.md>test/arch/event-kind-consumer.ts:124":
+    "export function findUnconsumedEventKinds(",
+  "INDEX.md>test/arch/event-kind-consumer.ts:138":
+    "export const UNCONSUMED_EVENT_KIND_ROSTER: readonly UnconsumedEntry[] = [",
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {
