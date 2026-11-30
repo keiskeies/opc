@@ -141,7 +141,7 @@ describe("② 今天 3 枚『生产了却零读位置』，全部具名保留", 
     }
   });
 
-  it("零读位置的读数非平凡（恰 3 枚，不是 24 全报，也不是 0 报；无生产点那枚 ExecutorRunFinished 不在内）", () => {
+  it("零读位置的读数非平凡（恰 3 枚，不是 24 全报，也不是 0 报；round433 新生产那枚 ExecutorRunFinished 已从名单长出来、不在保留三格里）", () => {
     const unconsumed = findUnconsumedEventKinds(
       declaredKinds(),
       producerCorpus(),

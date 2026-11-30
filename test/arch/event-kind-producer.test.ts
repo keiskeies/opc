@@ -2,15 +2,16 @@
  * 事件 kind「生产者落没落地」守卫（0101）—— 0100 事件侧的另一格：DomainEvent 联合
  * （packages/hub/src/events/bus.ts）声明的 24 枚 kind，若 packages/hub/src 生产代码里
  * 没有任何一处 `kind: "X"` 字面构造点，就是静默未生产的契约先行事件。判据与「为什么
- * 生产者语料必须排掉 bus.ts、为什么只认 kind 字面量、为什么具名保留 ExecutorRunFinished」
- * 写在 event-kind-producer.ts 头部。
+ * 生产者语料必须排掉 bus.ts、为什么只认 kind 字面量、为什么 round433 摘掉名单里唯一
+ * 那格 ExecutorRunFinished」写在 event-kind-producer.ts 头部。
  *
  * 四段（照 contract-request-schema / css-rule-dead 的形状）：
  *  ① 取材面非空（联合采得出 24 枚；生产者语料非空——漏扫会让 ② 把 24 枚全判成未生产）。
- *  ② 今天 hub 生产代码里 23/24 已生产，唯一零生产的是具名保留的那一枚（checkRoster 返回 ""）。
+ *  ② 今天 hub 生产代码里 24/24 已生产、名单已空（checkRoster 返回 ""）。
  *  ③ 判据承重（合成：新的未生产 kind 必须报；字面/单引号构造必须放过；
- *     名单内已生产必须红；名单外没理由/不在取材面必须红）。
- *  ④ 反向自证（给具名保留那枚加一个 `kind: "X"` 构造点 ⇒ 判据当场判它已生产 ⇒ 名单那一格红）。
+ *     名单里残留已生产的旧格必须红；名单外没理由/不在取材面必须红）。
+ *  ④ 反向自证（倒带：把已接上的构造点拿掉 ⇒ 判据当场改判它未生产 —— 今天
+ *     「24/24 已生产」不是恒真，是真实语料里真有构造点；且红只由「已生产」触发）。
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -65,12 +66,12 @@ const producerCorpus = (): string => {
 };
 
 describe("① 取材面非空（漏扫会让 ② 把 24 枚全判成未生产 = 假红一片）", () => {
-  it("联合采得出 24 枚 kind 判别字面量（体量有下限，且确含具名保留那枚）", () => {
+  it("联合采得出 24 枚 kind 判别字面量（体量有下限，且确含 round433 摘格那枚）", () => {
     const declared = declaredKinds();
     expect(declared.size).toBe(24);
     expect(
       declared,
-      "具名保留的那枚必须在取材面里（否则 ② 的 0 是假绿）",
+      "round433 摘格那枚必须在取材面里（否则 ② 的 0 是假绿，少一枚还报 24/24）",
     ).toContain("ExecutorRunFinished");
     // 正控制组：一枚【确实】被 hub 生产代码构造的 kind 也在取材面里（判据不是只认保留格）。
     expect(declared).toContain("DispatchAssigned");
@@ -85,7 +86,7 @@ describe("① 取材面非空（漏扫会让 ② 把 24 枚全判成未生产 = 
   });
 });
 
-describe("② 今天 23/24 已生产，唯一零生产的是具名保留那枚", () => {
+describe("② 今天 24/24 已生产、名单已空", () => {
   it("⭐ checkRoster 返回空串（名单与今天的读数自洽）", () => {
     expect(
       checkRoster({
@@ -96,19 +97,18 @@ describe("② 今天 23/24 已生产，唯一零生产的是具名保留那枚",
     ).toBe("");
   });
 
-  it("具名保留那一枚今天确实 hub 生产代码零构造（名单格不是无主装饰）", () => {
-    expect(
-      isKindProducedIn("ExecutorRunFinished", producerCorpus()),
-      "具名保留的那枚若已有生产点，名单格已过期",
-    ).toBe(false);
-  });
-
-  it("23 枚已生产的读数非平凡（不是 24 全报，也不是 0 报）", () => {
+  it("24 枚已生产的读数非平凡（不是 24 全报，也不是 0 报）", () => {
     const unproduced = findUnproducedEventKinds(
       declaredKinds(),
       producerCorpus(),
     );
-    expect(unproduced).toEqual(["ExecutorRunFinished"]);
+    expect(unproduced).toEqual([]);
+  });
+
+  it("⭐ 真实语料里确有 ExecutorRunFinished 的构造点（round433 的广播接线就在语料里，不是漏扫碰巧放过）", () => {
+    expect(isKindProducedIn("ExecutorRunFinished", producerCorpus())).toBe(
+      true,
+    );
   });
 });
 
@@ -137,13 +137,15 @@ describe("③ 判据承重：合成各种改法，各自红在该红的那一格
     ).toEqual([]);
   });
 
-  it("⭐ 名单里的 kind 一旦有生产点 ⇒ checkRoster 红（双向判的另一半：接了生产者要摘掉主张）", () => {
+  it("⭐ 名单里残留一枚已生产的旧格 ⇒ checkRoster 红（round433 摘格后旧格留下就是过期主张）", () => {
     const produced =
       'bus.publishPersisted({ kind: "ExecutorRunFinished", executionId: "e", memberHint: null, ok: true, executorKind: "cli" }, seq);\n';
     const msg = checkRoster({
       declared: new Set(["ExecutorRunFinished"]),
       producerCorpus: produced,
-      roster: UNPRODUCED_EVENT_KIND_ROSTER,
+      roster: [
+        { kind: "ExecutorRunFinished", reason: "【排期 T10/T11】契约先行" },
+      ],
     });
     expect(msg).toContain("现在【已】有生产点");
   });
@@ -198,12 +200,10 @@ describe("③ 判据承重：合成各种改法，各自红在该红的那一格
   });
 });
 
-describe("④ 反向自证：给具名保留那枚接上生产点，判据当场改判它已生产", () => {
-  it("给 ExecutorRunFinished 加一个 kind 字面构造点 ⇒ 它从未生产变已生产", () => {
-    const produced =
-      'bus.publishPersisted({ kind: "ExecutorRunFinished", executionId: "e", memberHint: "m", ok: false, executorKind: "plugin" }, seq);\n';
-    expect(isKindProducedIn("ExecutorRunFinished", produced)).toBe(true);
-    // 对照：不接生产点时它确实未生产（这发是 ② 那条保留格的反面自证，两发互为正/反控制组）。
+describe("④ 反向自证：倒带 —— 今天的 24/24 是真实语料喂的，不是判据恒真", () => {
+  it("倒带：把 ExecutorRunFinished 的构造点从语料里拿掉 ⇒ 判据当场改判它未生产", () => {
+    // 今天的「已生产」读数是 round433 广播侧那行 `kind: "ExecutorRunFinished"` 字面量喂的；
+    // 语料里没有它时判据立刻改判未生产 —— 这才是 ② 第三发的对照：构造点在哪，判据按哪判。
     expect(isKindProducedIn("ExecutorRunFinished", "const t = 1;\n")).toBe(
       false,
     );
@@ -218,10 +218,10 @@ describe("④ 反向自证：给具名保留那枚接上生产点，判据当场
     expect(isKindProducedIn("TaskStateChanged", corpus)).toBe(true);
   });
 
-  it("当前真实语料里没有为具名保留那枚造出的生产点（保留格是『今天确实没人生产』，不是误判）", () => {
+  it("真实语料里 ExecutorRunFinished 的构造点确存在（round433 广播接线在语料里，24/24 不是漏扫碰巧）", () => {
     expect(
       isKindProducedIn("ExecutorRunFinished", producerCorpus()),
-      "若 hub 生产代码已真接上，具名保留格就过期了（应摘掉，见 ③ 那发）",
-    ).toBe(false);
+      "若广播接线旁落，判据就该报 23/24 了",
+    ).toBe(true);
   });
 });

@@ -874,7 +874,7 @@ export function buildHubDeps(o: RealHubDepsOptions): HubDeps {
     // 进程状态直传（不在这里判、不在这里补默认，理由见 RealHubDepsOptions 那一条）。
     driverState: o.driverState,
     executorRunner: (target) =>
-      runExecutions(target, { writer: o.queue, registry }),
+      runExecutions(target, { writer: o.queue, registry, bus: o.bus }),
     ...(executorWorkspace === undefined ? {} : { executorWorkspace }),
     ...(o.nonces === undefined ? {} : { nonces: o.nonces }),
     // 决策的写路径。两条路线的选路在上面的 engineRoute，理由在那段，不重抄。

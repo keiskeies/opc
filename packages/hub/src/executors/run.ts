@@ -15,6 +15,16 @@
  * 同理，假执行器【故意不写】审计时 events 里就是零行 —— 测试把这条钉死，
  * 防的就是「哪天有人在路由器里顺手补一句 appendAudit」的善意破坏。
  *
+ * ── 广播行与审计行是两层（bus.ts:250 那两行注释，这里落到落地形态）──
+ * 每次尝试【另外】广播一条 ExecutorRunFinished（0101 那格登的是「当时缺生产点」的
+ * 契约先行：recorder.ts:73 的 KIND_TO_ACTION、recorder.ts:397 的 targetOf、web
+ * 白名单与投影全接好了，缺的只是生产点）。广播行走 action='harness_call'、
+ * target=裸 executionId（不是审计层那套 "executor:<id>:<seq>"），回答前端
+ * 「这一发跑完没、成没成、哪个成员、哪种执行器」；它【不是】executor_run 那行
+ * 审计（问责口径仍只数 tool_call 行，合成行依然没有它）。两行两 action 两 target，
+ * 各答各的问题。控制器失败只记日志不冒泡：执行结论已由回执带走，广播跟不上
+ * 不能把整轮派发翻成异常（与 auditExecutorRunViaWriter 同款立场）。
+ *
  * ── 路由表只读库；成员人设在同一节点读取 ────────────────────────────
  * 成员不存在 ⇒ 路由表通常也是 0 行 ⇒ 走 executor_disabled；不额外造 member_not_found。
  * T12 需要每个成员按自己的 persona 说话，因此节点里同时读当前 name/persona/tone，
@@ -41,6 +51,8 @@ import {
   assertSingleStatement,
   type Writer,
 } from "../db/write-queue.js";
+import type { DomainEvent, EventBus } from "../events/bus.js";
+import { appendAudit } from "../events/recorder.js";
 import {
   memberPersonaPrompt,
   parseMemberPersona,
@@ -50,6 +62,7 @@ import type { ExecutorRegistry } from "./registry.js";
 export interface RunExecutionsDeps {
   readonly writer: Writer;
   readonly registry: ExecutorRegistry;
+  readonly bus: EventBus;
 }
 
 /** member_executors 的读行形状（node:sqlite 不做类型判别，enabled 是数字 0/1）。 */
@@ -109,6 +122,66 @@ function asExecutorKind(kind: string): ExecutorKind {
 }
 
 /**
+ * 广播一侧：把一次尝试的【业务事实】落成 harness_call 审计行 + 总线事件。
+ *
+ * 与 executor_run 审计行的分工见文件头「广播行与审计行是两层」段。这里【不】
+ * 代写 executor_run 审计（executorRunRows 判据钉死的口径），落的是另一行。
+ *
+ * 时序照 service.ts:1061 那条「提交成功才广播」（§5.8）：先 writer.node 把行
+ * 写进去、事务提交、拿到 events.id；node 返回后再 publishPersisted —— 总线
+ * 只见【已落库】的行，回滚过的行绝不会混进环形。
+ *
+ * 失败只记日志不冒泡：执行结论已由回执带走，广播跟不上（库写不进 / 总线抛）
+ * 不能把整轮派发翻成异常。但日志必须比正常路径响 —— 那是「投影缺了一帧」。
+ */
+async function broadcastAttempt(
+  writer: Writer,
+  bus: EventBus,
+  target: ExecutionTarget,
+  outcome: ExecutorRunOutcome,
+): Promise<void> {
+  const event: DomainEvent = {
+    kind: "ExecutorRunFinished",
+    executionId: outcome.execution_id,
+    // memberHint 是给「成员头像旁提示一下」的提示位（bus.ts 那条注释）：
+    // 这里路由器唯一的成员线索就是 target.member_id；要问责归属去查审计层。
+    memberHint: target.member_id,
+    ok: outcome.ok,
+    executorKind: outcome.kind,
+  };
+  try {
+    const seq = await writer.node(() => {
+      const db = requireScopeDb("executors.run.broadcast");
+      return appendAudit(db, {
+        taskId: outcome.task_id,
+        actorType: "system",
+        actorId: "executors",
+        action: "harness_call",
+        target: outcome.execution_id,
+        payload: { ...event },
+      });
+    });
+    // 行已提交、seq 已是真实 events.id，此刻推入总线才符合 §5.8。
+    bus.publishPersisted(event, seq);
+  } catch (e) {
+    console.error(
+      "[executors] ExecutorRunFinished 广播失败（不影响执行回执）: " +
+        (e instanceof Error ? e.message : String(e)),
+    );
+  }
+}
+
+/** 对整条尝试链逐发广播（合成行也是「这一轮派发没跑成」的事实，一并广播）。 */
+async function broadcastAll(
+  writer: Writer,
+  bus: EventBus,
+  target: ExecutionTarget,
+  attempts: readonly ExecutorRunOutcome[],
+): Promise<void> {
+  for (const a of attempts) await broadcastAttempt(writer, bus, target, a);
+}
+
+/**
  * 沿 seq 升序执行，返回带完整尝试链的回执。
  *
  * 输入自己 parse（运行期边界）：坏 target 是调用方装配 bug，zod 错直接抛 ——
@@ -120,7 +193,7 @@ export async function runExecutions(
   deps: RunExecutionsDeps,
 ): Promise<ExecutionOutcome> {
   const target = executionTargetSchema.parse(targetInput);
-  const { writer, registry } = deps;
+  const { writer, registry, bus } = deps;
 
   // 路由表与成员人设在同一写队列节点读取：执行器看到的是当前生效配置与当前 persona。
   // 人设缺失时保留调用方 role_prompt；行损坏则响亮抛，不静默退化成「没有性格」。
@@ -186,7 +259,13 @@ export async function runExecutions(
       false,
     );
     attempts.push(none);
-    return executionOutcomeSchema.parse({ ok: false, final: none, attempts });
+    const outcome = executionOutcomeSchema.parse({
+      ok: false,
+      final: none,
+      attempts,
+    });
+    await broadcastAll(writer, bus, target, outcome.attempts);
+    return outcome;
   }
 
   let last: ExecutorRunOutcome | null = null;
@@ -294,11 +373,13 @@ export async function runExecutions(
     attempts.push(outcome);
     last = outcome;
     if (outcome.ok) {
-      return executionOutcomeSchema.parse({
+      const done = executionOutcomeSchema.parse({
         ok: true,
         final: outcome,
         attempts,
       });
+      await broadcastAll(writer, bus, target, done.attempts);
+      return done;
     }
     if (!outcome.retry_next_executor) break;
     // retry true ⇒ 下一行。
@@ -310,5 +391,11 @@ export async function runExecutions(
   if (last === null) {
     throw new Error("executors.run：不变式破 — 候选非空却零尝试。");
   }
-  return executionOutcomeSchema.parse({ ok: false, final: last, attempts });
+  const failed = executionOutcomeSchema.parse({
+    ok: false,
+    final: last,
+    attempts,
+  });
+  await broadcastAll(writer, bus, target, failed.attempts);
+  return failed;
 }

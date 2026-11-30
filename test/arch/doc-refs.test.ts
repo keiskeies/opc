@@ -2347,12 +2347,12 @@ const SNAP: Record<string, string> = {
     '"ExecutorRunFinished",',
   "0101-event-kind-declared-but-never-produced-by-any-route.md>packages/web/src/hub/projection.ts:438":
     'case "ExecutorRunFinished":',
-  "0101-event-kind-declared-but-never-produced-by-any-route.md>test/arch/event-kind-producer.test.ts:89":
+  "0101-event-kind-declared-but-never-produced-by-any-route.md>test/arch/event-kind-producer.test.ts:90":
     'it("⭐ checkRoster 返回空串（名单与今天的读数自洽）", () => {',
-  "0101-event-kind-declared-but-never-produced-by-any-route.md>test/arch/event-kind-producer.ts:119":
+  "0101-event-kind-declared-but-never-produced-by-any-route.md>test/arch/event-kind-producer.ts:112":
     "export function findUnproducedEventKinds(",
-  "0101-event-kind-declared-but-never-produced-by-any-route.md>test/arch/event-kind-producer.ts:131":
-    "export const UNPRODUCED_EVENT_KIND_ROSTER: readonly UnproducedEntry[] = [",
+  "0101-event-kind-declared-but-never-produced-by-any-route.md>test/arch/event-kind-producer.ts:124":
+    "export const UNPRODUCED_EVENT_KIND_ROSTER: readonly UnproducedEntry[] = [];",
   // INDEX.md 0101 那条摘要用到的机器可查坐标（联合声明 + 持久化映射/targetOf + 两处 web 消费 + 判据入口 + 名单）。
   "INDEX.md>packages/hub/src/events/bus.ts:262": 'kind: "ExecutorRunFinished";',
   "INDEX.md>packages/hub/src/events/recorder.ts:73":
@@ -2362,12 +2362,12 @@ const SNAP: Record<string, string> = {
   "INDEX.md>packages/web/public/group.js:800": '"ExecutorRunFinished",',
   "INDEX.md>packages/web/src/hub/projection.ts:438":
     'case "ExecutorRunFinished":',
-  "INDEX.md>test/arch/event-kind-producer.test.ts:89":
+  "INDEX.md>test/arch/event-kind-producer.test.ts:90":
     'it("⭐ checkRoster 返回空串（名单与今天的读数自洽）", () => {',
-  "INDEX.md>test/arch/event-kind-producer.ts:119":
+  "INDEX.md>test/arch/event-kind-producer.ts:112":
     "export function findUnproducedEventKinds(",
-  "INDEX.md>test/arch/event-kind-producer.ts:131":
-    "export const UNPRODUCED_EVENT_KIND_ROSTER: readonly UnproducedEntry[] = [",
+  "INDEX.md>test/arch/event-kind-producer.ts:124":
+    "export const UNPRODUCED_EVENT_KIND_ROSTER: readonly UnproducedEntry[] = [];",
   // ── 0102（契约读侧（视图/响应）schema 以「唯一真源」重导出、却没在它的读路径上被拦过一行）
   //  0100 请求侧尺子的读侧镜像：守的是「输出校验有没有落地」。登记台账 + INDEX 用到的
   //  机器可查坐标：5 枚保留 schema 的契约声明 + 传递强制那根线的证明（plugin.ts 的 z.array
@@ -2430,11 +2430,11 @@ const SNAP: Record<string, string> = {
     "* BudgetPaused 与 ApprovalRequired 各自带一个需要上浮给 UI 的信息",
   "0103-event-kind-produced-but-consumed-by-no-route.md>test/arch/event-kind-consumer.test.ts:124":
     'it("⭐ checkUnconsumedRoster 返回空串（名单与今天的读数自洽）", () => {',
-  "0103-event-kind-produced-but-consumed-by-no-route.md>test/arch/event-kind-consumer.ts:85":
+  "0103-event-kind-produced-but-consumed-by-no-route.md>test/arch/event-kind-consumer.ts:88":
     "export function isKindConsumedIn(",
-  "0103-event-kind-produced-but-consumed-by-no-route.md>test/arch/event-kind-consumer.ts:124":
+  "0103-event-kind-produced-but-consumed-by-no-route.md>test/arch/event-kind-consumer.ts:127":
     "export function findUnconsumedEventKinds(",
-  "0103-event-kind-produced-but-consumed-by-no-route.md>test/arch/event-kind-consumer.ts:138":
+  "0103-event-kind-produced-but-consumed-by-no-route.md>test/arch/event-kind-consumer.ts:141":
     "export const UNCONSUMED_EVENT_KIND_ROSTER: readonly UnconsumedEntry[] = [",
   // INDEX.md 0103 那条摘要用到的机器可查坐标（同一 8 枚，键换到 INDEX.md 前缀）。
   "INDEX.md>packages/hub/src/engine/dispatch.ts:2178": 'kind: "ReviewDecided",',
@@ -2445,11 +2445,11 @@ const SNAP: Record<string, string> = {
     "* BudgetPaused 与 ApprovalRequired 各自带一个需要上浮给 UI 的信息",
   "INDEX.md>test/arch/event-kind-consumer.test.ts:124":
     'it("⭐ checkUnconsumedRoster 返回空串（名单与今天的读数自洽）", () => {',
-  "INDEX.md>test/arch/event-kind-consumer.ts:85":
+  "INDEX.md>test/arch/event-kind-consumer.ts:88":
     "export function isKindConsumedIn(",
-  "INDEX.md>test/arch/event-kind-consumer.ts:124":
+  "INDEX.md>test/arch/event-kind-consumer.ts:127":
     "export function findUnconsumedEventKinds(",
-  "INDEX.md>test/arch/event-kind-consumer.ts:138":
+  "INDEX.md>test/arch/event-kind-consumer.ts:141":
     "export const UNCONSUMED_EVENT_KIND_ROSTER: readonly UnconsumedEntry[] = [",
   // ── 0104（DDL 里建出来的表，被任何一条活查询路径 FROM/INTO/UPDATE/JOIN/ALTER 都没碰过）
   //  开【数据库表】这片此前没探过的取材面：44 张活表（45 减 0028 的 RENAME 过渡表

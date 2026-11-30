@@ -21,6 +21,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { requireScopeDb } from "../../src/checkpoint/tx-scope.js";
 import { migrate } from "../../src/db/migrate.js";
 import { WriteQueue } from "../../src/db/write-queue.js";
+import type { DomainEvent, EventBus } from "../../src/events/bus.js";
 import { ExecutorRegistry } from "../../src/executors/registry.js";
 import { runExecutions } from "../../src/executors/run.js";
 import {
@@ -30,6 +31,20 @@ import {
   okRun,
 } from "../../src/executors/types.js";
 import { fixtureTmp } from "../fixtures/fixture-dir.js";
+
+/** 收集 publishPersisted 的事件（服务测试惯例，见 backlog/service.test.ts）。 */
+class RecordingBus implements EventBus {
+  readonly published: { event: DomainEvent; seq: number }[] = [];
+  publishPersisted(event: DomainEvent, seq: number): void {
+    this.published.push({ event, seq });
+  }
+  subscribe(): never {
+    throw new Error("not used by run.test");
+  }
+  latestSeq(): number {
+    return this.published.at(-1)?.seq ?? 0;
+  }
+}
 
 const TMP = fixtureTmp("executors-run", import.meta.url);
 mkdirSync(TMP, { recursive: true });
@@ -47,11 +62,19 @@ const NOW = Date.UTC(2026, 10, 24);
 const queues: WriteQueue[] = [];
 let fileSeq = 0;
 
+/** 当前用例的广播记录器（newQ 每次重建 ⇒ 用例之间互不串行）。 */
+let currentBus: RecordingBus;
+
 /** 真库：迁移 + 一条成员 + 一条 task（events.task_id 有 FK，审计用例要真 task）。 */
-async function newQ(): Promise<{ q: WriteQueue; db: AnyDb }> {
+async function newQ(): Promise<{
+  q: WriteQueue;
+  db: AnyDb;
+  bus: RecordingBus;
+}> {
   const path = join(TMP, "ex-" + process.pid + "-" + ++fileSeq + ".db");
   const q = new WriteQueue(path) as WriteQueue;
   queues.push(q);
+  currentBus = new RecordingBus();
   const db = (
     q as unknown as { writeConnection: () => AnyDb }
   ).writeConnection();
@@ -74,7 +97,7 @@ async function newQ(): Promise<{ q: WriteQueue; db: AnyDb }> {
     "INSERT INTO tasks (id, title, status, assigned_role, current_node, created_at, updated_at)" +
       " VALUES ('t1', '任务', 'draft', 'dev', 'start', ?, ?)",
   ).run(NOW, NOW);
-  return { q, db };
+  return { q, db, bus: currentBus };
 }
 
 afterAll(async () => {
@@ -165,6 +188,33 @@ function executorRunRows(db: AnyDb): Record<string, unknown>[] {
     });
 }
 
+/** events 表里的 harness_call 广播行（payload.kind=ExecutorRunFinished 认领）。 */
+function broadcastRows(db: AnyDb): Record<string, unknown>[] {
+  return db
+    .prepare("SELECT id, target, payload FROM events ORDER BY id")
+    .all()
+    .filter((r) => {
+      const p = JSON.parse(String(r.payload)) as { kind?: string };
+      return p.kind === "ExecutorRunFinished";
+    });
+}
+
+/** 总线收到的 ExecutorRunFinished 事件（published 顺序 = attempts 顺序）。 */
+function finishedBroadcasts(
+  bus: RecordingBus,
+): Extract<DomainEvent, { kind: "ExecutorRunFinished" }>[] {
+  return bus.published
+    .filter(
+      (
+        e,
+      ): e is {
+        event: Extract<DomainEvent, { kind: "ExecutorRunFinished" }>;
+        seq: number;
+      } => e.event.kind === "ExecutorRunFinished",
+    )
+    .map((e) => e.event);
+}
+
 describe("runExecutions", () => {
   it("把当前成员 persona 追加到岗位提示，且不替换原岗位身份", async () => {
     const { q, db } = await newQ();
@@ -173,6 +223,7 @@ describe("runExecutions", () => {
     await runExecutions(target({ role_prompt: "你是开发工程师" }), {
       writer: q,
       registry: new ExecutorRegistry([executor]),
+      bus: currentBus,
     });
     const request = executor.run.mock.calls[0]?.[0] as ExecutorRunRequest;
     expect(request.role_prompt).toContain("你是开发工程师");
@@ -190,6 +241,7 @@ describe("runExecutions", () => {
     const r = await runExecutions(target(), {
       writer: q,
       registry: new ExecutorRegistry([f1, f2]),
+      bus: currentBus,
     });
     expect(r.ok).toBe(true);
     expect(r.attempts).toHaveLength(2);
@@ -204,6 +256,15 @@ describe("runExecutions", () => {
     if (secondCall === undefined) throw new Error("human 假执行器没被调到");
     expect(secondCall.seq).toBe(2);
     expect(secondCall.execution_id).toBe("exec:t1:2");
+    // 每发尝试一条 harness_call 广播：总线事件与库行各 N 条，executionId 逐发指认。
+    const fins = finishedBroadcasts(currentBus);
+    expect(fins).toHaveLength(2);
+    expect(fins.map((e) => e.executionId)).toEqual(["exec:t1:1", "exec:t1:2"]);
+    expect(fins.map((e) => e.ok)).toEqual([false, true]);
+    expect(fins[0]?.executorKind).toBe("pure-model");
+    expect(fins[1]?.executorKind).toBe("human");
+    expect(fins[0]?.memberHint).toBe("m1");
+    expect(broadcastRows(db)).toHaveLength(2);
   });
 
   it("retry=false 即停：第三行存在但不跑", async () => {
@@ -217,6 +278,7 @@ describe("runExecutions", () => {
     const r = await runExecutions(target({ workspace: "D:/x" }), {
       writer: q,
       registry: new ExecutorRegistry([f1, f2, f3]),
+      bus: currentBus,
     });
     expect(r.ok).toBe(false);
     expect(r.attempts).toHaveLength(1);
@@ -234,6 +296,7 @@ describe("runExecutions", () => {
     const r = await runExecutions(target(), {
       writer: q,
       registry: new ExecutorRegistry([f1, f2]),
+      bus: currentBus,
     });
     expect(r.ok).toBe(false);
     expect(r.attempts).toHaveLength(2);
@@ -249,6 +312,7 @@ describe("runExecutions", () => {
     const r = await runExecutions(target({ from_seq: 2 }), {
       writer: q,
       registry: new ExecutorRegistry([f1, f2]),
+      bus: currentBus,
     });
     expect(r.ok).toBe(true);
     expect(r.attempts).toHaveLength(1);
@@ -262,6 +326,7 @@ describe("runExecutions", () => {
     const r = await runExecutions(target(), {
       writer: q,
       registry: new ExecutorRegistry([okExecutor("pure-model")]),
+      bus: currentBus,
     });
     expect(r.ok).toBe(false);
     expect(r.attempts).toHaveLength(1);
@@ -271,6 +336,13 @@ describe("runExecutions", () => {
     }
     expect(only.code).toBe("executor_disabled");
     expect(only.retry_next_executor).toBe(false);
+    // 合成行也广播：这轮派发「没跑成」是事实，前端该知道。
+    const fins = finishedBroadcasts(currentBus);
+    expect(fins).toHaveLength(1);
+    expect(fins[0]?.ok).toBe(false);
+    expect(fins[0]?.executorKind).toBe("pure-model");
+    expect(fins[0]?.memberHint).toBe("m1");
+    expect(broadcastRows(db)).toHaveLength(1);
   });
 
   it("config_json 坏：合成 executor_unknown_kind（retry=true），后面好行继续", async () => {
@@ -286,6 +358,7 @@ describe("runExecutions", () => {
     const r = await runExecutions(target({ workspace: "D:/x" }), {
       writer: q,
       registry: new ExecutorRegistry([f3]),
+      bus: currentBus,
     });
     expect(r.ok).toBe(true);
     expect(r.attempts).toHaveLength(3);
@@ -313,6 +386,7 @@ describe("runExecutions", () => {
       runExecutions(target(), {
         writer: q,
         registry: new ExecutorRegistry([f1]),
+        bus: currentBus,
       }),
     ).rejects.toThrow(/workspace/);
     // 炸在请求构造，执行器根本没被调用。
@@ -328,6 +402,7 @@ describe("runExecutions", () => {
     const r = await runExecutions(target(), {
       writer: q,
       registry: new ExecutorRegistry([f1, f2]),
+      bus: currentBus,
     });
     expect(r.ok).toBe(true);
     expect(r.attempts).toHaveLength(2);
@@ -346,7 +421,11 @@ describe("runExecutions", () => {
     const f2 = okExecutor("human");
     // 只注册 human：seq1 的 pure-model 未注册 ⇒ null ⇒ 合成 disabled、break。
     const reg = new ExecutorRegistry([f2]);
-    const r = await runExecutions(target(), { writer: q, registry: reg });
+    const r = await runExecutions(target(), {
+      writer: q,
+      registry: reg,
+      bus: currentBus,
+    });
     expect(r.ok).toBe(false);
     expect(r.attempts).toHaveLength(1);
     const only = r.attempts[0];
@@ -367,10 +446,14 @@ describe("runExecutions", () => {
     const r = await runExecutions(target(), {
       writer: q,
       registry: new ExecutorRegistry([f1, f2]),
+      bus: currentBus,
     });
     expect(r.ok).toBe(true);
     // 两次真尝试 + 零合成行，events 里 executor_run 恒零：审计是执行器自己的事。
     expect(executorRunRows(db)).toHaveLength(0);
+    // 但 harness_call 广播行由路由器落：两发尝试 ⇒ 两行，与 executor_run 零行并存。
+    expect(broadcastRows(db)).toHaveLength(2);
+    expect(finishedBroadcasts(currentBus)).toHaveLength(2);
   });
 
   it("审计：执行器自己写 ⇒ 每次尝试恰好一行", async () => {
@@ -399,9 +482,60 @@ describe("runExecutions", () => {
         mk("pure-model", true),
         mk("human", false),
       ]),
+      bus: currentBus,
     });
     expect(r.ok).toBe(true);
     const rows = executorRunRows(db);
     expect(rows).toHaveLength(2);
+  });
+
+  it("harness_call 广播行落库形状：action、target=裸 executionId、payload 带四格", async () => {
+    const { q, db, bus } = await newQ();
+    insertExec(db, 1, "pure-model", '{"kind":"pure-model"}');
+    insertExec(db, 2, "human", '{"kind":"human"}');
+    const f1 = failExecutor("pure-model", true);
+    const f2 = okExecutor("human");
+    const r = await runExecutions(target(), {
+      writer: q,
+      registry: new ExecutorRegistry([f1, f2]),
+      bus,
+    });
+    expect(r.ok).toBe(true);
+    const rows = db
+      .prepare(
+        "SELECT action, target, actor_type, actor_id, payload FROM events WHERE payload LIKE '%ExecutorRunFinished%' ORDER BY id",
+      )
+      .all();
+    expect(rows).toHaveLength(2);
+    // §5.8 广播时序：总线 seq = 刚落库那行 harness_call 的 events.id（先提交后广播，
+    // 回滚过的行绝不推总线）。拿库行 id 序列对总线 seq 序列，逐发可指认。
+    const harnessIds = db
+      .prepare(
+        "SELECT id FROM events WHERE payload LIKE '%ExecutorRunFinished%' ORDER BY id",
+      )
+      .all()
+      .map((r) => Number(r["id"]));
+    expect(
+      bus.published
+        .filter((p) => p.event.kind === "ExecutorRunFinished")
+        .map((p) => p.seq),
+    ).toEqual(harnessIds);
+    const first = rows[0] as Record<string, unknown>;
+    expect(first["action"]).toBe("harness_call");
+    expect(first["target"]).toBe("exec:t1:1");
+    expect(first["actor_type"]).toBe("system");
+    expect(first["actor_id"]).toBe("executors");
+    const payload = JSON.parse(String(first["payload"])) as {
+      kind: string;
+      executionId: string;
+      memberHint: string;
+      ok: boolean;
+      executorKind: string;
+    };
+    expect(payload.kind).toBe("ExecutorRunFinished");
+    expect(payload.executionId).toBe("exec:t1:1");
+    expect(payload.memberHint).toBe("m1");
+    expect(payload.ok).toBe(false);
+    expect(payload.executorKind).toBe("pure-model");
   });
 });

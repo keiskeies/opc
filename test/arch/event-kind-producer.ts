@@ -3,8 +3,8 @@
  *
  * 0100 守的是【契约请求 schema 有没有 `.parse` 落点】；这一发是事件侧的另一格——守的是
  * 【事件 kind 有没有生产者】。`DomainEvent` 联合（`packages/hub/src/events/bus.ts`）今天
- * 声明了 24 枚 kind，其中 23 枚在 hub 生产代码里都有 `kind: "X"` 字面构造点（喂给
- * `recorder.record()` / `bus.publishPersisted()`），唯一零生产者是 `ExecutorRunFinished`。
+ * 声明了 24 枚 kind，全部 24 枚在 hub 生产代码里都有 `kind: "X"` 字面构造点（喂给
+ * `recorder.record()` / `bus.publishPersisted()`）。
  *
  * 判据刻意只建模本仓真实的配平关系（别读成更强的东西）：
  *   · 取材面（要证伪的声明）＝ bus.ts 里 `DomainEvent` 联合的 24 枚 kind 判别字面量
@@ -26,21 +26,14 @@
  * 那些 `return { kind: … }` 是**别的** kind 类型——绑定态 / 通道判定，与 DomainEvent 无关，
  * 字符串也撞不上）。所以「kind 字面量出现在 hub 生产语料」是完备的生产者判定面。
  *
- * 唯一需要具名保留的格：`ExecutorRunFinished`（0101）。它今天【确实】在 hub 生产代码零
- * 构造——但那是刻意的契约先行，不是漏接线：
- *   · 它在 recorder.ts:73 的 KIND_TO_ACTION 里映射到 'harness_call'、在 recorder.ts:397
- *     的 targetOf 里也有专 case（持久化那半已接好）；
- *   · 它被 web 侧白名单收进 SSE 事件流（web/public/group.js:800），web 投影
- *     （web/src/hub/projection.ts:438）对它只推 cursor，注释明写「未来消费者：T10/T11
- *     执行观测（成员头像旁的『干完一票』提示）」；
- *   · 实施计划 §5 那张 kind→action 表（design-2026-11-23-群角色上层-实施计划.md:232）把它
- *     记成「七执行器统一回执」，生产者是 T10/T11 才接的执行观测面——今天的七执行器
- *     （executors/）只走 `appendAudit` 的 tool_call 审计行，没有 publishPersisted 的
- *     harness_call 广播行。
- * 故按 0096 DATA_ATTR_EXEMPT / 0097 kind- / 0100 的具名惯例登记在下面那份名单里：它是一条
- * 被点名的「契约先行」格，不是垃圾桶。哪天执行观测面（T10/T11）真去
- * `publishPersisted({ kind: "ExecutorRunFinished", … })` 了，双向判的另一半会红，逼着把
- * 这一格从名单里摘掉。
+ * 名单今天为空：24 枚全有生产点。唯一从名单里摘掉的格是 `ExecutorRunFinished`（round433）：
+ *     · 0101 时代它是契约先行格（recorder.ts:73 的 KIND_TO_ACTION / recorder.ts:397 的
+ *       targetOf、web 白名单与投影全接好，唯独生产点缺席，设计上等执行观测面去接）；
+ *     · round433 在 executors/run.ts 的广播侧把它接上了：路由器每次尝试落一行
+ *       action='harness_call'、target=裸 executionId 的 events 行（appendAudit），再
+ *       `publishPersisted({ kind: "ExecutorRunFinished", executionId, memberHint, ok,
+ *       executorKind })`。双向判另一头（名单内的 kind 现在已有生产点）当场红过、逼着
+ *       摘格 —— 这正是 0101 设计的那一天。哪天新声明一枚没人生产的 kind，名单外半段会红。
  */
 
 /** 事件 kind 的声明取材面（`DomainEvent` 联合判别字面量都在这份文件里）。 */
@@ -127,21 +120,8 @@ export function findUnproducedEventKinds(
   return out;
 }
 
-/** 名单本体。唯一一格是 0101 的契约先行格。 */
-export const UNPRODUCED_EVENT_KIND_ROSTER: readonly UnproducedEntry[] = [
-  {
-    kind: "ExecutorRunFinished",
-    reason:
-      "【排期 T10/T11】契约先行，非漏接线：它在 recorder.ts:73 的 KIND_TO_ACTION 里映射到 " +
-      "'harness_call'、在 recorder.ts:397 的 targetOf 有专 case（持久化那半已接好），也被 web " +
-      "侧收进 SSE 事件流（web/public/group.js:800），web 投影（web/src/hub/projection.ts:438）" +
-      "对它只推 cursor、注释明写「未来消费者：T10/T11 执行观测」；实施计划 §5 表（" +
-      "design-2026-11-23-群角色上层-实施计划.md:232）记成「七执行器统一回执」，生产者是 " +
-      "T10/T11 才接的执行观测面。今天七执行器（executors/）只走 appendAudit 的 tool_call " +
-      "审计行、没有 publishPersisted 的 harness_call 广播行，故 hub 生产代码零构造。哪天 T10/T11 " +
-      '真去 publishPersisted({ kind: "ExecutorRunFinished", … })，这格就该摘掉。',
-  },
-];
+/** 名单本体。今天为空：24 枚 kind 全有生产点（ExecutorRunFinished 于 round433 摘格）。 */
+export const UNPRODUCED_EVENT_KIND_ROSTER: readonly UnproducedEntry[] = [];
 
 /**
  * 双向判（照 0100 / 0068 的形状）：名单外的「未生产 kind」必须全部登记，名单内的必须

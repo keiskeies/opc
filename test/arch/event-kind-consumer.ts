@@ -4,8 +4,11 @@
  * 0101（event-kind-producer.ts）守的是【事件 kind 有没有生产者】；这一发是它的镜像——守的是
  * 【事件 kind 有没有消费者】。同一枚 kind 落在两个方向之间：0101 抓「声明了却没人生产」、
  * 这里抓「生产了却没人读」。两轴靠「生产」这道闸天然互斥：本守卫只认【有生产点】的 kind
- * （复用 0101 的 isKindProducedIn），所以 0101 那枚零生产的 ExecutorRunFinished 不会掉进
- * 这里（它没有生产点，本守卫的取材面直接跳过它）—— 两个守卫各管一半，缝不重叠。
+ * （复用 0101 的 isKindProducedIn），所以 round433 之前那枚零生产的 ExecutorRunFinished 不会
+ * 掉进这里 —— 两个守卫各管一半，缝不重叠。round433 在 executors/run.ts 的广播侧给它接上了
+ * 生产点（appendAudit 落 harness_call 行 + publishPersisted），它从此【有】生产点，消费半也
+ * 正式认领它：web 投影（projection.ts 的 cursor 支）与 SSE 白名单（group.js 的
+ * snapshotEventKinds）都在常态读面上兜着它，故它不在消费者的具名保留三格里。
  *
  * 判据刻意只建模本仓真实的「读事件」位置（别读成更强的东西）：
  *   · 取材面（要证伪的声明）＝ bus.ts 里 `DomainEvent` 联合的 24 枚 kind 判别字面量
