@@ -2786,6 +2786,78 @@ const SNAP: Record<string, string> = {
     "export function checkFetchCallerContract(",
   "INDEX.md>test/arch/fetch-caller-contract.test.ts:84":
     'expect(checkFetchCallerContract(FACTS, FETCH_PRIMS)).toBe("");',
+  // 0110（round430，sql-schema-prepare 守卫）：「`*_SQL` 字面量内容 ⟺ 真 schema prepare oracle」。
+  //  246 = 234 full + 8 skel + 1 frag + 3 none（恰 = roster）/ 0 条 prepare 失败。
+  //  oracle 双源（migrate 应用全部迁移 + CHECKPOINT_TABLES 两份 DDL）——checkpoints/writes 按设计不住在迁移目录。
+  //  台账钉 18 枚；INDEX.md 那条摘要不引用 production-deps 登记与名字口径来源那两枚，INDEX 前缀键镜像其余 16 枚。
+  "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>packages/hub/resources/migrations/0026_documents_soft_delete.sql:6":
+    "ALTER TABLE documents ADD COLUMN deleted_at INTEGER;",
+  "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>packages/hub/src/checkpoint/schema.ts:11":
+    "export const CHECKPOINT_TABLES: readonly string[] = [",
+  "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>packages/hub/src/conversations/service.ts:212":
+    "const CONV_READ_CURSOR_SQL =",
+  "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>packages/hub/src/db/driver.ts:30":
+    "export function openDb(path: string): DatabaseSync {",
+  "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>packages/hub/src/db/migrate.ts:139":
+    "export function migrate(",
+  "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>packages/hub/src/memory/role-memory.ts:371":
+    "const NON_DECISION_KIND_SQL = NON_DECISION_EVENT_KINDS.map(",
+  "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>packages/hub/src/replay/search.ts:226":
+    "export const FTS_SEARCH_SQL: string = ftsSearchSql(DEFAULT_SHAPE);",
+  "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>test/arch/production-deps.test.ts:382":
+    '"sql-schema-prepare.ts",',
+  "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>test/arch/sql-const-orphan.ts:66":
+    "const SQL_CONST_NAME = /^[A-Z][A-Z0-9_]*_SQL$/;",
+  "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>test/arch/sql-schema-prepare.test.ts:88":
+    'expect(checkSqlPrepare(FACTS)).toBe("");',
+  "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>test/arch/sql-schema-prepare.ts:68":
+    'export const SKELETON_TOKEN = "?";',
+  "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>test/arch/sql-schema-prepare.ts:71":
+    "const STATEMENT_START = /^(SELECT|WITH|INSERT|UPDATE|DELETE)\\b/iu;",
+  "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>test/arch/sql-schema-prepare.ts:83":
+    "class FileFolder {",
+  "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>test/arch/sql-schema-prepare.ts:100":
+    "evaluate(node: ts.Node): Folded {",
+  "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>test/arch/sql-schema-prepare.ts:184":
+    "export function buildOracleDatabase(dir: string): OracleDb {",
+  "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>test/arch/sql-schema-prepare.ts:215":
+    "export function collectSqlPrepareFacts(",
+  "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>test/arch/sql-schema-prepare.ts:330":
+    "export const DYNAMIC_SQL_ROSTER: readonly DynamicSqlRosterEntry[] = [",
+  "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>test/arch/sql-schema-prepare.ts:355":
+    "export function checkSqlPrepare(",
+  // INDEX.md 0110 那条摘要用到的机器可查坐标（键换到 INDEX.md 前缀，镜像摘要引用的 16 枚）。
+  // ⚠ packages/hub/src/replay/search.ts:226 那枚【不在此重复登记】：0105 轮的 INDEX 镜像组
+  //   已钉同键同值（见上面 INDEX.md>packages/hub/src/replay/search.ts:226 那条），对象里重复键
+  //   会被静默顶掉（值相同所以 verify 不红，但 biome noDuplicateObjectKeys 判 error）——同键只钉一次。
+  "INDEX.md>packages/hub/resources/migrations/0026_documents_soft_delete.sql:6":
+    "ALTER TABLE documents ADD COLUMN deleted_at INTEGER;",
+  "INDEX.md>packages/hub/src/checkpoint/schema.ts:11":
+    "export const CHECKPOINT_TABLES: readonly string[] = [",
+  "INDEX.md>packages/hub/src/conversations/service.ts:212":
+    "const CONV_READ_CURSOR_SQL =",
+  "INDEX.md>packages/hub/src/db/driver.ts:30":
+    "export function openDb(path: string): DatabaseSync {",
+  "INDEX.md>packages/hub/src/db/migrate.ts:139": "export function migrate(",
+  "INDEX.md>packages/hub/src/memory/role-memory.ts:371":
+    "const NON_DECISION_KIND_SQL = NON_DECISION_EVENT_KINDS.map(",
+  "INDEX.md>test/arch/sql-schema-prepare.test.ts:88":
+    'expect(checkSqlPrepare(FACTS)).toBe("");',
+  "INDEX.md>test/arch/sql-schema-prepare.ts:68":
+    'export const SKELETON_TOKEN = "?";',
+  "INDEX.md>test/arch/sql-schema-prepare.ts:71":
+    "const STATEMENT_START = /^(SELECT|WITH|INSERT|UPDATE|DELETE)\\b/iu;",
+  "INDEX.md>test/arch/sql-schema-prepare.ts:83": "class FileFolder {",
+  "INDEX.md>test/arch/sql-schema-prepare.ts:100":
+    "evaluate(node: ts.Node): Folded {",
+  "INDEX.md>test/arch/sql-schema-prepare.ts:184":
+    "export function buildOracleDatabase(dir: string): OracleDb {",
+  "INDEX.md>test/arch/sql-schema-prepare.ts:215":
+    "export function collectSqlPrepareFacts(",
+  "INDEX.md>test/arch/sql-schema-prepare.ts:330":
+    "export const DYNAMIC_SQL_ROSTER: readonly DynamicSqlRosterEntry[] = [",
+  "INDEX.md>test/arch/sql-schema-prepare.ts:355":
+    "export function checkSqlPrepare(",
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {

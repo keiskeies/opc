@@ -374,6 +374,12 @@ describe("运行期夹具名单本身", () => {
       // 取材面与消费面都 walk 进 hub/src（读内容拼语料给 ts.createSourceFile），排夹具只需接
       // 这一条 walk。
       "sql-const-orphan.test.ts",
+      // 0110 新增（sql-schema-prepare 守卫）。⚠ 登记的键是【守卫模块 .ts】而非 .test.ts：
+      // 这条普查扫的是「哪个 test/arch 文件里出现了 readdirSync」，而本守卫的 walk 在
+      // 【模块本体】的 listTsFiles 里（根 = packages/hub/src，读文件内容喂
+      // ts.createSourceFile，正踩在探针住址上），已按 WIRED 第一种接法用
+      // isRuntimeFixture(e.name) 排除；oracle 采集只走这一条 walk。
+      "sql-schema-prepare.ts",
     ]);
     /** walk 的根不含 packages/hub/src，或只收【名字像测试】的文件：短命夹具碰不到。 */
     const OUT_OF_SCOPE = new Set([
