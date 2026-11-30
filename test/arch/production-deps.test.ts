@@ -408,6 +408,15 @@ describe("运行期夹具名单本身", () => {
       "decision-index.test.ts",
       "doc-coords.ts",
       "doc-ids.test.ts",
+      // 0112 新增（fk-target-resolvable 守卫）。readdirSync 只有一处：listMigrationFiles
+      // 枚举【packages/hub/resources/migrations】（非递归、只收 .sql）做文本侧取材。
+      // 依赖边界越界探针（BOUNDARY_PROBE）落在 packages/hub/src【顶层】，resources 在
+      // hub/src 之外 ⇒ 探针天然不在射程里 ⇒ OUT_OF_SCOPE（与 0111 ddl-check-domain.test.ts
+      // 同格：那一格登记的正是同一个 resources 根）。
+      // ⚠ 成立条件是【枚举根还锁在 packages/hub/resources/migrations】：哪天把根扩到
+      //    仓库根或扫 hub/src 的 .ts（例如为了对账「代码里有没有手写这段 DDL」），
+      //    这一格作废、搬去 NEEDS 并接 isRuntimeFixture。
+      "fk-target-resolvable.ts",
       "index-diff.ts",
       // round301 新增（mutation-parser-screen 守卫）。它的 readdirSync 只有一处，根是
       // 【.workbuddy】且只收 `round\d+-mutate-*.mjs` ⇒ 走不到 packages/hub/src，

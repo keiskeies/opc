@@ -2953,6 +2953,51 @@ const SNAP: Record<string, string> = {
   "INDEX.md>test/arch/production-deps.test.ts:388": '"ddl-check-domain.ts",',
   "INDEX.md>test/arch/production-deps.test.ts:407":
     '"ddl-check-domain.test.ts",',
+  // 0112 台账（`REFERENCES` 主张 ⟺ 终态 schema 可被引用）用到的机器可查坐标。
+  //  INDEX.md 那条摘要镜像了它点名行号的 7 枚（守卫本体六个符号 + readdirSync 登记位）；
+  //  台账另外钉的 7 枚（正则本体、26 形状对表那发、三条陈旧声明、oracle 与建库入口）只在台账里出现。
+  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/fk-target-resolvable.ts:51":
+    "const REFERENCES_RE =",
+  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/fk-target-resolvable.ts:148":
+    "export function ruleParentAccepts(",
+  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/fk-target-resolvable.ts:218":
+    "export const STALE_FK_ROSTER: readonly StaleFkRosterEntry[] = [",
+  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/fk-target-resolvable.ts:264":
+    "export function collectEdgesFromSchema(db: OracleDb): FkEdge[] {",
+  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/fk-target-resolvable.ts:360":
+    "export function collectTextEdges(",
+  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/fk-target-resolvable.ts:453":
+    "export function unresolvableReason(",
+  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/fk-target-resolvable.ts:477":
+    "export function checkFkTargets(",
+  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/fk-target-resolvable.test.ts:712":
+    'it("逐种一致：SQLite 判决 ⟺ ruleParentAccepts ⟺ 我事先写的期望", () => {',
+  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>packages/hub/resources/migrations/0015_conversations.sql:33":
+    "member_a        TEXT REFERENCES members(member_id),",
+  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>packages/hub/resources/migrations/0015_conversations.sql:34":
+    "member_b        TEXT REFERENCES members(member_id),",
+  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>packages/hub/resources/migrations/0028_boss_private_conversations.sql:23":
+    "group_id        TEXT REFERENCES groups(group_id),",
+  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/production-deps.test.ts:419":
+    '"fk-target-resolvable.ts",',
+  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/sql-schema-prepare.ts:184":
+    "export function buildOracleDatabase(dir: string): OracleDb {",
+  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>packages/hub/src/db/driver.ts:30":
+    "export function openDb(path: string): DatabaseSync {",
+  "INDEX.md>test/arch/fk-target-resolvable.ts:148":
+    "export function ruleParentAccepts(",
+  "INDEX.md>test/arch/fk-target-resolvable.ts:218":
+    "export const STALE_FK_ROSTER: readonly StaleFkRosterEntry[] = [",
+  "INDEX.md>test/arch/fk-target-resolvable.ts:264":
+    "export function collectEdgesFromSchema(db: OracleDb): FkEdge[] {",
+  "INDEX.md>test/arch/fk-target-resolvable.ts:360":
+    "export function collectTextEdges(",
+  "INDEX.md>test/arch/fk-target-resolvable.ts:453":
+    "export function unresolvableReason(",
+  "INDEX.md>test/arch/fk-target-resolvable.ts:477":
+    "export function checkFkTargets(",
+  "INDEX.md>test/arch/production-deps.test.ts:419":
+    '"fk-target-resolvable.ts",',
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {
