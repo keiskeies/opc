@@ -2333,6 +2333,41 @@ const SNAP: Record<string, string> = {
     "export function findUnappliedRequestSchemas(",
   "INDEX.md>test/arch/contract-request-schema.ts:190":
     "export const UNAPPLIED_REQUEST_SCHEMA_ROSTER: readonly UnappliedEntry[] = [",
+
+  // ── 0101（事件联合里声明的 kind，被任何生产路径都没造出来——只有消费者在等它）
+  //  0100 事件侧的另一格：守的是「事件 kind 有没有生产者」。登记台账 + INDEX 用到的
+  //  机器可查坐标。8 枚坐标在台账与 INDEX 各钉一遍（同一行、两份文档、两套键）。
+  "0101-event-kind-declared-but-never-produced-by-any-route.md>packages/hub/src/events/bus.ts:262":
+    'kind: "ExecutorRunFinished";',
+  "0101-event-kind-declared-but-never-produced-by-any-route.md>packages/hub/src/events/recorder.ts:73":
+    'ExecutorRunFinished: "harness_call", // §5：执行器调用完成（见上面那条分歧说明）',
+  "0101-event-kind-declared-but-never-produced-by-any-route.md>packages/hub/src/events/recorder.ts:397":
+    'case "ExecutorRunFinished":',
+  "0101-event-kind-declared-but-never-produced-by-any-route.md>packages/web/public/group.js:800":
+    '"ExecutorRunFinished",',
+  "0101-event-kind-declared-but-never-produced-by-any-route.md>packages/web/src/hub/projection.ts:438":
+    'case "ExecutorRunFinished":',
+  "0101-event-kind-declared-but-never-produced-by-any-route.md>test/arch/event-kind-producer.test.ts:89":
+    'it("⭐ checkRoster 返回空串（名单与今天的读数自洽）", () => {',
+  "0101-event-kind-declared-but-never-produced-by-any-route.md>test/arch/event-kind-producer.ts:119":
+    "export function findUnproducedEventKinds(",
+  "0101-event-kind-declared-but-never-produced-by-any-route.md>test/arch/event-kind-producer.ts:131":
+    "export const UNPRODUCED_EVENT_KIND_ROSTER: readonly UnproducedEntry[] = [",
+  // INDEX.md 0101 那条摘要用到的机器可查坐标（联合声明 + 持久化映射/targetOf + 两处 web 消费 + 判据入口 + 名单）。
+  "INDEX.md>packages/hub/src/events/bus.ts:262": 'kind: "ExecutorRunFinished";',
+  "INDEX.md>packages/hub/src/events/recorder.ts:73":
+    'ExecutorRunFinished: "harness_call", // §5：执行器调用完成（见上面那条分歧说明）',
+  "INDEX.md>packages/hub/src/events/recorder.ts:397":
+    'case "ExecutorRunFinished":',
+  "INDEX.md>packages/web/public/group.js:800": '"ExecutorRunFinished",',
+  "INDEX.md>packages/web/src/hub/projection.ts:438":
+    'case "ExecutorRunFinished":',
+  "INDEX.md>test/arch/event-kind-producer.test.ts:89":
+    'it("⭐ checkRoster 返回空串（名单与今天的读数自洽）", () => {',
+  "INDEX.md>test/arch/event-kind-producer.ts:119":
+    "export function findUnproducedEventKinds(",
+  "INDEX.md>test/arch/event-kind-producer.ts:131":
+    "export const UNPRODUCED_EVENT_KIND_ROSTER: readonly UnproducedEntry[] = [",
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {

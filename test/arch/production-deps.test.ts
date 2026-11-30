@@ -341,6 +341,12 @@ describe("运行期夹具名单本身", () => {
       // packages/contracts/src/index.ts 单文件（锁在 contracts 之下，到不了 hub/src），
       // 排夹具只需接 consumerCorpus 那一条 walk。
       "contract-request-schema.test.ts",
+      // 0101 新增（event-kind-producer 守卫）。producerCorpus 那处 walk 根是
+      // 【packages/hub/src】、会读文件内容拼子串语料，正踩在探针住址上；已按 WIRED
+      // 第一种接法在 walk 里用 isRuntimeFixture(entry.name) 排除。取材面另一处读
+      // packages/hub/src/events/bus.ts 单文件（联合声明侧），排夹具只需接
+      // producerCorpus 那一条 walk（bus.ts 本身是声明格、被 EXCLUDED_PRODUCER_PATHS 排掉）。
+      "event-kind-producer.test.ts",
     ]);
     /** walk 的根不含 packages/hub/src，或只收【名字像测试】的文件：短命夹具碰不到。 */
     const OUT_OF_SCOPE = new Set([
