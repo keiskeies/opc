@@ -2490,6 +2490,47 @@ const SNAP: Record<string, string> = {
     'it("⭐ checkOrphanRoster 返回空串（名单与今天的读数自洽）", () => {',
   "INDEX.md>test/arch/ddl-table-orphan.ts:95":
     "export function isTableReferencedIn(",
+  // ── 0105（`*_SQL` 预置查询常量声明了却没接进任何生产读路径）
+  //  开【预置查询常量】这片此前没探过的取材面：packages/hub/src 里 233 个 `const *_SQL`
+  //  预置语句中 3 枚「声明了却没接上生产读路径」（SELECT_GRAPH_WITH_META_BY_VERSION_SQL
+  //  被取代残留 + FTS_SEARCH_SQL / LIKE_SEARCH_SQL 刻意测试基准）登记进具名保留名单。
+  //  判据用 TypeScript 的 AST（ts.createSourceFile）而非搜文本——文档注释里点名某常量在
+  //  AST 产物里不是标识符节点、天然不算引用；搜文本会把它当成引用假绿掉。
+  //  8 枚坐标在台账与 INDEX 各钉一遍（同一行、两份文档、两套键；
+  //  3 枚死常量声明那 3 枚 + 判据入口 + 引用判定 + 承重谓词 + 保留名单 + 双向判）。
+  "0105-sql-prepared-query-constant-declared-but-wired-into-no-live-read-path.md>packages/hub/src/org/commit.ts:177":
+    "export const SELECT_GRAPH_WITH_META_BY_VERSION_SQL =",
+  "0105-sql-prepared-query-constant-declared-but-wired-into-no-live-read-path.md>packages/hub/src/replay/search.ts:226":
+    "export const FTS_SEARCH_SQL: string = ftsSearchSql(DEFAULT_SHAPE);",
+  "0105-sql-prepared-query-constant-declared-but-wired-into-no-live-read-path.md>packages/hub/src/replay/search.ts:227":
+    "export const LIKE_SEARCH_SQL: string = likeSearchSql(DEFAULT_SHAPE);",
+  "0105-sql-prepared-query-constant-declared-but-wired-into-no-live-read-path.md>test/arch/sql-const-orphan.test.ts:88":
+    'it("⭐ checkOrphanSqlConstRoster 返回空串（名单与今天的读数自洽）", () => {',
+  "0105-sql-prepared-query-constant-declared-but-wired-into-no-live-read-path.md>test/arch/sql-const-orphan.ts:138":
+    "export function isSqlConstWired(",
+  "0105-sql-prepared-query-constant-declared-but-wired-into-no-live-read-path.md>test/arch/sql-const-orphan.ts:149":
+    "export function findOrphanSqlConsts(",
+  "0105-sql-prepared-query-constant-declared-but-wired-into-no-live-read-path.md>test/arch/sql-const-orphan.ts:177":
+    "export const ORPHAN_SQL_CONST_ROSTER: readonly SqlConstOrphanEntry[] = [",
+  "0105-sql-prepared-query-constant-declared-but-wired-into-no-live-read-path.md>test/arch/sql-const-orphan.ts:212":
+    "export function checkOrphanSqlConstRoster(f: SqlConstOrphanFacts): string {",
+  // INDEX.md 0105 那条摘要用到的机器可查坐标（同一 8 枚，键换到 INDEX.md 前缀）。
+  "INDEX.md>packages/hub/src/org/commit.ts:177":
+    "export const SELECT_GRAPH_WITH_META_BY_VERSION_SQL =",
+  "INDEX.md>packages/hub/src/replay/search.ts:226":
+    "export const FTS_SEARCH_SQL: string = ftsSearchSql(DEFAULT_SHAPE);",
+  "INDEX.md>packages/hub/src/replay/search.ts:227":
+    "export const LIKE_SEARCH_SQL: string = likeSearchSql(DEFAULT_SHAPE);",
+  "INDEX.md>test/arch/sql-const-orphan.test.ts:88":
+    'it("⭐ checkOrphanSqlConstRoster 返回空串（名单与今天的读数自洽）", () => {',
+  "INDEX.md>test/arch/sql-const-orphan.ts:138":
+    "export function isSqlConstWired(",
+  "INDEX.md>test/arch/sql-const-orphan.ts:149":
+    "export function findOrphanSqlConsts(",
+  "INDEX.md>test/arch/sql-const-orphan.ts:177":
+    "export const ORPHAN_SQL_CONST_ROSTER: readonly SqlConstOrphanEntry[] = [",
+  "INDEX.md>test/arch/sql-const-orphan.ts:212":
+    "export function checkOrphanSqlConstRoster(f: SqlConstOrphanFacts): string {",
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {

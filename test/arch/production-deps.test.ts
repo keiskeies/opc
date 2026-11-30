@@ -368,6 +368,12 @@ describe("运行期夹具名单本身", () => {
       // （DDL 声明侧、被 collectDeclaredTables 排掉 RENAME 过渡表）。排夹具只需接
       // consumerCorpus 那一条 walk。
       "ddl-table-orphan.test.ts",
+      // 0105 新增（sql-const-orphan 守卫）。取材面与消费面两处 walk 根都是
+      // 【packages/hub/src + packages/web + packages/desktop/src】、读文件内容拼 AST 语料，
+      // 正踩在探针住址上；已按 WIRED 第一种接法在 walk 里用 isRuntimeFixture(entry.name) 排除。
+      // 取材面与消费面都 walk 进 hub/src（读内容拼语料给 ts.createSourceFile），排夹具只需接
+      // 这一条 walk。
+      "sql-const-orphan.test.ts",
     ]);
     /** walk 的根不含 packages/hub/src，或只收【名字像测试】的文件：短命夹具碰不到。 */
     const OUT_OF_SCOPE = new Set([
