@@ -2858,6 +2858,101 @@ const SNAP: Record<string, string> = {
     "export const DYNAMIC_SQL_ROSTER: readonly DynamicSqlRosterEntry[] = [",
   "INDEX.md>test/arch/sql-schema-prepare.ts:355":
     "export function checkSqlPrepare(",
+  // 0111（round431，ddl-check-domain 守卫）：「DDL 的 CHECK 取值域 ⟺ 导出的 as const 词表」。
+  //  23 枚域 = 22 串 + 1 非串（cos_dispatch_rules.enabled 的 0/1 进 roster）/ 幽灵 0 / 配对词表 19 枚。
+  //  口径取【迁移跑完之后的 sqlite_master】：同一把正则扫 .sql 文本数到 24 枚（conversations.kind 被 0028 整表重建换掉）。
+  //  台账钉 25 枚；INDEX.md 那条摘要引用其中 20 枚，INDEX 前缀键镜像这 20 枚（同键只钉一次）。
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/ddl-check-domain.ts:166":
+    "export function collectDomainsFromSchema(db: OracleDb): DomainEntry[] {",
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/ddl-check-domain.ts:46":
+    'export const LEXICON_ROOTS = ["packages/contracts/src", "packages/hub/src"];',
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/ddl-check-domain.ts:303":
+    "export function checkDdlCheckDomains(",
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/ddl-check-domain.ts:103":
+    "export const OPAQUE_DOMAIN_ROSTER: readonly OpaqueDomainRosterEntry[] = [",
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/ddl-check-domain.ts:58":
+    "export const CHECK_IN_RE =",
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/ddl-check-domain.ts:52":
+    "const LEX_NAME = /^[A-Z][A-Z0-9_]*$/u;",
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/ddl-check-domain.ts:128":
+    "export function setKey(values: readonly string[]): string {",
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/ddl-check-domain.ts:133":
+    "export function domainsFromSqlText(table: string, sql: string): DomainEntry[] {",
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/ddl-check-domain.ts:179":
+    "function lexiconsOf(file: string, src: string): LexiconEntry[] {",
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/ddl-check-domain.ts:236":
+    "export function collectCheckDomainFacts(",
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/ddl-check-domain.ts:380":
+    "export function buildSchemaOracle(dir: string): OracleDb {",
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>packages/hub/resources/migrations/0015_conversations.sql:31":
+    "kind            TEXT NOT NULL CHECK (kind IN ('group', 'private')),",
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>packages/hub/resources/migrations/0028_boss_private_conversations.sql:22":
+    "kind            TEXT NOT NULL CHECK (kind IN ('group', 'private')),",
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/ddl-check-domain.test.ts:137":
+    'it("反向对照：判据吃的是终态 schema —— 同一把正则扫 .sql 文本会数到 24 枚", () => {',
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>packages/contracts/src/group.ts:10":
+    'export const GROUP_STATUSES = ["active", "archived"] as const;',
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>packages/hub/resources/migrations/0013_members.sql:43":
+    "status          TEXT NOT NULL CHECK (status IN ('active', 'archived')),",
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>packages/hub/resources/migrations/0019_plugins.sql:24":
+    "kind           TEXT NOT NULL CHECK (kind IN ('mcp', 'builtin')),",
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>packages/contracts/src/charter.ts:22":
+    'export const MODEL_TIERS = ["management", "execution"] as const;',
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/ddl-check-domain.test.ts:133":
+    'it("主判据在真实树上是空串", () => {',
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/ddl-check-domain.test.ts:52":
+    "const FACTS: CheckDomainFacts = collectCheckDomainFacts(REPO_ROOT, ORACLE);",
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/sql-schema-prepare.ts:184":
+    "export function buildOracleDatabase(dir: string): OracleDb {",
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>packages/hub/src/db/driver.ts:30":
+    "export function openDb(path: string): DatabaseSync {",
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/production-deps.test.ts:388":
+    '"ddl-check-domain.ts",',
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/production-deps.test.ts:407":
+    '"ddl-check-domain.test.ts",',
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>packages/hub/resources/migrations/0025_cos_dispatch_rules.sql:12":
+    "enabled        INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0, 1)),",
+  // INDEX.md 0111 那条摘要用到的机器可查坐标（键换到 INDEX.md 前缀，镜像摘要引用的 20 枚）。
+  //  台账另外钉的 5 枚（取材根 LEXICON_ROOTS、oracle 本体、SQLite 唯一入口、被加值的 CHECK、
+  //  被加档的词表）只在台账里出现 —— 摘要提到 oracle 与建库入口时不写行号，所以不镜像。
+  "INDEX.md>packages/hub/resources/migrations/0025_cos_dispatch_rules.sql:12":
+    "enabled        INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0, 1)),",
+  "INDEX.md>test/arch/ddl-check-domain.ts:103":
+    "export const OPAQUE_DOMAIN_ROSTER: readonly OpaqueDomainRosterEntry[] = [",
+  "INDEX.md>test/arch/ddl-check-domain.ts:58": "export const CHECK_IN_RE =",
+  "INDEX.md>test/arch/ddl-check-domain.ts:52":
+    "const LEX_NAME = /^[A-Z][A-Z0-9_]*$/u;",
+  "INDEX.md>test/arch/ddl-check-domain.ts:133":
+    "export function domainsFromSqlText(table: string, sql: string): DomainEntry[] {",
+  "INDEX.md>test/arch/ddl-check-domain.ts:179":
+    "function lexiconsOf(file: string, src: string): LexiconEntry[] {",
+  "INDEX.md>test/arch/ddl-check-domain.ts:128":
+    "export function setKey(values: readonly string[]): string {",
+  "INDEX.md>test/arch/ddl-check-domain.ts:236":
+    "export function collectCheckDomainFacts(",
+  "INDEX.md>test/arch/ddl-check-domain.ts:303":
+    "export function checkDdlCheckDomains(",
+  "INDEX.md>test/arch/ddl-check-domain.ts:166":
+    "export function collectDomainsFromSchema(db: OracleDb): DomainEntry[] {",
+  "INDEX.md>test/arch/ddl-check-domain.ts:380":
+    "export function buildSchemaOracle(dir: string): OracleDb {",
+  "INDEX.md>packages/hub/resources/migrations/0015_conversations.sql:31":
+    "kind            TEXT NOT NULL CHECK (kind IN ('group', 'private')),",
+  "INDEX.md>packages/hub/resources/migrations/0028_boss_private_conversations.sql:22":
+    "kind            TEXT NOT NULL CHECK (kind IN ('group', 'private')),",
+  "INDEX.md>test/arch/ddl-check-domain.test.ts:137":
+    'it("反向对照：判据吃的是终态 schema —— 同一把正则扫 .sql 文本会数到 24 枚", () => {',
+  "INDEX.md>packages/contracts/src/group.ts:10":
+    'export const GROUP_STATUSES = ["active", "archived"] as const;',
+  "INDEX.md>packages/hub/resources/migrations/0013_members.sql:43":
+    "status          TEXT NOT NULL CHECK (status IN ('active', 'archived')),",
+  "INDEX.md>test/arch/ddl-check-domain.test.ts:52":
+    "const FACTS: CheckDomainFacts = collectCheckDomainFacts(REPO_ROOT, ORACLE);",
+  "INDEX.md>test/arch/ddl-check-domain.test.ts:133":
+    'it("主判据在真实树上是空串", () => {',
+  "INDEX.md>test/arch/production-deps.test.ts:388": '"ddl-check-domain.ts",',
+  "INDEX.md>test/arch/production-deps.test.ts:407":
+    '"ddl-check-domain.test.ts",',
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {

@@ -380,6 +380,12 @@ describe("运行期夹具名单本身", () => {
       // ts.createSourceFile，正踩在探针住址上），已按 WIRED 第一种接法用
       // isRuntimeFixture(e.name) 排除；oracle 采集只走这一条 walk。
       "sql-schema-prepare.ts",
+      // 0111 新增（ddl-check-domain 守卫）。同 0110：登记的是【守卫模块 .ts】——walk 在
+      // 模块本体的 listTsFiles 里，根是 LEXICON_ROOTS = packages/contracts/src +
+      // packages/hub/src，读文件内容喂 ts.createSourceFile，正踩在探针住址上；已按 WIRED
+      // 第一种接法用 isRuntimeFixture(e.name) 排除。域面只读 sqlite_master，不 walk，
+      // 所以排夹具只需接 listTsFiles 这一条 walk。
+      "ddl-check-domain.ts",
     ]);
     /** walk 的根不含 packages/hub/src，或只收【名字像测试】的文件：短命夹具碰不到。 */
     const OUT_OF_SCOPE = new Set([
@@ -394,6 +400,11 @@ describe("运行期夹具名单本身", () => {
       //      所以这一格的成立条件是【那个后缀判据还在】，由 census.test.ts 的分桶断言钉着。
       "census.ts",
       "commit-msg-refs.ts",
+      // 0111 新增（ddl-check-domain 判据 test）。它唯一的 readdirSync 在「反向对照」那一发里，
+      // 根是【packages/hub/resources/migrations】——与守卫自己那条 walk 无关，且 resources
+      // 在 hub/src【之外】，探针住不到那里 ⇒ 天然到不了探针住址。域面的读数全来自
+      // sqlite_master（不 walk），词表面的 walk 在守卫模块本体，已登记在 NEEDS。
+      "ddl-check-domain.test.ts",
       "decision-index.test.ts",
       "doc-coords.ts",
       "doc-ids.test.ts",
