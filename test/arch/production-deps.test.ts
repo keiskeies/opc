@@ -454,6 +454,15 @@ describe("运行期夹具名单本身", () => {
       // looksLikeTest 认下的名字，而探针那个名字不像测试 —— 是【按名字天然免疫】，
       // 不是【没走到】。这两种在清单里得分开写，否则下次有人改 looksLikeTest 就没人提醒。
       "test-inventory.test.ts",
+      // 0106 新增（endpoint-wiring 守卫）。readdirSync 只有一处：枚举
+      // 【packages/hub/src/http】这个**子目录**（非递归、只收 .ts），再对那批已知文件
+      // readFileSync 拼三源语料。依赖边界越界探针（BOUNDARY_PROBE）落在
+      // packages/hub/src【顶层】（dependency-boundary 的 probePath = packages/<pkg>/src/…），
+      // 到不了 http/ 子目录 ⇒ 探针天然不在射程里 ⇒ OUT_OF_SCOPE（与 dom-id-orphan / icon-orphan
+      // 同格：取材根锁在 hub/src 之外的那个子目录上）。
+      // ⚠ 成立条件是【枚举根还锁在 packages/hub/src/http 子目录】：哪天把根扩到
+      //    packages/hub/src（顶层）或仓库根、能枚举到探针那个住址，这一格作废、搬去 NEEDS。
+      "endpoint-wiring.test.ts",
     ]);
     /** 接上名单的四种写法。walkFiles 算一种：它内部已经排了（第 14 格那一行），
      *  且这一格由下面那发【临时树当场验】，不是只认一个名字。带括号是为了不让

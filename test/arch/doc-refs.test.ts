@@ -2531,6 +2531,50 @@ const SNAP: Record<string, string> = {
     "export const ORPHAN_SQL_CONST_ROSTER: readonly SqlConstOrphanEntry[] = [",
   "INDEX.md>test/arch/sql-const-orphan.ts:212":
     "export function checkOrphanSqlConstRoster(f: SqlConstOrphanFacts): string {",
+  // ── 0106（契约「已实现」主张与两张服务端路由表三方咬合，95 = 老表 21 + 新表 74）
+  //  开【HTTP 路由接线】这片此前没探过的取材面：api.ts 的 IMPLEMENTED_ENDPOINTS（95）
+  //  主张「这些端点已落地」，服务端用两张互不相交的路由表派发（老表 app.ts 手写瀑布
+  //  matchRoute 的 return 对象字面量 21 条非 /api/v1；新表 DOMAIN_ROUTER 注册器 .add()
+  //  74 条 /api/v1）。三源对账守卫 test/arch/endpoint-wiring.ts 把咬合关系变成可复算读数。
+  //  台账与 INDEX 各钉一遍（同一 10 枚坐标，键换前缀；INDEX 那条摘要不引 api.ts:278 故少一枚）。
+  "0106-endpoint-implwiring-claim-vs-dual-router-partition.md>packages/contracts/src/api.ts:41":
+    "export const API_ENDPOINTS = [",
+  "0106-endpoint-implwiring-claim-vs-dual-router-partition.md>packages/contracts/src/api.ts:153":
+    "* ⚠ 「在这里登记」的含义是【app.ts 里有对应的 handler 分支】，仅此而已。",
+  "0106-endpoint-implwiring-claim-vs-dual-router-partition.md>packages/contracts/src/api.ts:159":
+    "export const IMPLEMENTED_ENDPOINTS: readonly ApiEndpoint[] = [",
+  "0106-endpoint-implwiring-claim-vs-dual-router-partition.md>packages/contracts/src/api.ts:278":
+    "export function isImplemented(e: ApiEndpoint): boolean {",
+  "0106-endpoint-implwiring-claim-vs-dual-router-partition.md>packages/hub/src/http/app.ts:603":
+    "const impossible: never = routeHit;",
+  "0106-endpoint-implwiring-claim-vs-dual-router-partition.md>packages/hub/src/http/app.ts:770":
+    '// 交出 endpoint: "POST /approvals/:interruptId" ⇒ 那一发会红在 endpoint 不一致）。',
+  "0106-endpoint-implwiring-claim-vs-dual-router-partition.md>test/arch/endpoint-wiring.ts:108":
+    "export function extractLegacyWiredEndpoints(appSource: string): string[] {",
+  "0106-endpoint-implwiring-claim-vs-dual-router-partition.md>test/arch/endpoint-wiring.ts:140":
+    "export function extractRegistrarWiredEndpoints(",
+  "0106-endpoint-implwiring-claim-vs-dual-router-partition.md>test/arch/endpoint-wiring.ts:211":
+    "export function checkEndpointWiring(facts: EndpointWiringFacts): string {",
+  "0106-endpoint-implwiring-claim-vs-dual-router-partition.md>test/arch/endpoint-wiring.test.ts:79":
+    'it("⭐ 老表 ∪ 新表 = 95 恰好覆盖 IMPLEMENTED 全部、无幽灵（checkEndpointWiring 返回空串）", () => {',
+  // INDEX.md 0106 那条摘要用到的机器可查坐标（键换到 INDEX.md 前缀；不引 api.ts:278）。
+  "INDEX.md>packages/contracts/src/api.ts:41": "export const API_ENDPOINTS = [",
+  "INDEX.md>packages/contracts/src/api.ts:153":
+    "* ⚠ 「在这里登记」的含义是【app.ts 里有对应的 handler 分支】，仅此而已。",
+  "INDEX.md>packages/contracts/src/api.ts:159":
+    "export const IMPLEMENTED_ENDPOINTS: readonly ApiEndpoint[] = [",
+  "INDEX.md>packages/hub/src/http/app.ts:603":
+    "const impossible: never = routeHit;",
+  "INDEX.md>packages/hub/src/http/app.ts:770":
+    '// 交出 endpoint: "POST /approvals/:interruptId" ⇒ 那一发会红在 endpoint 不一致）。',
+  "INDEX.md>test/arch/endpoint-wiring.ts:108":
+    "export function extractLegacyWiredEndpoints(appSource: string): string[] {",
+  "INDEX.md>test/arch/endpoint-wiring.ts:140":
+    "export function extractRegistrarWiredEndpoints(",
+  "INDEX.md>test/arch/endpoint-wiring.ts:211":
+    "export function checkEndpointWiring(facts: EndpointWiringFacts): string {",
+  "INDEX.md>test/arch/endpoint-wiring.test.ts:79":
+    'it("⭐ 老表 ∪ 新表 = 95 恰好覆盖 IMPLEMENTED 全部、无幽灵（checkEndpointWiring 返回空串）", () => {',
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {
