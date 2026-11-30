@@ -2692,6 +2692,100 @@ const SNAP: Record<string, string> = {
   "INDEX.md>test/arch/css-var-pairing.ts:441":
     "export function extractThemeLayer(twSrc: string): string {",
   "INDEX.md>test/arch/css-var-pairing.test.ts:114": 'expect(check()).toBe("");',
+  // 0109（round429，fetch-caller-contract 守卫）：「前端 fetch 调用 (method,path) ⟺ 契约 API_ENDPOINTS」。
+  //  105 调用点（73/7/23/2）/ fetch 原语 4 / 契约 95 / 静态命中 103 / 幽灵 0 / 方法不匹配 0 / DYN 具名 2。
+  //  group.js 第 9410 行的模板坐标带 ${}，SNAP 值会踩 noTemplateCurlyInString（见上面 :2244 先例），只以散文形态在台账里。
+  //  台账钉 24 枚；INDEX.md 那条摘要不引用 api 包装器定义与 doc-refs 先例那两枚，INDEX 前缀键镜像其余 22 枚。
+  "0109-fetch-call-surface-vs-endpoint-contract.md>packages/contracts/src/api.ts:51":
+    '"GET /events",',
+  "0109-fetch-call-surface-vs-endpoint-contract.md>packages/web/public/app.js:93":
+    "/[&<>\"']/g,",
+  "0109-fetch-call-surface-vs-endpoint-contract.md>packages/web/public/app.js:225":
+    "async function api(method, path, body) {",
+  "0109-fetch-call-surface-vs-endpoint-contract.md>packages/web/public/app.js:226":
+    'const r = await fetch("/api" + path, {',
+  "0109-fetch-call-surface-vs-endpoint-contract.md>packages/web/public/app.js:3357":
+    'res = await fetch("/api/events" + q, {',
+  "0109-fetch-call-surface-vs-endpoint-contract.md>packages/web/public/group.js:13":
+    'const API = "/api/v1";',
+  "0109-fetch-call-surface-vs-endpoint-contract.md>packages/web/public/group.js:3272":
+    "async function loadTeamPanel(tab) {",
+  "0109-fetch-call-surface-vs-endpoint-contract.md>packages/web/public/group.js:3290":
+    "const result = await request(path);",
+  "0109-fetch-call-surface-vs-endpoint-contract.md>packages/web/public/group.js:4058":
+    'async function backlogMutation(path, method = "PATCH", body) {',
+  "0109-fetch-call-surface-vs-endpoint-contract.md>packages/web/src/dev-server.ts:117":
+    ': url.pathname.slice("/api".length) + url.search;',
+  "0109-fetch-call-surface-vs-endpoint-contract.md>test/arch/doc-refs.test.ts:2244":
+    "// noTemplateCurlyInString 的 SNAP 值；group.css:1024 是 .css，机器不查，散文形态即可）。",
+  "0109-fetch-call-surface-vs-endpoint-contract.md>test/arch/fetch-caller-contract.ts:57":
+    "export const BRIDGE_SENTINELS: readonly {",
+  "0109-fetch-call-surface-vs-endpoint-contract.md>test/arch/fetch-caller-contract.ts:113":
+    "export function stripCommentsHere(src: string): string {",
+  "0109-fetch-call-surface-vs-endpoint-contract.md>test/arch/fetch-caller-contract.ts:162":
+    "function scanQuoted(src: string, qi: number): { body: string; end: number } {",
+  "0109-fetch-call-surface-vs-endpoint-contract.md>test/arch/fetch-caller-contract.ts:209":
+    "function scanOptions(src: string, oi: number): { text: string; end: number } {",
+  "0109-fetch-call-surface-vs-endpoint-contract.md>test/arch/fetch-caller-contract.ts:233":
+    "export function collectCallSites(",
+  "0109-fetch-call-surface-vs-endpoint-contract.md>test/arch/fetch-caller-contract.ts:300":
+    "export function collectSseSites(src: string, file: string): CallSite[] {",
+  "0109-fetch-call-surface-vs-endpoint-contract.md>test/arch/fetch-caller-contract.ts:315":
+    "export function normPath(p: string): string {",
+  "0109-fetch-call-surface-vs-endpoint-contract.md>test/arch/fetch-caller-contract.ts:329":
+    "export function hubPath(site: CallSite): string {",
+  "0109-fetch-call-surface-vs-endpoint-contract.md>test/arch/fetch-caller-contract.ts:336":
+    "function dynKey(src: string, line: number, file: string, fn: string): string {",
+  "0109-fetch-call-surface-vs-endpoint-contract.md>test/arch/fetch-caller-contract.ts:357":
+    "export function collectFacts(srcs: SourcePair): FetchCallerFacts {",
+  "0109-fetch-call-surface-vs-endpoint-contract.md>test/arch/fetch-caller-contract.ts:403":
+    "export function countFetchPrimitive(groupSrc: string, appSrc: string): number {",
+  "0109-fetch-call-surface-vs-endpoint-contract.md>test/arch/fetch-caller-contract.ts:417":
+    "export function checkFetchCallerContract(",
+  "0109-fetch-call-surface-vs-endpoint-contract.md>test/arch/fetch-caller-contract.test.ts:84":
+    'expect(checkFetchCallerContract(FACTS, FETCH_PRIMS)).toBe("");',
+  // INDEX.md 0109 那条摘要用到的机器可查坐标（键换到 INDEX.md 前缀，镜像摘要引用的 22 枚）。
+  "INDEX.md>packages/contracts/src/api.ts:51": '"GET /events",',
+  "INDEX.md>packages/web/public/app.js:93": "/[&<>\"']/g,",
+  "INDEX.md>packages/web/public/app.js:226":
+    'const r = await fetch("/api" + path, {',
+  "INDEX.md>packages/web/public/app.js:3357":
+    'res = await fetch("/api/events" + q, {',
+  "INDEX.md>packages/web/public/group.js:13": 'const API = "/api/v1";',
+  "INDEX.md>packages/web/public/group.js:3272":
+    "async function loadTeamPanel(tab) {",
+  "INDEX.md>packages/web/public/group.js:3290":
+    "const result = await request(path);",
+  "INDEX.md>packages/web/public/group.js:4058":
+    'async function backlogMutation(path, method = "PATCH", body) {',
+  "INDEX.md>packages/web/src/dev-server.ts:117":
+    ': url.pathname.slice("/api".length) + url.search;',
+  "INDEX.md>test/arch/fetch-caller-contract.ts:57":
+    "export const BRIDGE_SENTINELS: readonly {",
+  "INDEX.md>test/arch/fetch-caller-contract.ts:113":
+    "export function stripCommentsHere(src: string): string {",
+  "INDEX.md>test/arch/fetch-caller-contract.ts:162":
+    "function scanQuoted(src: string, qi: number): { body: string; end: number } {",
+  "INDEX.md>test/arch/fetch-caller-contract.ts:209":
+    "function scanOptions(src: string, oi: number): { text: string; end: number } {",
+  "INDEX.md>test/arch/fetch-caller-contract.ts:233":
+    "export function collectCallSites(",
+  "INDEX.md>test/arch/fetch-caller-contract.ts:300":
+    "export function collectSseSites(src: string, file: string): CallSite[] {",
+  "INDEX.md>test/arch/fetch-caller-contract.ts:315":
+    "export function normPath(p: string): string {",
+  "INDEX.md>test/arch/fetch-caller-contract.ts:329":
+    "export function hubPath(site: CallSite): string {",
+  "INDEX.md>test/arch/fetch-caller-contract.ts:336":
+    "function dynKey(src: string, line: number, file: string, fn: string): string {",
+  "INDEX.md>test/arch/fetch-caller-contract.ts:357":
+    "export function collectFacts(srcs: SourcePair): FetchCallerFacts {",
+  "INDEX.md>test/arch/fetch-caller-contract.ts:403":
+    "export function countFetchPrimitive(groupSrc: string, appSrc: string): number {",
+  "INDEX.md>test/arch/fetch-caller-contract.ts:417":
+    "export function checkFetchCallerContract(",
+  "INDEX.md>test/arch/fetch-caller-contract.test.ts:84":
+    'expect(checkFetchCallerContract(FACTS, FETCH_PRIMS)).toBe("");',
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {
