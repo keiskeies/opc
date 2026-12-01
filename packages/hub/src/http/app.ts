@@ -1179,10 +1179,20 @@ async function createTask(
   return json(201, { id, title: titleOf(o.idea) });
 }
 
-/** 列出的行数为【什么】不设上限：单用户本机，任务总量在几百量级。 */
+/**
+ * 列出的行数为【什么】不设上限：单用户本机，任务总量在几百量级。
+ *
+ * `as_of_seq` 必须是【读表之前】的总线水位（sse.ts 文件头那条排序不变式：
+ * 少报无害 —— 消费端会补拉；多报 = 声称覆盖了尚未应用的帧 = 丢数据）。
+ * 有了它，前端补洞时拿回复的口径作为 `applySnapshot` 的 asOfSeq，快照才能
+ * 把游标【越过】洞 —— 否则 markGap 后游标停在洞左沿，`Math.max(cursor, …)`
+ * 永远算不出能越过洞的值，下一帧又判 gap，陷入拉快照死循环（0122）。
+ */
 function listTasks(deps: HubDeps): HubResponse {
+  const asOfSeq = deps.bus.latestSeq();
   return json(200, {
     tasks: readTasks(deps.db, "ORDER BY created_at DESC", []),
+    as_of_seq: asOfSeq,
   });
 }
 

@@ -2,7 +2,7 @@
 
 ## 1. 一句话
 
-`approvalDecisionRequestSchema`（`packages/contracts/src/api.ts:426`）带一个可选字段 `idempotency_key`，注释写着「幂等凭据：同一次点击重发两次不该产生两条决策（见 approvalOutcome）」—— 而读者轴扫描实测它是 44 个请求 schema / 151 个字段里**唯一全仓零读者**的一个：`approvalOutcome`（`packages/contracts/src/api.ts:1095`）只读 `exists / alreadyDecided / taskId / approvalId / request.resume / request.note`，决策路由（`packages/hub/src/http/app.ts:1303`）解析完就把整包交出去，没有任何一行代码碰过这个键。真正的去重是**结构性的**：状态闸门（已决策 ⇒ replayed）+ 带 `WHERE status = 'pending'` 的条件 UPDATE（抢输 ⇒ replayed），与「同一次点击」的键毫无关系。修复 = 删掉那两行死字节，而不是给假主张上户口（0067① 先例）。
+`approvalDecisionRequestSchema`（`packages/contracts/src/api.ts:426`）带一个可选字段 `idempotency_key`，注释写着「幂等凭据：同一次点击重发两次不该产生两条决策（见 approvalOutcome）」—— 而读者轴扫描实测它是 44 个请求 schema / 151 个字段里**唯一全仓零读者**的一个：`approvalOutcome`（`packages/contracts/src/api.ts:1095`）只读 `exists / alreadyDecided / taskId / approvalId / request.resume / request.note`，决策路由（`packages/hub/src/http/app.ts:1313`）解析完就把整包交出去，没有任何一行代码碰过这个键。真正的去重是**结构性的**：状态闸门（已决策 ⇒ replayed）+ 带 `WHERE status = 'pending'` 的条件 UPDATE（抢输 ⇒ replayed），与「同一次点击」的键毫无关系。修复 = 删掉那两行死字节，而不是给假主张上户口（0067① 先例）。
 
 ## 2. 复算：这一格是怎么被指出来的
 
@@ -22,7 +22,7 @@
 
 ## 5. 判据：三发，钉「谁读它」而不是钉「它能用」
 
-describe 在 `packages/hub/test/http/contract.test.ts:1427`（`packages/hub/test/http/contract.test.ts:1428` / `packages/hub/test/http/contract.test.ts:1435` / `packages/hub/test/http/contract.test.ts:1455`）：
+describe 在 `packages/hub/test/http/contract.test.ts:1467`（`packages/hub/test/http/contract.test.ts:1468` / `packages/hub/test/http/contract.test.ts:1475` / `packages/hub/test/http/contract.test.ts:1495`）：
 
 | 发 | 判据 | 在 HEAD 字节上 |
 | --- | --- | --- |

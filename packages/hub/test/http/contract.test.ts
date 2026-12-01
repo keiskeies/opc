@@ -1225,6 +1225,46 @@ describe("路由与视图", () => {
     });
   });
 
+  it("GET /tasks 携带权威水位线 as_of_seq = 总线已发布的最高 seq（0122）", async () => {
+    const h = await harness();
+    // 快照读的时刻，bus 里已有 3 条事件 ⇒ 响应必须把「这份数据覆盖到 seq=3」说出来。
+    for (let s = 1; s <= 3; s = s + 1)
+      h.bus.publishPersisted(evt(s) as DomainEvent, s);
+    const before = h.bus.latestSeq();
+    expect(before).toBe(3);
+    const res = await handleRequest(
+      h.deps,
+      h.req({
+        method: "GET",
+        path: "/tasks",
+        headers: h.sign("GET", "/tasks"),
+      }),
+    );
+    const body = res.body as { tasks: unknown[]; as_of_seq?: unknown };
+    expect(body.tasks.length).toBe(1);
+    // 水位线必须来自【总线侧】而不是客户端自报 —— 客户端在补洞时只有自己停在
+    // 洞左沿的旧游标，用它当 as_of_seq 会让游标永远过不了洞（0122 §2）。
+    expect(body["as_of_seq"]).toBe(3);
+  });
+
+  it("GET /tasks as_of_seq 不被列表读取影响（读前取、读后仍成立）", async () => {
+    const h = await harness();
+    for (let s = 1; s <= 2; s = s + 1)
+      h.bus.publishPersisted(evt(s) as DomainEvent, s);
+    const res = await handleRequest(
+      h.deps,
+      h.req({
+        method: "GET",
+        path: "/tasks",
+        headers: h.sign("GET", "/tasks"),
+      }),
+    );
+    const body = res.body as { as_of_seq?: unknown };
+    // 快照数据不动 ⇒ 水位线只由事件流推进，不由任务表内容决定。删掉这发：
+    // 把 as_of_seq 错写成 readTasks 的行数（1）也会绿。
+    expect(body["as_of_seq"]).toBe(h.bus.latestSeq());
+  });
+
   it("GET /tasks/:id 找不到 ⇒ 404", async () => {
     const h = await harness();
     const res = await handleRequest(

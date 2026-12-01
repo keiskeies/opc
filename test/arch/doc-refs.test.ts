@@ -2141,26 +2141,26 @@ const SNAP: Record<string, string> = {
     "export const approvalDecisionRequestSchema = z",
   "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/contracts/src/api.ts:1095":
     "export function approvalOutcome(o: {",
-  "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/hub/src/http/app.ts:1303":
+  "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/hub/src/http/app.ts:1313":
     "const parsed = approvalDecisionRequestSchema.safeParse(parseJson(body));",
   "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/web/public/app.js:1837":
     "resume: act,",
   "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/desktop/src/main/channels.ts:211":
     "const body: Record<string, unknown> = { resume: o.resume };",
-  "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/hub/test/http/contract.test.ts:1427":
+  "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/hub/test/http/contract.test.ts:1467":
     'describe("POST /approvals/:id 请求体字段名单（0092）", () => {',
-  "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/hub/test/http/contract.test.ts:1428":
+  "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/hub/test/http/contract.test.ts:1468":
     'it("schema 只认 resume 与 note：没有任何字段的读者在别处", () => {',
-  "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/hub/test/http/contract.test.ts:1435":
+  "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/hub/test/http/contract.test.ts:1475":
     'it("反例：带一个没人读的键 ⇒ 422（strict 拒绝，静默剥离才是这条的失败形状）", async () => {',
-  "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/hub/test/http/contract.test.ts:1455":
+  "0092-request-schema-had-a-field-no-reader-reads-and-a-comment-promise-nothing-keeps.md>packages/hub/test/http/contract.test.ts:1495":
     'it("发方现状不被收紧：web/desktop 的 {resume} 与 {resume,note} 两种体照常 200", async () => {',
   // INDEX.md 0092 那条新写的摘要用到的三枚坐标（其余坐标都是既有键的复引用）。
   "INDEX.md>packages/contracts/src/api.ts:426":
     "export const approvalDecisionRequestSchema = z",
-  "INDEX.md>packages/hub/src/http/app.ts:1303":
+  "INDEX.md>packages/hub/src/http/app.ts:1313":
     "const parsed = approvalDecisionRequestSchema.safeParse(parseJson(body));",
-  "INDEX.md>packages/hub/test/http/contract.test.ts:1427":
+  "INDEX.md>packages/hub/test/http/contract.test.ts:1467":
     'describe("POST /approvals/:id 请求体字段名单（0092）", () => {',
   // ── 0093（注释里的跨文件符号指针）本轮登记 ─────────────────────────
   "0093-cross-file-comments-pointed-at-symbol-names-the-code-renamed.md>packages/hub/src/heartbeat/patrol.ts:302":

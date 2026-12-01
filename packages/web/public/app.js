@@ -3465,15 +3465,27 @@ function handleFrame(frame) {
 /**
  * 出洞 / 不合法帧 ⇒ 重拉一份完整状态。
  * 任务侧靠 /tasks 全量，组织侧靠 GET /org（0012 §9 那格闭合的就是这条）。
+ *
+ * as_of_seq 必须读响应的而不是自报 proj.cursor：markGap 后 cursor 停在洞左沿，
+ * `Math.max(cursor, …)` 永远算不出能越过洞的值，下一帧又判 gap ⇒ 死循环（0122）。
+ * 服务端水位线非法（缺失 / NaN / 负数 / 小数）时宁可【不补洞】也【不】拿本地
+ * 值顶替 —— 顶替就是回到那个死循环；报一个看得见的红 pill 让诊断落在台面上。
  */
 async function resnapshot() {
   const { status, data } = await api("GET", "/tasks");
   if (status !== 200) return;
+  const asOfSeq = data?.as_of_seq;
+  if (!Number.isInteger(asOfSeq) || asOfSeq < 0) {
+    feedSay(
+      `<span class="admin-pill admin-s-red">水位线缺失</span> <span class="admin-meta">GET /tasks 未带合法 as_of_seq（${esc(String(asOfSeq))}），保持旧视图不补洞</span>`,
+    );
+    return;
+  }
   setProj(
     applySnapshot(proj, {
       tasks: data.tasks,
       asOfMs: Date.now(),
-      asOfSeq: proj.cursor,
+      asOfSeq,
     }),
   );
 }

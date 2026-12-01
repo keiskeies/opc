@@ -328,6 +328,33 @@ describe("快照帧的线格式接得上", () => {
     expect(r.projection.cursor).toBe(2);
     expect(r.projection.tasks.get("a")?.status).toBe("IN_REVIEW");
   });
+
+  it("补洞快照带【服务端 as_of_seq】⇒ 游标越过洞，下一帧不再判 gap（0122）", () => {
+    // 洞：cursor=1，实际收到 seq=3 ⇒ 洞在 2。此时客户端【只有 1】当游标，
+    // 而真正推进游标的是快照携带的 as_of_seq —— 它必须来自服务端（bus.latestSeq()），
+    // 不能是客户端自报的 proj.cursor：自报 = 停在洞左沿，下面那发已证它永远过不了洞。
+    let p = snapshot(1, [task("a")]);
+    expect(applyEvent(p, changed(3, "a", "x", "y")).action).toBe("gap");
+    // 重拉成功，服务端说「数据覆盖到 seq=3」⇒ 游标跳到 3，洞被补上。
+    p = applySnapshot(p, { tasks: [task("a")], asOfMs: 1, asOfSeq: 3 });
+    expect(p.cursor).toBe(3);
+    // 下一帧 seq=4 是连续的了 ⇒ applied，而不是又判一次 gap。
+    const next = applyEvent(p, changed(4, "a", "x", "y"));
+    expect(next.action).toBe("applied");
+  });
+
+  it("补洞快照若带的是【客户端旧游标】⇒ 永远过不了洞，每帧都重新判 gap（0122 现状回放）", () => {
+    // 这是既有 resnapshot() 传 proj.cursor 的行为重放：洞还在 2，快照数据其实
+    // 覆盖到了 3，但 as_of_seq 只认旧游标 1 ⇒ cursor 仍停在 1 ⇒ 每一帧都 gap。
+    let p = snapshot(1, [task("a")]);
+    const gap = applyEvent(p, changed(3, "a", "x", "y"));
+    expect(gap.action).toBe("gap");
+    // resnapshot 拿到的数据明明覆盖 3，却按 proj.cursor=1 当 as_of_seq。
+    p = applySnapshot(p, { tasks: [task("a")], asOfMs: 1, asOfSeq: p.cursor });
+    expect(p.cursor).toBe(1);
+    // 下一帧 seq=4 仍 > cursor+1 ⇒ 又 gap ⇒ 又去重拉 ⇒ 永久循环。
+    expect(applyEvent(p, changed(4, "a", "x", "y")).action).toBe("gap");
+  });
 });
 
 describe("验收：渲染进程内不存在任何业务状态机", () => {
