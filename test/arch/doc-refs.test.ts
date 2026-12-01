@@ -843,7 +843,7 @@ const SNAP: Record<string, string> = {
   // 394 → 426：bus.ts 两条会议补票 kind（MeetingCancelled / MeetingOpened）各带一段
   // 立场注释，共 +32 行落在这条活坐标之前。漂的是行号，判据那一句一个字没动。
   // 那条测试写法就能删掉这层包装 —— 快照该红，逼他重读那一段。
-  "0051-end-to-end-one-idea-to-delivered-and-two-false-readings-of-my-own-harness.md>bus.ts:450":
+  "0051-end-to-end-one-idea-to-delivered-and-two-false-readings-of-my-own-harness.md>bus.ts:455":
     "return new Promise<IteratorResult<FeedItem>>((resolve) => {",
   // ── round332：0051 §2 那句「今天 …」从汉字形态改成冒号形态时带出来的两格 ──────
   // 原句写的是「今天 REJECTION_COUNT_SQL 在 runtime.ts 第 110 行、ENSERT_TASK_BUDGET_SQL
@@ -2333,7 +2333,7 @@ const SNAP: Record<string, string> = {
   // ── 0101（事件联合里声明的 kind，被任何生产路径都没造出来——只有消费者在等它）
   //  0100 事件侧的另一格：守的是「事件 kind 有没有生产者」。登记台账 + INDEX 用到的
   //  机器可查坐标。8 枚坐标在台账与 INDEX 各钉一遍（同一行、两份文档、两套键）。
-  "0101-event-kind-declared-but-never-produced-by-any-route.md>packages/hub/src/events/bus.ts:262":
+  "0101-event-kind-declared-but-never-produced-by-any-route.md>packages/hub/src/events/bus.ts:267":
     'kind: "ExecutorRunFinished";',
   "0101-event-kind-declared-but-never-produced-by-any-route.md>packages/hub/src/events/recorder.ts:73":
     'ExecutorRunFinished: "harness_call", // §5：执行器调用完成（见上面那条分歧说明）',
@@ -2350,7 +2350,7 @@ const SNAP: Record<string, string> = {
   "0101-event-kind-declared-but-never-produced-by-any-route.md>test/arch/event-kind-producer.ts:124":
     "export const UNPRODUCED_EVENT_KIND_ROSTER: readonly UnproducedEntry[] = [];",
   // INDEX.md 0101 那条摘要用到的机器可查坐标（联合声明 + 持久化映射/targetOf + 两处 web 消费 + 判据入口 + 名单）。
-  "INDEX.md>packages/hub/src/events/bus.ts:262": 'kind: "ExecutorRunFinished";',
+  "INDEX.md>packages/hub/src/events/bus.ts:267": 'kind: "ExecutorRunFinished";',
   "INDEX.md>packages/hub/src/events/recorder.ts:73":
     'ExecutorRunFinished: "harness_call", // §5：执行器调用完成（见上面那条分歧说明）',
   "INDEX.md>packages/hub/src/events/recorder.ts:397":

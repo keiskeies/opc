@@ -945,7 +945,12 @@ export async function createDocument(
       bus.publishPersisted(
         {
           kind: "MeetingSummaryReady",
-          taskId: wrote.meetingTaskId ?? null,
+          // 没有任务的会议【不带这个键】，而不是写 null：帧按 feedItemSchema 校验，
+          // taskId 只接受非空串或键缺席，null 会被消费端判成不合法帧（标 stale + 重拉快照）。
+          // 库里那一列照样落 SQL NULL —— 走的是上面 appendAudit 的 meetingTaskId，不是这一行。
+          ...(wrote.meetingTaskId === null
+            ? {}
+            : { taskId: wrote.meetingTaskId }),
           meetingId: o.meetingSummaryId,
         },
         wrote.meetingAuditSeq,

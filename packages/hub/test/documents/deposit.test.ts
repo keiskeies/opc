@@ -192,9 +192,10 @@ describe("automatic document deposit", () => {
     expect(result.document.body_text).toContain("决定：上线");
     expect(result.document.body_text).toContain("负责人：dev-1");
     expect(getMeeting(db, meetingId)?.summary_doc_id).toBe("summary-doc");
-    expect(bus.published.at(-1)?.event).toEqual({
+    // toStrictEqual 而不是 toEqual：后者把 { taskId: undefined } 视作与 { } 相等，
+    // 于是「生产者又写了一个空值键」这条回归正好从这条断言底下溜过去。
+    expect(bus.published.at(-1)?.event).toStrictEqual({
       kind: "MeetingSummaryReady",
-      taskId: null,
       meetingId,
     });
     const again = await depositMeetingSummary(q, bus, {

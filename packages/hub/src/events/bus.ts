@@ -56,7 +56,12 @@ export type DomainEvent =
       decision: "approved" | "rejected" | "deferred";
     }
   | { kind: "BudgetPaused"; taskId: string; spentUsdCents: number }
-  | { kind: "MeetingSummaryReady"; taskId: string | null; meetingId: string }
+  /** 纪要写好了。「这一场挂在哪个任务上」是【可问可不问】的：meetings.task_id 可空
+   *  （没排任务的会议散会也是常规路径），所以这里走【键缺席】而不是携带 null ——
+   *  与上面那族同一个口径（族级注释第 ② 条）。携带 null 不是「更保守」：
+   *  SSE 帧按 feedItemSchema 校验，taskId 是 z.string().min(1).optional()，
+   *  null 会被判不合法，而消费端对此的反应是标 stale + 重拉整份快照。 */
+  | { kind: "MeetingSummaryReady"; taskId?: string; meetingId: string }
   | { kind: "HeartbeatStalled"; taskId: string; node: string }
   /**
    * 一张一次性审批 token 被烧掉（Task 4.1，http/tokens.ts）。
