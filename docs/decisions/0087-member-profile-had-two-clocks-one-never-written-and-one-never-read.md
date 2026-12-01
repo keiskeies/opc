@@ -2,7 +2,7 @@
 
 ## 1. 一句话
 
-契约的 `memberViewSchema` 一直带着两枚时刻（`packages/contracts/src/member.ts:205` 的 `hired_at`、`packages/contracts/src/member.ts:206` 的 `updated_at`）。`updated_at` 并非没人写——改档案走 `UPDATE_MEMBER_SQL`，末尾就挂着 `updated_at = ?`（`packages/hub/src/members/service.ts:253`）；可 0081 给成员设置面板装上技能/执行器挂载编辑器之后（挂载是档案的一部分），那条路径从头到尾没碰过这枚钟——0081 台账通篇 `updated_at` 出现 **0 次**。于是 HEAD 的行为是：改名字「最近更新」会前进，换技能不会。另一枚更干脆：详情 `memberDetail`（`packages/web/public/group.js:6616`）渲染了角色、模型、人设、音色，唯独两枚时刻一个字都不读。本轮补两侧：服务端在挂载真的变了时把钟推上去（加钟语句 `packages/hub/src/members/service.ts:257`、原语 `packages/hub/src/members/service.ts:491`、技能判定 `packages/hub/src/members/service.ts:865`、执行器判定 `packages/hub/src/members/service.ts:936`），详情补「入职于 / 最近更新」两行（`packages/web/public/group.js:6665`、`packages/web/public/group.js:6667`）。
+契约的 `memberViewSchema` 一直带着两枚时刻（`packages/contracts/src/member.ts:205` 的 `hired_at`、`packages/contracts/src/member.ts:206` 的 `updated_at`）。`updated_at` 并非没人写——改档案走 `UPDATE_MEMBER_SQL`，末尾就挂着 `updated_at = ?`（`packages/hub/src/members/service.ts:253`）；可 0081 给成员设置面板装上技能/执行器挂载编辑器之后（挂载是档案的一部分），那条路径从头到尾没碰过这枚钟——0081 台账通篇 `updated_at` 出现 **0 次**。于是 HEAD 的行为是：改名字「最近更新」会前进，换技能不会。另一枚更干脆：详情 `memberDetail`（`packages/web/public/group.js:6628`）渲染了角色、模型、人设、音色，唯独两枚时刻一个字都不读。本轮补两侧：服务端在挂载真的变了时把钟推上去（加钟语句 `packages/hub/src/members/service.ts:257`、原语 `packages/hub/src/members/service.ts:491`、技能判定 `packages/hub/src/members/service.ts:865`、执行器判定 `packages/hub/src/members/service.ts:936`），详情补「入职于 / 最近更新」两行（`packages/web/public/group.js:6677`、`packages/web/public/group.js:6679`）。
 
 ## 2. 复算：这一格是怎么被指出来的
 

@@ -331,10 +331,12 @@ function applyInboxDelta(p: Projection, item: FeedItemView): Projection {
  *
  * 注意这里【只】在 seq 连续时才被调用，且对 status 只逐字替换。
  * BudgetPaused 与 ApprovalRequired 各自带一个需要上浮给 UI 的信息
- * （预算暂停、有待批卡片），它们被记成【独立的旗标】而不是去改 task.status ——
+ * （预算暂停、有待批卡片），它们【不在这里】折成 task.status 的某种修改 ——
  * 改 task.status 就是「前端自己推断状态」，那正是被禁止的那件事：
  * Hub 说 IN_PROGRESS 就是 IN_PROGRESS，哪怕它同时暂停了预算。
- * 两者的组合由渲染层去显示，而显示规则属 UI 不属投影。
+ * 两者【都不落入投影的状态字段】：BudgetPaused 落到渲染层的 toast（group.js
+ * 的 budgetPauseToast 消费原始事件流，见 round435 —— 本投影对它走 default 只推
+ * cursor），ApprovalRequired 走收件箱增量那条现成的路。各自的显示规则属 UI 不属投影。
  */
 function applyItem(p: Projection, item: FeedItemView): Projection {
   // link 只在【本来就 live】时保持 live。

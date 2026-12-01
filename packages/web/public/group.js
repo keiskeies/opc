@@ -308,6 +308,18 @@ function executorRunToast({ memberHint, ok }) {
     : icon(ok ? "check" : "close");
   toastWithIcon(iconNode, `${name} ${ok ? "干完一票" : "这票没干成"}`, !ok);
 }
+/** BudgetPaused 的 UI 消费端（同 ExecutorRunFinished 一格）：
+ *  事件只带 taskId 与 spentUsdCents，不承诺任务名 —— 任务墙在快照里，老板要看
+ *  细节去待办看板；toast 只把「预算暂停」这件事实时说出来，别把金额抄进来
+ *  （金额在 /admin 预算页有服务端真实现，这里抄一份就是第二份视图）。
+ *  不挂在 snapshotEventKinds：预算暂停没有可刷新的快照增量（任务状态不变），
+ *  toast 是它的全部消费；挂着只会让每次暂停多触发一次空刷新。 */
+function budgetPauseToast({ taskId, spentUsdCents }) {
+  const shortId = String(taskId ?? "?")
+    .slice(0, 8)
+    .padEnd(8, "?");
+  toastWithIcon(icon("board"), `任务 ${shortId} · 预算已暂停`, false);
+}
 /**
  * 空状态。iconName 让每种空状态用自己那件事的图标 ——
  * 原来 20 处空状态一律画同一张「文档」，消息为空、待办为空、成员为空看起来一模一样。
@@ -9504,6 +9516,9 @@ function handleSseFrame(raw) {
   state.cursor = seq;
   if (payload.kind === "ExecutorRunFinished") {
     executorRunToast(payload);
+  }
+  if (payload.kind === "BudgetPaused") {
+    budgetPauseToast(payload);
   }
   if (
     payload.kind === "DocumentChanged" &&

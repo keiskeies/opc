@@ -6,7 +6,7 @@
 
 ## 2. 复算：这一格是怎么被指出来的
 
-round416 把 0095 结出的「CSS 类名指针落空轴」续成「data-attribute 指针落空轴」：扫 `packages/web/public` 顶层 4 个 `.js`（`group.js`/`app.js`/`markdown.js`/`theme.js`）里 `dataset.X = …` 的**点号驼峰赋值**写（9 处 / 5 个 distinct 键），逐个去比对「有没有任何机制让它产生可观测后果」——要么有某个 `.css` 里出现对应的属性选择器 `[data-<kebab>]` / `attr(<kebab>)`（写上去才会改变渲染），要么有一处 JS 读回（`dataset.X` 非赋值位置 / `dataset["X"]` 方括号读）。取证先跑**正控制组**（0068「零命中必须先过控制组」）：5 个写键里 3 个被真消费者保住（`draftBody` 被 group.js:5110/9534 `dataset.draftBody` 读走驱动逻辑、`mode` 被 group.css:1091-1097 的 `[data-mode=…]` 属性选择器吃、`theme` 被 theme.js:37 `root().dataset.theme` 读回 + group.css:195 的 `[data-theme=…]` 吃）、2 个是文档化保留位（`themeState`/`nextTheme`，`theme.js:123`/`:125` 写、`:124` 明写「保留在 dataset 上备查」），**1 个两头都没有**（`personalStatus`，案发那一行写，删掉后原第 9366 行位置）。
+round416 把 0095 结出的「CSS 类名指针落空轴」续成「data-attribute 指针落空轴」：扫 `packages/web/public` 顶层 4 个 `.js`（`group.js`/`app.js`/`markdown.js`/`theme.js`）里 `dataset.X = …` 的**点号驼峰赋值**写（9 处 / 5 个 distinct 键），逐个去比对「有没有任何机制让它产生可观测后果」——要么有某个 `.css` 里出现对应的属性选择器 `[data-<kebab>]` / `attr(<kebab>)`（写上去才会改变渲染），要么有一处 JS 读回（`dataset.X` 非赋值位置 / `dataset["X"]` 方括号读）。取证先跑**正控制组**（0068「零命中必须先过控制组」）：5 个写键里 3 个被真消费者保住（`draftBody` 被 group.js:5122/9534 `dataset.draftBody` 读走驱动逻辑、`mode` 被 group.css:1091-1097 的 `[data-mode=…]` 属性选择器吃、`theme` 被 theme.js:37 `root().dataset.theme` 读回 + group.css:195 的 `[data-theme=…]` 吃）、2 个是文档化保留位（`themeState`/`nextTheme`，`theme.js:123`/`:125` 写、`:124` 明写「保留在 dataset 上备查」），**1 个两头都没有**（`personalStatus`，案发那一行写，删掉后原第 9366 行位置）。
 
 关键取证：初版侦察用启发式正则（凡 `data-<kebab>` 在 CSS 或 JS 里 grep 0 命中就报「dangling」）把 6 个键列成「疑似死写」，但拿 grep 权威复核后其中 `data-draftBody`/`data-theme`/`data-mode` 全有真消费者（启发式的跨文件 kebab 配平漏了），只有 `data-personal-status` 是真死写。这正是 0094/0095 那个「判据若不建模本仓真实配平关系就假红一大片」的 data-attribute 版：**写侧是驼峰 `dataset.personalStatus`、消费侧（CSS）是 kebab `data-personal-status`，跨语料配平必须做驼峰→kebab 归一，否则把活线误判成死线**。
 
@@ -18,7 +18,7 @@ round416 把 0095 结出的「CSS 类名指针落空轴」续成「data-attribut
 
 ## 4. 落地：删一行空写，外加守卫与判据
 
-- **修复**：删掉 `applyPersonalStatus()` 里 `$(".profile-button").dataset.personalStatus = state.personalStatus;` 这一行（它写一个既没 CSS 属性选择器读、也没 JS 读回的 data-键，纯空写），保留同函数的 `$("#personalStatus").value = …`（`packages/web/public/group.js:9375`）与紧邻的状态点 `$("#profileStatusDot").className`（`group.js` 的下一行）、可见文案 `$("#profileStatusText").textContent`（再下一行，一行未动）三行。
+- **修复**：删掉 `applyPersonalStatus()` 里 `$(".profile-button").dataset.personalStatus = state.personalStatus;` 这一行（它写一个既没 CSS 属性选择器读、也没 JS 读回的 data-键，纯空写），保留同函数的 `$("#personalStatus").value = …`（`packages/web/public/group.js:9387`）与紧邻的状态点 `$("#profileStatusDot").className`（`group.js` 的下一行）、可见文案 `$("#profileStatusText").textContent`（再下一行，一行未动）三行。
 - **守卫**：新增 `test/arch/data-attr-write.ts`（写 1 种点号驼峰赋值形态 + 消费者 2 种：CSS 属性选择器引用 / JS 非赋值读回，跨文件驼峰→kebab 归一配平；带一张 2 枚的文档化保留位豁免表 `DATA_ATTR_EXEMPT`）与 `test/arch/data-attr-write.test.ts`（四段判据，11 发）。守卫语料面 = 顶层 4 个手写 `.js`（writer）+ 递归全部 `.css` 含 vendor（justifier）。
 
 ## 5. 判据：四段十一发，钉「JS 写出去的 data-键真有消费者或读者」

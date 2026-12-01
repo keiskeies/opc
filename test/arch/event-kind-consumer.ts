@@ -34,12 +34,19 @@
  * 生产写法 `kind: "K"` 一个都不命中这 5 格（它不是 case / 不是比较 / 不是 SQL 字面量 / 不是
  * 查找键的 kind 侧 / 不是列表元素），所以「消费语料里没这 5 格」是完备的「无人读」判定面。
  *
- * 唯一需要具名保留的三格（0103）：ReviewDecided / BudgetPaused / DocumentAccessed。它们今天
+ * 唯一需要具名保留的两格（0103）：ReviewDecided / DocumentAccessed。它们今天
  * 【确实】有生产点、却没有任何一格读位置认领 —— 那是刻意的契约先行，不是漏接线：web 投影
  * 对没认领的 kind 只推 cursor（投影的 default 支立场：「不往任务表里塞私货，真消费者 T8–T11
- * 落地时订阅原始事件流去做」），所以这三枚当前【被快照/REST 对账那半兜着】，逐 kind 的读
+ * 落地时订阅原始事件流去做」），所以这两枚当前【被快照/REST 对账那半兜着】，逐 kind 的读
  * 视图尚未接。哪天真去写它们各自的读视图（case 一格 / 比较 / SQL / 映射 / 白名单任一格），
  * checkUnconsumedRoster 的第④半会红，逼着把这一格从名单里摘掉。
+ *
+ * round435 从这张名单里摘掉的那格是 BudgetPaused：web 投影给它接上了【kind 比较】读位置
+ * （group.js 的 handleSseFrame 在收到它时弹「任务 · 预算已暂停」toast，budgetPauseToast，
+ * 同 ExecutorRunFinished 的 executorRunToast 一格）—— ② 格（逐事件比较）就此命中，第④半
+ * 当场红 —— 与 round434 摘 ExecutorRunFinished 同一套发生学：读位置一落地，名单主张过期。
+ * 没把它收进 snapshotEventKinds（⑤ 格）：预算暂停没有可刷新的快照增量，toast 是它的全部
+ * 消费，挂白名单只会让每次暂停多触发一次空刷新 —— 一根线位就够了，别挂第二根不承重的线。
  */
 
 import { EVENT_UNION_FILE, isKindProducedIn } from "./event-kind-producer.js";
@@ -137,7 +144,7 @@ export function findUnconsumedEventKinds(
   return out;
 }
 
-/** 名单本体。三格是 0103 的契约先行格。 */
+/** 名单本体。两格是 0103 的契约先行格（round435 摘掉 BudgetPaused：handleSseFrame 的 kind 比较分派 + 渲染层 toast 已接消费端）。 */
 export const UNCONSUMED_EVENT_KIND_ROSTER: readonly UnconsumedEntry[] = [
   {
     kind: "ReviewDecided",
@@ -146,14 +153,6 @@ export const UNCONSUMED_EVENT_KIND_ROSTER: readonly UnconsumedEntry[] = [
       "零命中 —— 不在 web 快照白名单（group.js:790）、无 case / 无 kind 比较 / 无 SQL 字面量 / 无" +
       "映射查找键。web 投影对它落 default 只推 cursor（不往任务表塞私货），逐 kind 的「审查决定」" +
       "视图排在 T8–T11 群角色上层尚未接。哪天真写出它的读视图，checkUnconsumedRoster 第④半会红。",
-  },
-  {
-    kind: "BudgetPaused",
-    reason:
-      "契约先行：生产点在 budget/tracker.ts:252（任务破预算时发一条），但 5 格读位置零命中 —— web " +
-      "投影只在注释里（projection.ts:333）说它是「要上浮给 UI 的旗标」，没接任何 case / 比较 / SQL / " +
-      "映射 / 白名单。预算暂停横幅是未来 UI，今天这条事件只被 SSE default 支的 cursor 推进兜着。" +
-      "真去读它的旗标时摘掉这一格。",
   },
   {
     kind: "DocumentAccessed",

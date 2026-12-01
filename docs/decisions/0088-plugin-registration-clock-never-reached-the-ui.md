@@ -2,7 +2,7 @@
 
 ## 1. 一句话
 
-契约 `pluginViewSchema` 的 `installed_at`（`packages/contracts/src/plugin.ts:32`）由服务端在安装那一刻真写一次 —— 只有 `INSERT_PLUGIN_SQL`（`packages/hub/src/plugins/service.ts:218`）带这一列，三条窄 UPDATE（改名/配置 `packages/hub/src/plugins/service.ts:238`、端点 `packages/hub/src/plugins/service.ts:241`、启停 `packages/hub/src/plugins/service.ts:244`）与探活那条（`packages/hub/src/plugins/service.ts:247`）无一碰它。语义因此很硬：**装它的那一刻，写一次，之后谁也不许挪**。列表侧早就认它 —— `VIEW_COLUMNS` 里有（`packages/hub/src/plugins/service.ts:193`），排序就是 `installed_at DESC`（`packages/hub/src/plugins/service.ts:199`）。而 `renderPluginSettings`（`packages/web/public/group.js:7771`）的「基本信息」卡把 kind、启停、端点、探活时刻全摆上了，独独没有「什么时候装的」：同一张卡已经在渲染 `probed_at` 那一类时刻，登记钟却是零读者。补渲染一行「安装于 …」（`packages/web/public/group.js:7820`）。
+契约 `pluginViewSchema` 的 `installed_at`（`packages/contracts/src/plugin.ts:32`）由服务端在安装那一刻真写一次 —— 只有 `INSERT_PLUGIN_SQL`（`packages/hub/src/plugins/service.ts:218`）带这一列，三条窄 UPDATE（改名/配置 `packages/hub/src/plugins/service.ts:238`、端点 `packages/hub/src/plugins/service.ts:241`、启停 `packages/hub/src/plugins/service.ts:244`）与探活那条（`packages/hub/src/plugins/service.ts:247`）无一碰它。语义因此很硬：**装它的那一刻，写一次，之后谁也不许挪**。列表侧早就认它 —— `VIEW_COLUMNS` 里有（`packages/hub/src/plugins/service.ts:193`），排序就是 `installed_at DESC`（`packages/hub/src/plugins/service.ts:199`）。而 `renderPluginSettings`（`packages/web/public/group.js:7783`）的「基本信息」卡把 kind、启停、端点、探活时刻全摆上了，独独没有「什么时候装的」：同一张卡已经在渲染 `probed_at` 那一类时刻，登记钟却是零读者。补渲染一行「安装于 …」（`packages/web/public/group.js:7832`）。
 
 服务端一个字节没动 —— 三发单测钉的是 HEAD 已有的写入口径，这一轮对服务端做的是**把口径固化成断言**，不是加行为。
 
@@ -22,7 +22,7 @@ triage 剩下两枚真候选：`assetViewSchema :: size_bytes`、`groupMemberVie
 
 ## 4. 落地
 
-- 渲染 +4 行：`renderPluginSettings` 的 `section#plugin-basic` 里、`probeText` 那一句之后追加一句 `安装于 ${fmtDateTime(plugin.installed_at)}`（`packages/web/public/group.js:7820`），复用全站格式化器 `fmtDateTime`（`packages/web/public/group.js:81`，只到秒）。无新契约字段、无新迁移、无新 CSS、无新样式类（沿用同卡的 `p.help`）。
+- 渲染 +4 行：`renderPluginSettings` 的 `section#plugin-basic` 里、`probeText` 那一句之后追加一句 `安装于 ${fmtDateTime(plugin.installed_at)}`（`packages/web/public/group.js:7832`），复用全站格式化器 `fmtDateTime`（`packages/web/public/group.js:81`，只到秒）。无新契约字段、无新迁移、无新 CSS、无新样式类（沿用同卡的 `p.help`）。
 - 服务端 0 行：见 §1 末。三发单测（`packages/hub/test/plugins/service.test.ts:631`、`:649`、`:668`）在 HEAD 字节上照绿 —— 这一点由红探针实测，不是叙述（§7）。
 
 ## 5. 判据：三发单测 + 一条十段线，每根判自己那一次动作
@@ -54,7 +54,7 @@ e2e 一发（`test/e2e/group-workbench.spec.ts:5053`），全程真 UI、自己�
 
 - **SSE 掐断**（`test/e2e/group-workbench.spec.ts:5058`）：不掐，「装完/改完不重载就看不见」那几根线会被后台 `refreshAll()` 替打，线 5 永远没有自己的目击者。回一发立刻结束的空流而不是 abort。
 - **尺子自证**（`test/e2e/group-workbench.spec.ts:5129` 的 `settlePastSecond`，1100ms）：`fmtDateTime` 只到秒，本机跑得快时「安装那一刻」与「渲染这一刻」渲染成同一个字符串，线 2 起的相等断言会静默退化成永真。等过被测对象的分辨率，再用两发 `not.toBe`（`test/e2e/group-workbench.spec.ts:5134`）把「这把尺此刻分得开」钉成断言。
-- **重载必须是 `page.reload()`**：点完左侧那一行，`setRoute` 已把状态镜像进 hash（`packages/web/public/group.js:970`），地址栏此刻就是 `#/settings/<id>`；此时 `page.goto` 一枚除 hash 外与当前相同的地址是**同文档导航，boot() 一次也不跑**。第一版判据就是这么写的，于是「重载后」三发读的一直是同一份内存里的 `state` —— 剪掉首屏认领那条接线（`packages/web/public/group.js:9735`）的变异体实测存活，才把这层揭穿。改 `page.reload()` 之后那一发才有自己的目击者。
+- **重载必须是 `page.reload()`**：点完左侧那一行，`setRoute` 已把状态镜像进 hash（`packages/web/public/group.js:982`），地址栏此刻就是 `#/settings/<id>`；此时 `page.goto` 一枚除 hash 外与当前相同的地址是**同文档导航，boot() 一次也不跑**。第一版判据就是这么写的，于是「重载后」三发读的一直是同一份内存里的 `state` —— 剪掉首屏认领那条接线（`packages/web/public/group.js:9750`）的变异体实测存活，才把这层揭穿。改 `page.reload()` 之后那一发才有自己的目击者。
 
 ## 6. 变异机：17 根真线 + 1 控制组，逐线点名各有目击者
 
@@ -64,7 +64,7 @@ e2e 一发（`test/e2e/group-workbench.spec.ts:5053`），全程真 UI、自己�
 - **漂移分两档，各测一把尺**：`+1`（毫秒）只有读裸数的尺子看得见 —— S1 在只到秒的 DOM 线（线 5）照绿、死在线 6 的裸读数；`+86400000`（一天）连 DOM 也看得见 —— S6 同一支语句、只差幅度，当场死在线 5。两档缺一档，「DOM 判据遮得住亚秒漂移」这件事就只是嘴上说说。
 - 落库侧：S1/S2/S3（三条窄 UPDATE 各顺手推钟）⇒ U2 + 线 6/线 7；S4（探活那一支推钟）⇒ U3 + 线 8；S5（安装时写成固定纪元）⇒ U1 + 线 0b 的窗口断言；S6 见上。
 - 渲染侧：R1 整句不渲染 / R2 标签换成「登记于」⇒ 线 2；R3 拿渲染那一刻当登记钟 / R5 共用格式化器退化成只到日 ⇒ 线 3（R5 同时证明尺子读的是那把尺而不是「页面上有个日期」）；R4 登记钟读成探活时刻 ⇒ 线 8。
-- 客户端：C1 安装/保存回调不重新拉状态 ⇒ 线 2；C2 启停不重拉 ⇒ 线 7；C3 探活不重拉 ⇒ 线 8；C4 剪掉 `resolveSettingsSection` 认领插件那一行（`packages/web/public/group.js:7569`）⇒ 线 2（点行也走 `setRoute` ⇒ 认领失败最早在 DOM 判据上露出来，线 4 有 C5 专打，这里不冒领）；C5 剪掉首屏按 hash 认领条目那一支 ⇒ 线 4；C6 左侧名单空态守卫恒假 ⇒ 线 0；C7（安装弹窗里那句配置说明）控制组如预期 SURVIVED。
+- 客户端：C1 安装/保存回调不重新拉状态 ⇒ 线 2；C2 启停不重拉 ⇒ 线 7；C3 探活不重拉 ⇒ 线 8；C4 剪掉 `resolveSettingsSection` 认领插件那一行（`packages/web/public/group.js:7581`）⇒ 线 2（点行也走 `setRoute` ⇒ 认领失败最早在 DOM 判据上露出来，线 4 有 C5 专打，这里不冒领）；C5 剪掉首屏按 hash 认领条目那一支 ⇒ 线 4；C6 左侧名单空态守卫恒假 ⇒ 线 0；C7（安装弹窗里那句配置说明）控制组如预期 SURVIVED。
 - **两根曾经想声明成守卫线的推断，各被一发真变异体驳回**，记录在案：
   - 线 4 曾判「hashchange 与 boot 两支互为替身 ⇒ 专属体不存在」。第一版据此把 线 0 改成应用内导航、让 线 4 去 `goto(#/settings/<id>)`，C5 照样存活 —— 真正的原因见 §5 第三条。**结构上「不存在专属变异体」的论证，必须先证明那条路径真的会被走到**。
   - 线 6 曾判「DOM 读者在上游 ⇒ 永远拿不到第一目击者」。S1（+1 毫秒）确实如它所料在线 5 存活了一发，但 S6 把同一支改成 +1 天 ⇒ 线 5 当场红：DOM 遮住的只是**亚秒级**漂移，不是全部漂移。所以线 6 有专属目击者，不该挂 ◆。

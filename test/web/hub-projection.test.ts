@@ -421,6 +421,25 @@ describe("验收：渲染进程内不存在任何业务状态机", () => {
     // 而 Hub 那侧这条边可能根本不存在。显示由渲染层订阅原始事件流去做。
   });
 
+  it("非状态类事件【不改 tasks】：BudgetPaused 走 default 只推 cursor（round435 toast 消费端在渲染层）", () => {
+    // round435 给 BudgetPaused 接了渲染层 toast（group.js budgetPauseToast 订阅原始事件流），
+    // 但投影对它的处理【没有变】：default 支只推 cursor，task.status 一个字不动 ——
+    // 「预算暂停」不是状态跃迁，Hub 说 IN_PROGRESS 就是 IN_PROGRESS（projection.ts:333 那一格）。
+    const p = snapshot(1, [task("a", "IN_PROGRESS")]);
+    const r = applyEvent(p, {
+      seq: 2,
+      kind: "BudgetPaused",
+      taskId: "a",
+      spentUsdCents: 12000,
+    });
+    expect(r.action).toBe("applied");
+    expect(r.projection.cursor).toBe(2);
+    expect(r.projection.link).toBe("live");
+    expect(r.projection.tasks.get("a")?.status).toBe("IN_PROGRESS");
+    // 事件里的金额也不落进投影（消费端要金额去事件原始流，投影不抄第二份）。
+    expect(r.projection.tasks.get("a")?.consumed_cents).toBe(0);
+  });
+
   it("Hub 新加一个不认识的 kind ⇒ 【不炸、不误判为洞】，只推 cursor", () => {
     // 这一条为 ApprovalDecided 而加（规格 §5.8 那张表里没有，理由见 0010 §4）。
     // 要的性质的【方向】是【加 kind 不会打挂前端】：contracts 的 feedItemSchema 是
