@@ -350,6 +350,6 @@ CLI 那条 `hub work`：失败那句话会经 `CharterResult.note` 打到 stderr
 | M8 失败分支的 `publish` 换成空函数 | **红 1**（广播那一条断言） |
 
 ⚠ `charter.ts` 与 `charter.test.ts` 里那两处对本节的引用**都写成 `0043 §10`**，
-而 `engine/charter.ts:399`（round312 复算：runTurn 签名收敛共享类型时 import 少了一行，本行一字未变） 与 `test/engine/charter.test.ts:396` 是**先写代码后补这一节**的
+而 `engine/charter.ts:470`（round439 复算：399 → 470，recordCharterTurn 那一段在它上面落了地，本行一字未变） 与 `test/engine/charter.test.ts:396` 是**先写代码后补这一节**的
 （`comment-citations` 那一条守的就是这种顺序：它在我补完这一节之前是**红的**）。
 

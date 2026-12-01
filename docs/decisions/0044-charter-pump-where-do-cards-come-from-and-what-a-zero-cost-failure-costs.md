@@ -347,7 +347,7 @@ CEO 用 `reject_with_comment` 退回一份章程提案之后：
    我原来写的是「泵的 15 + 28 发全部注入一份不 spawn 的 `cardDeps`，而『能不能起子进程』在
    `claude.test.ts` / `runtime.test.ts` 里各自钉着」。这句话有**两处**错，方向不同：
 
-   - **对 CLI 那条路说重了**：`engine/work.test.ts:326` 早就用 `fixtures/fake-claude.mjs`
+   - **对 CLI 那条路说重了**：`engine/work.test.ts:331`（round439 复算：326 → 331）早就用 `fixtures/fake-claude.mjs`
      （真可执行 + shebang，非 mock）把 `hub work` 整条链真跑通过 —— 起真子进程、真解析、真记账。
      所以"本机验不了真子进程"这句从一开始就不成立。
    - **对泵自己那一支也说轻了**：它当时是**零覆盖**，而我用"别处钉着"把它解释掉了。
@@ -394,6 +394,9 @@ CEO 用 `reject_with_comment` 退回一份章程提案之后：
    `recordTurn`），也就是"章程起草花了多少"在 CLI 那条路上**不进执行日志**，而 §12.7 第 4 层写的是"每次调用都留痕"。
    泵**补上了**自己这一侧。⚠ 补上之后出现一个新的两源分叉：**同一个模块两条调用方一条留痕一条不留** ——
    这比两条都不留更值得先修，因为读日志的人会以为"没记的就是没跑"。
+   【round439 复核：这一格已接上，分叉也按本节预言的方向收掉了 —— 判据没有复制到 CLI 那条，
+   而是从泵里搬进两条路都路过的 `engine/charter.ts`（`recordCharterTurn`），两边各自只留一行接线。
+   落地的判据形状、"哪几种 outcome 不记"的口径与变异机读数为 0115 那一篇。本篇写作时的读数保留。】
 4. **`approveCard` 的 `orgVersionUnchecked`**（0043 挂下）、**evidence bundle**（§8.2 第 2 条）、
    **[规格] §7.4 终止没有合法目标状态**、**岗位书种子**（`CEO-PLACEHOLDER-ACCEPTANCE` 我不填）——
    本篇一格未动。

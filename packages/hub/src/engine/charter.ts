@@ -190,6 +190,79 @@ export interface CharterResult {
 const LOAD_CHARTER_TASK_SQL =
   "SELECT id, title, status, assigned_role, graph_version FROM tasks WHERE id = ?";
 
+/**
+ * 起草人那一格的解析：任务写着谁就是谁，空格回退到 CHARTER_DRAFT_ROLE。
+ *
+ * 抽成导出的唯一理由不是复用方便，而是【执行日志的 role 必须和真跑了的那一轮同名】：
+ * ensureCharterCard 用这条规则决定【谁去起草】，调用方记录这一轮时必须用同一条规则，
+ * 否则 harness_calls.role 会说「这一轮是 intake 跑的」而实际是 chief 跑的
+ * （§12.7 第 4 层按角色统计花费，记错角色 = 归进一个不存在的桶）。
+ * 回退方向选常量而不选空串：空 role 不报错，只在事后统计时静默错。
+ */
+export function charterDraftRole(assignedRole: unknown): string {
+  return String(assignedRole ?? "") === ""
+    ? CHARTER_DRAFT_ROLE
+    : String(assignedRole);
+}
+
+/**
+ * 把【起草那一轮】记进执行日志（§12.7 第 4 层）。
+ *
+ * 为什么住在这里而不是各调用方自己写一遍：ensureCharterCard 有两条真调用方
+ * （CLI 的 `hub work` 与章程泵），而这两条今天对「起草花了多少」的口径是不同的
+ * —— 泵记，CLI 不记（同一个模块两条调用方一条留痕一条不留 = 两源分叉）。
+ * 判据「起草那一轮要留痕」是 charter 这件事的性质，不是某条装配路线的性质，
+ * 所以它落在这条路径唯一都路过的文件里。
+ *
+ * 只在 outcome 是 drafted / no_draft 时记 —— already_pending 有两支而返回值分不开：
+ * 前置检查发现已有卡（一次子进程都没起）与并发里别人抢先建卡（真起了、真花了钱）。
+ * 记了的代价是【在执行日志里造出一笔没发生过的调用】，不记的代价是【少一行】，
+ * 而少的那笔钱仍然在 budget_events 与 events 里（那两支都调了 bill）。方向选不造假。
+ *
+ * sessionId 恒为 null 是 CharterResult 的形状决定的（它不带 sessionId，而起草是一次性的、
+ * resumeSessionId 传 null），不是这里丢了信息。钉成 null 而不是省略：
+ * 将来有人往这一格塞了别的会话，要让判据变红。
+ *
+ * 返回 null = 【这一次没什么可记】（没起子进程），与 {recorded:false}（起了但写不进去）
+ * 是两种结论：后者调用方要告警，前者不该打扰人。
+ */
+export async function recordCharterTurn(
+  w: HubWriter,
+  record: (o: {
+    readonly taskId: string;
+    readonly role: string;
+    readonly sessionId: string | null;
+    readonly costCents: number;
+    readonly ok: boolean;
+    readonly nowMs: number;
+  }) => Promise<{ readonly recorded: boolean; readonly why: string }>,
+  o: { readonly taskId: string; readonly nowMs: number },
+  r: CharterResult,
+): Promise<{ readonly recorded: boolean; readonly why: string } | null> {
+  if (r.outcome !== "drafted" && r.outcome !== "no_draft") return null;
+  const row = w
+    .readConnection()
+    .prepare("SELECT assigned_role FROM tasks WHERE id = ?")
+    .get(o.taskId) as { assigned_role?: string | null } | undefined;
+  try {
+    return await record({
+      taskId: o.taskId,
+      role: charterDraftRole(row?.assigned_role),
+      sessionId: null,
+      costCents: r.costCents,
+      ok: r.outcome === "drafted",
+      nowMs: o.nowMs,
+    });
+  } catch (e) {
+    // 记录这一发【不冒泡】：起草这件事成没成已经定了，留痕失败只是【事后看不清】。
+    // 让它冒到调用方会诱导重试整轮 = 再烧一次 token 去补一行日志。
+    return {
+      recorded: false,
+      why: e instanceof Error ? e.message : String(e),
+    };
+  }
+}
+
 /** 这张卡为什么还没被批掉 / 为什么建不出来 —— 收件箱与 CLI 都读这一句。 */
 export function charterCardDraft(o: {
   readonly taskId: string;
@@ -286,11 +359,9 @@ export async function ensureCharterCard(
         "，章程那一格已经过去了（这一发只管 CHARTER_PENDING）。",
     };
   }
-  const role =
-    o.role ??
-    (String(head["assigned_role"] ?? "") === ""
-      ? CHARTER_DRAFT_ROLE
-      : String(head["assigned_role"]));
+  // 起草人走 charterDraftRole：执行日志那一侧记录的是【同一条规则】的产物，
+  // 两条规则各写各的 = 「谁起草的」与「日志说谁起草的」可以悄悄分叉。
+  const role = o.role ?? charterDraftRole(head["assigned_role"]);
 
   // 图这一关【照 dispatch 的规矩】：任务用创建时那一版（§18.4），起草角色必须在图上。
   // 不在图上就跑不了 —— 一个「组织里查无此人」的角色照样能烧钱起草一份章程，

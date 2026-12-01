@@ -978,6 +978,33 @@ describe("G. 执行日志（recordTurn）", () => {
     expect(r2.turns).toHaveLength(0);
   });
 
+  it("留痕的 role 是【查出来的】而不是恒取常量（泵这一侧那一行自己的证人）", async () => {
+    // 为什么单开一发：H 组那发也断 agent_role === "intake"，而夹具里任务的
+    // assigned_role 写的就是 'intake' = CHARTER_DRAFT_ROLE 的值。把查询改成
+    // 恒取常量，那一发【照样绿】—— 它是一个等价变异，抓不到任何东西。
+    // 判「这一行真去查了 tasks」要把 assigned_role 换成一个【不等于常量】的值，
+    // 而那一格只有注入 recordTurn 才量得到（H 组走真 runtime，拿到的是写完之后
+    // 落库的字节，看不到传给 recordTurn 的那一格）。
+    const w = await world({});
+    w.db
+      .prepare("UPDATE tasks SET assigned_role = 'ceo' WHERE id = 't1'")
+      .run();
+    const roles: string[] = [];
+    await pumpCharterCards(w.q, w.bus, {
+      nowMs: NOW + 1000,
+      cardDeps: fakeCardDeps(w),
+      recordTurn: async (i) => {
+        roles.push(i.role);
+        return { recorded: true, why: "" };
+      },
+      maxBudgetUsd: 0.5,
+      taskLimitCents: 1000,
+      cwd: TMP,
+      evidenceRoot: TMP + "/artifacts",
+    });
+    expect(roles).toEqual(["ceo"]);
+  });
+
   it("recordTurn 抛了 ⇒ 不把整轮泵带走，结论带在 turns 里", async () => {
     const w = await world({});
     const r = await pumpCharterCards(w.q, w.bus, {
@@ -1071,8 +1098,8 @@ async function withFakeMode<T>(mode: string, fn: () => Promise<T>): Promise<T> {
 function harnessCalls(w: World): Row[] {
   return rows(
     w,
-    "SELECT agent_role, harness, exit_code, cost_cents, session_id, args_redacted " +
-      "FROM harness_calls ORDER BY created_at, id",
+    "SELECT agent_role, harness, exit_code, cost_cents, session_id, args_redacted, " +
+      "created_at FROM harness_calls ORDER BY created_at, id",
   );
 }
 
@@ -1121,6 +1148,14 @@ describe("H. 默认那一支（makeRuntime + 真子进程 + 真执行日志）",
     // CharterResult 不带 sessionId（0044 §9.2 第 2 条）。它跟着 0044 §9.1 那条
     // 「把缺口钉成现状」的口径走：补上的那天这一发红，逼改的人看见自己在改什么。
     expect(hc[0]?.["session_id"]).toBeNull();
+    // ⭐ 时间戳取的是【这一轮泵自己那个 nowMs】，不是记录那一刻的墙钟。
+    // 泵把 o.nowMs 一路喂到 recordCharterTurn 再喂进 INSERT，为的是「一整轮的
+    // created_at 同源」：常驻进程里心跳的钟是可注入的（测试与回放都靠它），
+    // 若记录侧改成 Date.now()，同一条事件在 events 里是 12:00、在执行日志里是
+    // 12:00:04 —— 两本账对不上时没人能分辨是补写还是真晚了几秒。
+    // 这一格原先【零判据】：CLI 那条路走 Date.now()（人在敲命令，没有可注入的钟），
+    // 量不到这里；能钉死它的只有泵这一侧，因为只有这里的时间是测试给的。
+    expect(Number(hc[0]?.["created_at"])).toBe(NOW + 1000);
   });
 
   it("⭐ 真子进程【失败且零花费】⇒ 卡不建，但执行日志与尝试计数【都还在】", async () => {

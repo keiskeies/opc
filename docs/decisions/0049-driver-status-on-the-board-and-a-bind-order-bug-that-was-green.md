@@ -444,7 +444,7 @@ M15 值得说一句：它**不是**"把共享函数 `driverCellTargetSql` 改掉
    是边表里那两条出边不存在** —— 修法完全不同，别再照着函数名去找。
 2. **`createCard` 在 src 里仍然零生产调用方**（`grep -rn 'createCard(' packages/*/src`
    只命中它自己的定义那一行；`insertCard` 才有三个生产调用方：`seat-card.ts:258`、
-   `engine/charter.ts:505`、`dispatch.ts:2437`（round357 复算：1527 → 1688，两行一字未变））。
+   `engine/charter.ts:576`（round439 复算：505 → 576）、`dispatch.ts:2437`（round357 复算：1527 → 1688，两行一字未变））。
    ⇒ 这是本仓记过最多次的那一族的现役样本（`createCard` = 建卡 + 落审计 + 事务，
    而生产里三个建卡点全都绕过它直接调 `insertCard`）。
    【round321 复核：那条可复算断言（`grep 'createCard('` 只命中定义行）已过期 ——

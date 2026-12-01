@@ -89,7 +89,12 @@ interface World {
  * work/decide 那两发，不该顺手把「不建任务」这条边界演成「其实能建」。
  */
 async function world(
-  o: { readonly status?: string; readonly withCard?: boolean } = {},
+  o: {
+    readonly status?: string;
+    readonly withCard?: boolean;
+    /** tasks.assigned_role 那一格写什么（缺省 'intake'；给 'chief' 用来验留痕的 role 不是抄来的常量）。 */
+    readonly assignedRole?: string;
+  } = {},
 ): Promise<World> {
   const { WriteQueue } = await import("../../src/db/write-queue.js");
   const dbPath = TMP + "/w-" + process.pid + "-" + ++fileSeq + ".db";
@@ -99,8 +104,8 @@ async function world(
   migrate(db as unknown as Parameters<typeof migrate>[0]);
   db.prepare(
     "INSERT INTO tasks (id, title, status, assigned_role, current_node, created_at, updated_at, graph_version) " +
-      "VALUES ('t1','做个 AI 笔记应用', ?, 'intake', 'intake', ?, ?, 1)",
-  ).run(o.status ?? "CHARTER_PENDING", NOW, NOW);
+      "VALUES ('t1','做个 AI 笔记应用', ?, ?, 'intake', ?, ?, 1)",
+  ).run(o.status ?? "CHARTER_PENDING", o.assignedRole ?? "intake", NOW, NOW);
   db.prepare(INSERT_DELEGATION_GRAPH_SQL).run(
     "g1",
     1,
@@ -359,6 +364,10 @@ describe("hub work 停在章程那一格：起草 + 建卡 + 把下一步打成�
     const calls = Number(
       w.db.prepare("SELECT count(*) AS c FROM harness_calls").get()?.["c"],
     );
+    // 这一发原来只比「第二次不比第一次多」，而第一条腿从没被断过值：CLI 章程那一格
+    // 当时压根不写 harness_calls，于是 calls 恒为 0，「0 == 0」在「一次都没留痕」与
+    // 「留痕一次且没重烧」两种库上读出来一模一样。接线之后先把它钉成 1。
+    expect(calls).toBe(1);
     w.out = "";
     const code = await cli(w, workArgv(w));
     expect(code).toBe(0);
@@ -372,6 +381,96 @@ describe("hub work 停在章程那一格：起草 + 建卡 + 把下一步打成�
       ),
     ).toBe(calls);
     expect(w.out).toContain("已经有一张待批的章程卡");
+  });
+
+  it("起草那一轮真的在 harness_calls 里留了一行（§12.7 第 4 层，CLI 路线）", async () => {
+    const w = await world({});
+    expect(await cli(w, workArgv(w))).toBe(0);
+    const rows = w.db.prepare("SELECT * FROM harness_calls").all();
+    expect(rows.length).toBe(1);
+    const r = rows[0] as Row;
+    expect(String(r["task_id"])).toBe("t1");
+    // role / 钱各占一发（见下面两发）：同一条 test 里混几格时，几根断线的变异会死在
+    // 同一个用例名下，归因表就读不出哪根线承哪格重（round438 那条「逐发读归因表」）。
+    expect(Number(r["exit_code"])).toBe(0);
+    // session_id 这一格是【已登记的形状决定的 null】：CharterResult 不带 sessionId
+    // （起草是一次性的，不 resume），泵那一侧同一口径、同一条登记。钉成 null 是为了
+    // 让「将来有人顺手往这里塞了一个别的会话」变红，而不是假装它有值。
+    expect(r["session_id"]).toBeNull();
+    // 留痕写不写得进去，人必须在终端上看得见。⚠ 成功侧【不加行】：advance 那条腿
+    // 一直是「只有没记上才说话」（work.ts 里 onTurn 那句 ⚠），章程这条跟它同一口径。
+    expect(w.out).toContain("章程提案已进 CEO 收件箱");
+    expect(w.out).not.toContain("执行日志没写进去");
+  });
+
+  it("留痕的 agent_role 跟着任务的 assigned_role 走（不是抄 CHARTER_DRAFT_ROLE 那个常量）", async () => {
+    // assigned_role 故意写成 'ceo'（组织图 v1 上有这一格，起草不会被 org_blocked）：
+    // 任务用默认的 'intake' 时它与 CHARTER_DRAFT_ROLE 长得一样，「抄常量」这种实现
+    // 照样绿 —— 换一个图上存在的别的角色，抄错才看得见。
+    const w = await world({ assignedRole: "ceo" });
+    expect(await cli(w, workArgv(w))).toBe(0);
+    const rows = w.db.prepare("SELECT agent_role FROM harness_calls").all();
+    expect(rows.length).toBe(1);
+    expect(String(rows[0]?.["agent_role"])).toBe("ceo");
+  });
+
+  it("留痕那一行的 cost_cents 与任务同源：假 CLI 报 0.042 美元 = 4 美分", async () => {
+    // 钱单独一问：dispatch 那一族把「花了多少」记进两条地方（harness_calls 与
+    // tasks.consumed_cents），起草这条腿也应当同一把尺。两处不一致就是同一个数在
+    // 两张表上给两个答案 —— 所以这一发同时读这两处，而不是只钉一个数字。
+    const w = await world({ assignedRole: "ceo" });
+    expect(await cli(w, workArgv(w))).toBe(0);
+    const rows = w.db.prepare("SELECT * FROM harness_calls").all();
+    expect(rows.length).toBe(1);
+    const cost = Number(rows[0]?.["cost_cents"]);
+    expect(cost).toBe(4);
+    expect(
+      Number(
+        w.db
+          .prepare("SELECT consumed_cents AS c FROM tasks WHERE id = 't1'")
+          .get()?.["c"],
+      ),
+    ).toBe(cost);
+  });
+
+  it("起草失败那一轮【照样留痕】且 exit_code=1：留痕不跟着钱走（0043 那条口径）", async () => {
+    const w = await world({});
+    process.env["FAKE_CLAUDE_MODE"] = "nonzero";
+    try {
+      // 假 CLI 在 is_error 那一条里照样报账单（4 美分），charter 那一格回 no_draft ⇒ CLI 退出 1。
+      expect(await cli(w, workArgv(w))).toBe(1);
+    } finally {
+      delete process.env["FAKE_CLAUDE_MODE"];
+    }
+    const rows = w.db.prepare("SELECT * FROM harness_calls").all();
+    expect(rows.length).toBe(1);
+    expect(Number(rows[0]?.["cost_cents"])).toBe(4);
+    expect(Number(rows[0]?.["exit_code"])).toBe(1);
+    // 记上了就不该出现那句告警（成功侧静默与 advance 同口径，见上一发的注释）。
+    expect(w.out).not.toContain("执行日志没写进去");
+  });
+
+  it("assigned_role 是空串 ⇒ 留痕的 role 记 intake，不是空串（空 role = 归进不存在的桶）", async () => {
+    // 空 role 不报错，只在事后按角色统计花费时静默错一格。起草那一轮真跑的是
+    // CHARTER_DRAFT_ROLE（intake，组织图 v1 上有它），日志说「这一轮没有角色」就是记录造假。
+    const w = await world({ assignedRole: "" });
+    expect(await cli(w, workArgv(w))).toBe(0);
+    const rows = w.db.prepare("SELECT * FROM harness_calls").all();
+    expect(rows.length).toBe(1);
+    expect(String(rows[0]?.["agent_role"])).toBe("intake");
+  });
+
+  it("执行日志写不进去时 CLI 要说出来，而不是静默少一行", async () => {
+    const w = await world({});
+    // 把 harness_calls 这张表挪走：recordTurn 那一发必然抛，但它不该带走整条命令。
+    w.db.exec("DROP TABLE harness_calls");
+    const code = await cli(w, workArgv(w));
+    expect(code).toBe(0);
+    // 卡照样建出来了（留痕失败不该让起草这件事变成没发生）。
+    expect(
+      Number(w.db.prepare("SELECT count(*) AS c FROM approvals").get()?.["c"]),
+    ).toBe(1);
+    expect(w.out).toContain("执行日志没写进去");
   });
 
   it("任务不存在 ⇒ 2，并且【不建库不建任务】", async () => {

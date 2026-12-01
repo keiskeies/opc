@@ -40,7 +40,7 @@ import {
   pendingCards,
   requiresNote,
 } from "./approve.js";
-import { ensureCharterCard } from "./charter.js";
+import { ensureCharterCard, recordCharterTurn } from "./charter.js";
 import { makeDispatch } from "./dispatch.js";
 import { type AdvanceResult, advance, describeAdvance } from "./driver.js";
 import { makeRuntime } from "./runtime.js";
@@ -552,9 +552,10 @@ export async function cmdWork(a: WorkArgs, io: WorkIo): Promise<WorkResult> {
     // → 打开收件箱 → 空的。那不是一人公司，那是一台死机器。
     // 起草【不推进状态】（它只建卡），所以这条不违反「人席不放 agent 进场」。
     if (task.status === "CHARTER_PENDING") {
+      const nowMs = Date.now();
       const c = await ensureCharterCard(
         q,
-        { taskId: a.task, nowMs: Date.now(), maxBudgetUsd: a.maxBudgetUsd },
+        { taskId: a.task, nowMs, maxBudgetUsd: a.maxBudgetUsd },
         {
           runTurn: (i) => rt.deps.runTurn(i),
           rolePrompt: (r) => rt.deps.rolePrompt(r),
@@ -568,6 +569,20 @@ export async function cmdWork(a: WorkArgs, io: WorkIo): Promise<WorkResult> {
           (c.costCents > 0 ? "（" + c.costCents + " 美分）" : "") +
           "\n",
       );
+      // 起草那一轮记进执行日志（§12.7 第 4 层「每次调用都留痕」）。此前 CLI 这条【不记】
+      // 而泵记 —— 同一个模块两条调用方一条留痕一条不留。判据住在 charter.ts 的
+      // recordCharterTurn 里（含「already_pending 不记」那句理由），这里只接它。
+      const rec = await recordCharterTurn(
+        q,
+        rt.recordTurn,
+        { taskId: a.task, nowMs },
+        c,
+      );
+      // 只有没记上才说话：与下面 advance 那条腿的 onTurn 同一口径（记上是常态，
+      // 常态不打扰人；缺了一行才需要人知道）。null = 这一发没起子进程，本就没有可缺的。
+      if (rec !== null && !rec.recorded) {
+        io.write("  ⚠ 执行日志没写进去：" + rec.why + "\n");
+      }
       // 没起草出来就【不进 advance】：状态还是 CHARTER_PENDING，advance 会为它
       // 白跑一趟（dispatch 立刻拒绝），而那次白跑在输出里长得像「试过了没用」。
       if (c.outcome !== "drafted")

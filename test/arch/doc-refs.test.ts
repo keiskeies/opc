@@ -271,7 +271,7 @@ const SNAP: Record<string, string> = {
   // ⚠ 这两条【必须带目录】：`charter.ts` 与 `charter.test.ts` 在仓库里各有两个命中
   //   （contracts/src 与 hub/src/engine；hub/test/roles 与 hub/test/engine），
   //   裸基名会被 resolveTarget 判成歧义而红 —— 那正是 0043 §5 自己记下的那个坑复发。
-  "0043-default-value-should-be-the-one-that-runs-and-a-500-that-lied-about-replaying.md>engine/charter.ts:399":
+  "0043-default-value-should-be-the-one-that-runs-and-a-500-that-lied-about-replaying.md>engine/charter.ts:470":
     "// 那些情况 costCents 恒为 0，探针实测（0043 §10）——",
   "0043-default-value-should-be-the-one-that-runs-and-a-500-that-lied-about-replaying.md>test/engine/charter.test.ts:396":
     "* 那些情况 costCents 恒为 0，实测（0043 §10）events 表【零行】。",
@@ -299,7 +299,7 @@ const SNAP: Record<string, string> = {
   // 0044 §9.2 第 1 条那条【证伪】的证据：CLI 那条路早就真跑过子进程，
   // 所以"本机验不了真子进程"那句从一开始就不成立。判的是【那一发用例真的存在】——
   // 它一旦被改名或删掉，那条证伪就失去出处，而文档会替它继续说话。
-  "0044-charter-pump-where-do-cards-come-from-and-what-a-zero-cost-failure-costs.md>engine/work.test.ts:326":
+  "0044-charter-pump-where-do-cards-come-from-and-what-a-zero-cost-failure-costs.md>engine/work.test.ts:331":
     'it("CHARTER_PENDING ⇒ 起一轮起草、建出一张 charter 卡、任务【原地不动】、退出 0", async () => {',
   // ⚠ 后两格与前两格【形状不同】，这一点是这一组的内容而不是附带说明：
   // 它们不是"证据的出处"，而是 0044 §6 那条【撤回】里被点名"指错了"的坐标 ——
@@ -749,7 +749,7 @@ const SNAP: Record<string, string> = {
   //    快照在这里红，就是逼改的人去看另一侧动没动，而不是各自改各自的。
   "0049-driver-status-on-the-board-and-a-bind-order-bug-that-was-green.md>seat-card.ts:258":
     "const res = insertCard(db, draft, { nowMs: o.nowMs });",
-  "0049-driver-status-on-the-board-and-a-bind-order-bug-that-was-green.md>engine/charter.ts:505":
+  "0049-driver-status-on-the-board-and-a-bind-order-bug-that-was-green.md>engine/charter.ts:576":
     "const card = insertCard(db, cardDraft, { nowMs: o.nowMs });",
   "0049-driver-status-on-the-board-and-a-bind-order-bug-that-was-green.md>dispatch.ts:2437":
     "const res = insertCard(db, p.draft, { nowMs: o.nowMs });",
@@ -1143,7 +1143,7 @@ const SNAP: Record<string, string> = {
     'return status !== "CHARTER_PENDING" && HUMAN_EDGES[status] !== undefined;',
   "0041-engine-entry-work-and-decide.md>src/cli.ts:442":
     "// 判据从 HUMAN_EDGES 推（humanEdge 查得到 = 这一格等人点批准），不写状态名单：",
-  "0046-human-seat-card-where-the-state-says-waiting-and-the-second-pending-card.md>engine/work.ts:597":
+  "0046-human-seat-card-where-the-state-says-waiting-and-the-second-pending-card.md>engine/work.ts:612":
     "const r: AdvanceResult = await advance(rt, (o) => dispatch(o), {",
   "0046-human-seat-card-where-the-state-says-waiting-and-the-second-pending-card.md>serve/driver-pump.ts:868":
     // round380 坐标 780→868 + 换值：format 把 advance() 的选项对象折成多行，
@@ -1167,7 +1167,7 @@ const SNAP: Record<string, string> = {
     "function memoryBandHtml(m) {",
   "0060-a-criterion-that-could-never-be-met-and-a-wrong-cause-i-wrote-into-the-ledger.md>app.js:489":
     "$" + "{memoryBandHtml(t.memory)}",
-  "0047-topmost-asks-its-name-when-it-should-ask-its-shape.md>engine/work.ts:597":
+  "0047-topmost-asks-its-name-when-it-should-ask-its-shape.md>engine/work.ts:612":
     "const r: AdvanceResult = await advance(rt, (o) => dispatch(o), {",
   "0047-topmost-asks-its-name-when-it-should-ask-its-shape.md>serve/driver-pump.ts:868":
     // round380 坐标 780→868 + 换值：同 0046 那一格（同一行的第二次独立引用，各自登记）。

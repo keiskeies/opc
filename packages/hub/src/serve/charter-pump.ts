@@ -63,9 +63,10 @@ import { requireScopeDb } from "../checkpoint/tx-scope.js";
 import type { HubWriter } from "../db/write-queue.js";
 import {
   CHARTER_CARD_KEY,
-  CHARTER_DRAFT_ROLE,
   type CharterDraftOutcome,
+  type CharterResult,
   ensureCharterCard,
+  recordCharterTurn,
 } from "../engine/charter.js";
 import type { CostHook, RunTurnInput } from "../engine/dispatch.js";
 import { type EngineRuntime, makeRuntime } from "../engine/runtime.js";
@@ -371,12 +372,11 @@ export interface PumpOptions {
   /**
    * 一轮起草落进 harness_calls 的那一笔（§12.7 第 4 层）。默认走真 runtime 的 recordTurn。
    *
-   * ⚠ 这一格在【整个仓】今天是【每调一次少一次】的状态：CLI 那条 `hub work`
-   * 调 ensureCharterCard 时【没有】调 recordTurn（engine/work.ts:413 读一眼就知道），
-   * 也就是说「章程起草那一轮花了多少」今天【不进执行日志】，而 §12.7 第 4 层
-   * 写的是「每次调用都留痕」。泵【补上】这一格（见 recordTurns 那段那句理由），
-   * 并把 CLI 那一格登记成本篇的未接项 —— 因为泵补上之后，
-   * 「同一个模块两条调用方一条留痕一条不留」会变成一个新的两源分叉。
+   * 判据（哪几种 outcome 要记、role 取哪一列、session_id 为什么恒 null、抛了不冒泡）
+   * 不住在这里，住在 engine/charter.ts 的 recordCharterTurn 里 —— 因为这条路径有两条
+   * 真调用方（本泵与 CLI 的 `hub work`）。这里曾经单独写过一份，CLI 那条则压根没接，
+   * 于是「同一个模块两条调用方一条留痕一条不留」成了两源分叉；接线之后两边吃同一条。
+   * 注入点仍然留在这里：测试要能换掉「记到哪」。
    */
   readonly recordTurn?: EngineRuntime["recordTurn"];
   /** 一轮给一个角色的美元硬顶。必填：不给默认值（0041 §8）。 */
@@ -568,12 +568,7 @@ export async function pumpCharterCards(
   for (const c of candidates) {
     let outcome: PumpCardOutcome = "attempted";
     let note = "";
-    let turn: {
-      role: string;
-      sessionId: string | null;
-      costCents: number;
-      ok: boolean;
-    } | null = null;
+    let drafted: CharterResult | null = null;
     try {
       const r = await ensureCharterCard(
         w,
@@ -592,28 +587,7 @@ export async function pumpCharterCards(
             ? "attempted"
             : "skipped";
       note = r.note;
-      // 只有【确定真的跑了一轮】的两种结果才要记执行日志。
-      // ⚠ already_pending 【不算】—— 它有两支而返回值分不开：
-      //   · 前置那道检查发现已有卡 ⇒ 一次子进程都没起；
-      //   · 并发里别人抢先建了卡 ⇒ 真起了、真花了钱。
-      // 记了的代价是【在执行日志里造出一笔没发生过的调用】，不记的代价是
-      // 【少一行】—— 而后者那笔钱仍然在 budget_events 与 events 里（charter.ts 那两支
-      // 都调了 bill），所以少的只是执行日志那一维。方向选【不造假】。
-      // 逐值列出而不是 default：将来 CharterResult 多一个 outcome 时，
-      // default 会静默把它归到"没跑一轮"，而那种归类错了不会有人发现。
-      if (r.outcome === "drafted" || r.outcome === "no_draft") {
-        turn = {
-          role: roleOf(w, c.id),
-          // ⚠ sessionId 【恒为 null】，这是 CharterResult 的形状决定的：它不带 sessionId
-          // （CharterDraftOutcome 有，但 ensureCharterCard 不往返回值里传）。
-          // 本处【不为此改那个返回值形状】—— 它已接两条调用方，而这一格的信息量是
-          // 「起草那一轮用的是哪个会话」，起草是一次性的（resumeSessionId 传 null），
-          // 所以 null 说的是真话，只是不够细。登记在未接项里。
-          sessionId: null,
-          costCents: r.costCents,
-          ok: r.outcome !== "no_draft",
-        };
-      }
+      drafted = r;
     } catch (e) {
       // 见函数头：整轮不抛。原文进这一发的 note，由 io 那一层说出来。
       outcome = "attempted";
@@ -621,16 +595,19 @@ export async function pumpCharterCards(
         "起草那一发直接抛了：" + (e instanceof Error ? e.message : String(e));
     }
     cards.push({ taskId: c.id, outcome, note });
-    if (turn !== null) {
-      const res = await recordTurnSafe(eng.recordTurn(), {
-        taskId: c.id,
-        role: turn.role,
-        sessionId: turn.sessionId,
-        costCents: turn.costCents,
-        ok: turn.ok,
-        nowMs: o.nowMs,
-      });
-      turns.push({ taskId: c.id, recorded: res.recorded, why: res.why });
+    // 执行日志那一笔记不记、记成什么，判据在 charter.ts 的 recordCharterTurn 里
+    // （含「already_pending 不算跑了一轮」与 sessionId 恒 null 两句理由，以及
+    // recordTurn 抛了【不把整轮泵带走】的包法）。住在那里的原因是 CLI 那条
+    // `hub work` 现在走同一条 —— 两条调用方对「起草花了多少」的口径必须同源。
+    if (drafted !== null) {
+      const res = await recordCharterTurn(
+        w,
+        eng.recordTurn(),
+        { taskId: c.id, nowMs: o.nowMs },
+        drafted,
+      );
+      if (res !== null)
+        turns.push({ taskId: c.id, recorded: res.recorded, why: res.why });
     }
   }
 
@@ -726,57 +703,6 @@ async function writeGaveUp(
     );
     return null;
   });
-}
-
-/**
- * 起草角色的名字，从 tasks.assigned_role 取（与 charter.ts 那一处同一个来源）。
- *
- * ⚠ 空值【回退到 CHARTER_DRAFT_ROLE】而不是回退到空串 —— 这一格容易被写成 `?? ""`
- * 而它是个【记录造假】的形状：charter.ts:270 那一支在 assigned_role 为空时
- * 用的是 CHARTER_DRAFT_ROLE，也就是说【真跑的那一轮是 intake 跑的】，
- * 而 harness_calls.role 记成空串就是「执行日志说这一轮没有角色」。
- * 一个空 role 不会报错，只会在事后按角色统计花费时归进一个不存在的桶。
- *
- * 之所以在这里读而不是让 ensureCharterCard 把它带回来：harness_calls.role 是必填列，
- * 而 CharterResult 的形状里没有角色 —— 那个返回值已接两条调用方，
- * 为「记录更细」去改它，代价落在两条不需要它的路径上。
- */
-function roleOf(w: HubWriter, taskId: string): string {
-  const r = w
-    .readConnection()
-    .prepare("SELECT assigned_role FROM tasks WHERE id = ?")
-    .get(taskId) as { assigned_role: string | null } | undefined;
-  return r?.assigned_role === null ||
-    r?.assigned_role === undefined ||
-    r.assigned_role === ""
-    ? CHARTER_DRAFT_ROLE
-    : r.assigned_role;
-}
-
-/**
- * recordTurn 包一层不抛。
- *
- * 它自己已经返回 {recorded, why}，但那只是【它预期内的失败】；
- * 真抛出来的那一支（库锁、约束）不该把整轮泵带走 —— 执行日志少一行，
- * 与「这一轮起草本身失败」是两件事，前者的代价是【事后看不清】，
- * 后者是【这件事没成】。为前者停掉后者的重试是错的取舍。
- */
-async function recordTurnSafe(
-  fn: EngineRuntime["recordTurn"],
-  i: {
-    taskId: string;
-    role: string;
-    sessionId: string | null;
-    costCents: number;
-    ok: boolean;
-    nowMs: number;
-  },
-): Promise<{ recorded: boolean; why: string }> {
-  try {
-    return await fn(i);
-  } catch (e) {
-    return { recorded: false, why: e instanceof Error ? e.message : String(e) };
-  }
 }
 
 /**
