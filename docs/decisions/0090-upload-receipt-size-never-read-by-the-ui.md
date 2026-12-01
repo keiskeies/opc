@@ -2,7 +2,7 @@
 
 ## 1. 一句话
 
-契约 `assetViewSchema` 的 `size_bytes`（`packages/contracts/src/asset.ts:29`，库侧 NOT NULL `packages/hub/resources/migrations/0012_assets.sql:20`）由 `putAsset` 按 `data.byteLength` 真写（`packages/hub/src/assets/service.ts:113`）、INSERT 带上这一列（`packages/hub/src/assets/service.ts:63`）、视图整行透出（`packages/hub/src/assets/service.ts:78`），再随 POST `/api/v1/assets`（`packages/hub/src/http/catalog.ts:217`）的返回体一路送到浏览器 —— 而界面两处上传回执（头像上传、文档导入）只报「完了」：HEAD 面 group.js 里 grep `size_bytes` **0 命中**。补渲染两处回执读数（`packages/web/public/group.js:6562`、`packages/web/public/group.js:6619`）与共用的两档格式化器 `fmtBytes`（`packages/web/public/group.js:9924`）。
+契约 `assetViewSchema` 的 `size_bytes`（`packages/contracts/src/asset.ts:29`，库侧 NOT NULL `packages/hub/resources/migrations/0012_assets.sql:20`）由 `putAsset` 按 `data.byteLength` 真写（`packages/hub/src/assets/service.ts:113`）、INSERT 带上这一列（`packages/hub/src/assets/service.ts:63`）、视图整行透出（`packages/hub/src/assets/service.ts:78`），再随 POST `/api/v1/assets`（`packages/hub/src/http/catalog.ts:217`）的返回体一路送到浏览器 —— 而界面两处上传回执（头像上传、文档导入）只报「完了」：HEAD 面 group.js 里 grep `size_bytes` **0 命中**。补渲染两处回执读数（`packages/web/public/group.js:6562`、`packages/web/public/group.js:6619`）与共用的两档格式化器 `fmtBytes`（`packages/web/public/group.js:9927`）。
 
 服务端一个字节没动 —— U1–U3 三发钉的是 HEAD 已有的写入口径，这一轮对服务端做的是**把口径固化成断言**（§7 红探针把这句话变成读数）。
 
@@ -20,7 +20,7 @@ triage 至此**零真候选**：剩下 11 条全是内部主键、权限位或�
 
 ## 4. 落地
 
-- 渲染 +11 行：头像回执 HEAD 那行原地 1→3 行（终值 `packages/web/public/group.js:6562`）、导入回执行内改写（`packages/web/public/group.js:6619`）、尾部追加 9 行（注释 + `fmtBytes`，`packages/web/public/group.js:9924`）。行数 9748 → 9759。上传链路 `uploadAssetBase64`（`packages/web/public/group.js:6519`）本来就返回完整响应 `{ok, asset, created}` —— 落点是回执行内改写，零新接线。
+- 渲染 +11 行：头像回执 HEAD 那行原地 1→3 行（终值 `packages/web/public/group.js:6562`）、导入回执行内改写（`packages/web/public/group.js:6619`）、尾部追加 9 行（注释 + `fmtBytes`，`packages/web/public/group.js:9927`）。行数 9748 → 9759。上传链路 `uploadAssetBase64`（`packages/web/public/group.js:6519`）本来就返回完整响应 `{ok, asset, created}` —— 落点是回执行内改写，零新接线。
 - `fmtBytes` 只有 B/KB 两档。**MB 档是死格，直接删而不是控制组声明**：POST `/assets` 走 JSON，server 传输层当时把整个请求体卡死在 64KB —— 浏览器一侧永远传不出 MB 级资产；20MB 那格就算哪天为真也在非 JSON 的入口，与浏览器无关。判据不写够不到的档位。（0091 §4：那一墙抬到契约上界之外后，这一前提连同死格判定一起作废，MB 档已补回并有了自己的目击者。）
 - 服务端 0 行：见 §1 末。三发单测（U1–U3，`packages/hub/test/assets/service.test.ts:185`、`:201`、`:228`）在 HEAD 字节上照绿 —— 红探针实测（§7），不是叙述。
 

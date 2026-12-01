@@ -51,7 +51,7 @@
   —— 初值直接由 `faceLabels` 的键生成，不在第二处抄一遍七面。
 - **芯片由 `faceLabels` 生成**：`renderSearchFaces`（`packages/web/public/group.js:9364`）遍历
   `Object.keys(faceLabels)` 建按钮。这不是省事，是让**契约加一面时不可能漏掉筛选条** ——
-  `test/web/search-face-parity.test.ts:68` 已经判死 `faceLabels` 的键必须逐面等于
+  `test/web/search-face-parity.test.ts:81` 已经判死 `faceLabels` 的键必须逐面等于
   `SEARCH_FACES`，于是新面会自动长出一枚芯片，漏不掉。
 - **只在建缺格时重建**：`box.childElementCount !== faces.length` 才 `replaceChildren`，
   其余时候只翻 `aria-pressed`。每次勾选都重建会把**刚点中的那枚连焦点一起抹掉** ——

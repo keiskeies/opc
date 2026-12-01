@@ -54,7 +54,7 @@ e2e 一发（`test/e2e/group-workbench.spec.ts:5053`），全程真 UI、自己�
 
 - **SSE 掐断**（`test/e2e/group-workbench.spec.ts:5058`）：不掐，「装完/改完不重载就看不见」那几根线会被后台 `refreshAll()` 替打，线 5 永远没有自己的目击者。回一发立刻结束的空流而不是 abort。
 - **尺子自证**（`test/e2e/group-workbench.spec.ts:5129` 的 `settlePastSecond`，1100ms）：`fmtDateTime` 只到秒，本机跑得快时「安装那一刻」与「渲染这一刻」渲染成同一个字符串，线 2 起的相等断言会静默退化成永真。等过被测对象的分辨率，再用两发 `not.toBe`（`test/e2e/group-workbench.spec.ts:5134`）把「这把尺此刻分得开」钉成断言。
-- **重载必须是 `page.reload()`**：点完左侧那一行，`setRoute` 已把状态镜像进 hash（`packages/web/public/group.js:1023`），地址栏此刻就是 `#/settings/<id>`；此时 `page.goto` 一枚除 hash 外与当前相同的地址是**同文档导航，boot() 一次也不跑**。第一版判据就是这么写的，于是「重载后」三发读的一直是同一份内存里的 `state` —— 剪掉首屏认领那条接线（`packages/web/public/group.js:9890`）的变异体实测存活，才把这层揭穿。改 `page.reload()` 之后那一发才有自己的目击者。
+- **重载必须是 `page.reload()`**：点完左侧那一行，`setRoute` 已把状态镜像进 hash（`packages/web/public/group.js:1023`），地址栏此刻就是 `#/settings/<id>`；此时 `page.goto` 一枚除 hash 外与当前相同的地址是**同文档导航，boot() 一次也不跑**。第一版判据就是这么写的，于是「重载后」三发读的一直是同一份内存里的 `state` —— 剪掉首屏认领那条接线（`packages/web/public/group.js:9893`）的变异体实测存活，才把这层揭穿。改 `page.reload()` 之后那一发才有自己的目击者。
 
 ## 6. 变异机：17 根真线 + 1 控制组，逐线点名各有目击者
 

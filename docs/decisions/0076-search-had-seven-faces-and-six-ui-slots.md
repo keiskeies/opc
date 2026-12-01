@@ -68,8 +68,8 @@
 
 **守卫** `test/web/search-face-parity.test.ts`（`group.js` 顶层就 `boot()`、
 零 `export`，vitest 导不进来 ⇒ 沿用 renderer-criteria 的源扫描形状）。两个提取器
-（`test/web/search-face-parity.test.ts:45` 取 `faceLabels` 键、
-`test/web/search-face-parity.test.ts:55` 取 `hit.face === "x"` 的面名）做括号配对取材，
+（`test/web/search-face-parity.test.ts:48` 取 `faceLabels` 键、
+`test/web/search-face-parity.test.ts:58` 取 `hit.face === "x"` 的面名）做括号配对取材，
 钉三条：键集 == `SEARCH_FACES`（含顺序）、面集合 == `SEARCH_FACES`（反向也不许多出面外面名）、
 以及**提取器自己有判别力**（抹掉真字节后两个提取器都报缺口 + 原文件各取到七项 +
 取不到对象时是抛不是悄悄返回空数组）。最后那条是家法：源扫描守卫不自证判别力就是恒绿装饰。
@@ -99,12 +99,17 @@
 
 ## 7. 记下来但没动的
 
-- **`task` 那一面的落点仍然是 `location.href = "/"`**（`packages/web/public/group.js:9491`）：
+- **`task` 那一面的落点仍然是整页自导航**（`location.href = "/"`，目标页就是本页）：
   命中里有 task id，落点丢掉它跳到首页。真正的任务看板在控制室（`app.js` 的 `renderBoard`
   + `openDrawer`，hash 协议 `#/admin/board`、抽屉靠 `?id=` 的是回放页而不是看板页），
   要让搜索命中的任务落进看板，需要给看板页加一枚「按 id 直接开抽屉」的 query 语义 +
   group.js 侧一条不二次编码的 hash 通路 —— 那是控制室的地址协议变更，不属本篇一发。
   奇偶守卫只钉「有没有分支」，所以 M3 那种「有分支但丢 id」的形态守卫不报，是 e2e 报的。
+  > **后效（0118）**：这一格已接，且比这里开的药方小得多 —— 回放页早就认 `?id=` 深链
+  > （`renderReplay` 的 `hinted` 分支），0117 又把 hash→query 的通路铺到了 `setRoute` 第三个
+  > 参数，所以落地是一行 `setRoute("admin", "replay", "id=" + …)`，没有动看板页协议。
+  > 「需要给看板页加 query 语义」这句当时就开重了；判据与变异归因见
+  > `docs/decisions/0118-search-task-face-landed-on-replay.md`。
 - **模板/成员的删改入口、成员离职界面入口、`GET /api/v1/assets/:id` 的 nosniff/CSP**：
   0074/0075 §7 记过，原样保留。
 - ⚠⚡ **搜索没有「按面过滤」的界面**：契约 `faces` 参数（最多 7 个）服务端支持、界面永远传全部。

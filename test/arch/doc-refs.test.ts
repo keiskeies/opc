@@ -1354,13 +1354,11 @@ const SNAP: Record<string, string> = {
     '"data-id": hit.id,',
   "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9488":
     "await selectGroup(hit.id);",
-  "0076-search-had-seven-faces-and-six-ui-slots.md>packages/web/public/group.js:9491":
-    'location.href = "/";',
   "0076-search-had-seven-faces-and-six-ui-slots.md>test/e2e/group-workbench.spec.ts:2518":
     'test("全局搜索群命中：徽标是「群」且点击真落到该群会话", async ({ page }) => {',
-  "0076-search-had-seven-faces-and-six-ui-slots.md>test/web/search-face-parity.test.ts:45":
+  "0076-search-had-seven-faces-and-six-ui-slots.md>test/web/search-face-parity.test.ts:48":
     "function faceLabelKeys(src: string): string[] {",
-  "0076-search-had-seven-faces-and-six-ui-slots.md>test/web/search-face-parity.test.ts:55":
+  "0076-search-had-seven-faces-and-six-ui-slots.md>test/web/search-face-parity.test.ts:58":
     "function routedFaces(src: string): string[] {",
   // ── 0077（会话历史的 before_seq 游标零生产者）────────────────────────
   // 前四条是「服务端早就认游标」的物证：契约声明 / SQL 里的严格小于 /
@@ -1469,8 +1467,6 @@ const SNAP: Record<string, string> = {
     'request("/backlog?limit=200"),',
   "0079-middle-column-filters-rebuilt-their-own-controls-on-keystroke.md>packages/web/public/group.js:1064":
     'request("/documents?limit=100"),',
-  "0079-middle-column-filters-rebuilt-their-own-controls-on-keystroke.md>packages/web/public/group.js:9491":
-    'location.href = "/";',
   "0079-middle-column-filters-rebuilt-their-own-controls-on-keystroke.md>test/e2e/group-workbench.spec.ts:3268":
     'test("中栏筛选器：逐字符敲不累加控件、不重复列表，焦点/取值/滚动留在原处", async ({',
   // 0080：待办「按群筛」。四格物证各钉一处 —— state 形状（升格成 { q, group } 那一行）、
@@ -1691,7 +1687,7 @@ const SNAP: Record<string, string> = {
     "searchFaces: new Set(Object.keys(faceLabels)),",
   "INDEX.md>packages/web/public/group.js:9364":
     "function renderSearchFaces() {",
-  "INDEX.md>test/web/search-face-parity.test.ts:68":
+  "INDEX.md>test/web/search-face-parity.test.ts:81":
     "expect(faceLabelKeys(groupSrc)).toEqual([...SEARCH_FACES]);",
   "0084-search-had-a-faces-param-no-ui-used.md>packages/contracts/src/search.ts:11":
     "export const SEARCH_FACES = [",
@@ -1715,7 +1711,7 @@ const SNAP: Record<string, string> = {
     "function toggleSearchFace(face) {",
   "0084-search-had-a-faces-param-no-ui-used.md>packages/web/public/group.js:9397":
     "async function globalSearch(query) {",
-  "0084-search-had-a-faces-param-no-ui-used.md>test/web/search-face-parity.test.ts:68":
+  "0084-search-had-a-faces-param-no-ui-used.md>test/web/search-face-parity.test.ts:81":
     "expect(faceLabelKeys(groupSrc)).toEqual([...SEARCH_FACES]);",
   "0084-search-had-a-faces-param-no-ui-used.md>test/e2e/group-workbench.spec.ts:4189":
     'test("全局搜索筛选条：七面各一枚芯片，勾掉的这一面真不进列表", async ({',
@@ -1892,7 +1888,7 @@ const SNAP: Record<string, string> = {
     'value ? new Date(value).toLocaleString("zh-CN", { hour12: false }) : "—";',
   "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:1023":
     'history.replaceState(null, "", hash);',
-  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:9890":
+  "0088-plugin-registration-clock-never-reached-the-ui.md>packages/web/public/group.js:9893":
     'else if (route === "settings") setRoute(route, decoded);',
   "0088-plugin-registration-clock-never-reached-the-ui.md>test/e2e/group-workbench.spec.ts:5053":
     'test("插件登记的钟：安装那一刻上界面且此后不再漂移", async ({ page }) => {',
@@ -1972,7 +1968,7 @@ const SNAP: Record<string, string> = {
     "text: `${roleName(seat.role_id)} · ${seatLabels[seat.seat]} · 入群于 ${fmtDateTime(seat.joined_at)}`,",
   "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:80":
     "const fmtDateTime = (value) =>",
-  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:9890":
+  "0089-join-clock-never-reached-the-seat-rows.md>packages/web/public/group.js:9893":
     'else if (route === "settings") setRoute(route, decoded);',
   "0089-join-clock-never-reached-the-seat-rows.md>test/e2e/group-workbench.spec.ts:5234":
     'test("入群时刻的钟：席位行读出服务端那一枚 joined_at，拉人改名都不许碰", async ({',
@@ -2012,7 +2008,7 @@ const SNAP: Record<string, string> = {
     'it("U1 建群：特助席与成员席的钟都是建群这一次 nowMs", async () => {',
   "INDEX.md>packages/web/public/group.js:7801":
     "text: `${roleName(seat.role_id)} · ${seatLabels[seat.seat]} · 入群于 ${fmtDateTime(seat.joined_at)}`,",
-  "INDEX.md>packages/web/public/group.js:9890":
+  "INDEX.md>packages/web/public/group.js:9893":
     'else if (route === "settings") setRoute(route, decoded);',
   "INDEX.md>test/e2e/group-workbench.spec.ts:5234":
     'test("入群时刻的钟：席位行读出服务端那一枚 joined_at，拉人改名都不许碰", async ({',
@@ -2050,7 +2046,7 @@ const SNAP: Record<string, string> = {
     'text: "文件先以 base64 上传到 assets，再由 Hub 解析并登记为文档。最大 20 MB。",',
   "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:6619":
     "toast(`文档已导入（${fmtBytes(asset.asset.size_bytes)}）`);",
-  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:9924":
+  "0090-upload-receipt-size-never-read-by-the-ui.md>packages/web/public/group.js:9927":
     "function fmtBytes(size) {",
   "0090-upload-receipt-size-never-read-by-the-ui.md>test/e2e/group-workbench.spec.ts:5444":
     'test("上传回执的大小：头像与导入都读出服务端那一枚 size_bytes", async ({',
@@ -2080,7 +2076,7 @@ const SNAP: Record<string, string> = {
     "`头像图片已上传（${fmtBytes(asset.asset.size_bytes)}），点保存按钮生效。`,",
   "INDEX.md>packages/web/public/group.js:6619":
     "toast(`文档已导入（${fmtBytes(asset.asset.size_bytes)}）`);",
-  "INDEX.md>packages/web/public/group.js:9924": "function fmtBytes(size) {",
+  "INDEX.md>packages/web/public/group.js:9927": "function fmtBytes(size) {",
   "INDEX.md>test/e2e/group-workbench.spec.ts:5444":
     'test("上传回执的大小：头像与导入都读出服务端那一枚 size_bytes", async ({',
   "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/contracts/src/asset.ts:10":
@@ -2113,9 +2109,9 @@ const SNAP: Record<string, string> = {
     'if (file.size > 20 * 1024 * 1024) throw new Error("文件超过 20 MB 上限。");',
   "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:6600":
     'text: "文件先以 base64 上传到 assets，再由 Hub 解析并登记为文档。最大 20 MB。",',
-  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:9924":
-    "function fmtBytes(size) {",
   "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:9927":
+    "function fmtBytes(size) {",
+  "0091-transport-body-wall-killed-every-upload-above-64kb.md>packages/web/public/group.js:9930":
     "return `${(size / (1024 * 1024)).toFixed(1)} MB`;",
   "0091-transport-body-wall-killed-every-upload-above-64kb.md>test/e2e/group-workbench.spec.ts:5607":
     'test("超过旧 64KiB 墙的文件能真导入，回执按 MB 档读服务端 size_bytes", async ({',
@@ -2218,7 +2214,7 @@ const SNAP: Record<string, string> = {
   // noTemplateCurlyInString 的 SNAP 值（round411 同款教训：逐字抄目标行含 `${` 会新增 lint）。
   "0096-js-wrote-a-dataset-key-no-css-attribute-selector-and-no-js-reads-back.md>group.js:5197":
     'else readContent = () => watermark.dataset.draftBody || doc.body_text || "";',
-  "0096-js-wrote-a-dataset-key-no-css-attribute-selector-and-no-js-reads-back.md>packages/web/public/group.js:9503":
+  "0096-js-wrote-a-dataset-key-no-css-attribute-selector-and-no-js-reads-back.md>packages/web/public/group.js:9506":
     '$("#personalStatus").value = state.personalStatus;',
   "0096-js-wrote-a-dataset-key-no-css-attribute-selector-and-no-js-reads-back.md>theme.js:37":
     "const v = root().dataset.theme;",
@@ -2226,9 +2222,9 @@ const SNAP: Record<string, string> = {
     "btn.dataset.themeState = theme;",
   "0096-js-wrote-a-dataset-key-no-css-attribute-selector-and-no-js-reads-back.md>theme.js:124":
     "// next 供宿主（可选）渲染文字标签；目前图标即语义，保留在 dataset 上备查。",
-  "INDEX.md>group.js:9503":
+  "INDEX.md>group.js:9506":
     '$("#personalStatus").value = state.personalStatus;',
-  "INDEX.md>packages/web/public/group.js:9503":
+  "INDEX.md>packages/web/public/group.js:9506":
     '$("#personalStatus").value = state.personalStatus;',
   "INDEX.md>theme.js:37": "const v = root().dataset.theme;",
   "INDEX.md>theme.js:124":
@@ -2659,7 +2655,7 @@ const SNAP: Record<string, string> = {
     "export function extractThemeLayer(twSrc: string): string {",
   "0108-css-var-declared-vs-consumed.md>test/arch/css-var-pairing.test.ts:114":
     'expect(check()).toBe("");',
-  "0108-css-var-declared-vs-consumed.md>test/arch/doc-refs.test.ts:2244":
+  "0108-css-var-declared-vs-consumed.md>test/arch/doc-refs.test.ts:2240":
     "// noTemplateCurlyInString 的 SNAP 值；group.css:1024 是 .css，机器不查，散文形态即可）。",
   // INDEX.md 0108 那条摘要用到的机器可查坐标（键换到 INDEX.md 前缀，同一 17 枚）。
   "INDEX.md>packages/web/public/app.js:1842":
@@ -2716,7 +2712,7 @@ const SNAP: Record<string, string> = {
     'async function backlogMutation(path, method = "PATCH", body) {',
   "0109-fetch-call-surface-vs-endpoint-contract.md>packages/web/src/dev-server.ts:117":
     ': url.pathname.slice("/api".length) + url.search;',
-  "0109-fetch-call-surface-vs-endpoint-contract.md>test/arch/doc-refs.test.ts:2244":
+  "0109-fetch-call-surface-vs-endpoint-contract.md>test/arch/doc-refs.test.ts:2240":
     "// noTemplateCurlyInString 的 SNAP 值；group.css:1024 是 .css，机器不查，散文形态即可）。",
   "0109-fetch-call-surface-vs-endpoint-contract.md>test/arch/fetch-caller-contract.ts:57":
     "export const BRIDGE_SENTINELS: readonly {",
@@ -2998,6 +2994,28 @@ const SNAP: Record<string, string> = {
     "export function checkFkTargets(",
   "INDEX.md>test/arch/production-deps.test.ts:419":
     '"fk-target-resolvable.ts",',
+  // 0118：搜索下拉 task 面的落点。被检函数起点 + 落地那一行（钉的是换进来之后的字节，
+  // 与 0117 §9「重钉只搬键不改值」不冲突：那句话说的是别给旧主张换新标签，这一枚是新主张第一次入册）
+  // + 静态尺子的取材器与判据入口 + e2e 用例入口与两条腿各自的断言行。
+  // 三条 hash 断言（①②③）是带 ${} 的模板串，会踩 noTemplateCurlyInString ⇒ 只以散文出现（先例见本文件那条 2240）。
+  "0118-search-task-face-landed-on-replay.md>packages/web/public/group.js:9470":
+    "async function openSearchHit(hit) {",
+  "0118-search-task-face-landed-on-replay.md>packages/web/public/group.js:9494":
+    'setRoute("admin", "replay", "id=" + encodeURIComponent(hit.id));',
+  "0118-search-task-face-landed-on-replay.md>test/web/search-face-parity.test.ts:68":
+    "function fullPageJumps(src: string): string[] {",
+  "0118-search-task-face-landed-on-replay.md>test/web/search-face-parity.test.ts:93":
+    'it("落点字节里不许出现整页自导航（location.href = / assign( / replace( ）", () => {',
+  "0118-search-task-face-landed-on-replay.md>test/e2e/search-task-hit.spec.ts:235":
+    'test("搜索任务命中：徽标行带标题 + 点击落回放页选中这一条 + 换行换 id + 待办面落点仍是待办", async ({',
+  "0118-search-task-face-landed-on-replay.md>test/e2e/search-task-hit.spec.ts:297":
+    "await expect(pick).toHaveValue(TASK_ID);",
+  "0118-search-task-face-landed-on-replay.md>test/e2e/search-task-hit.spec.ts:340":
+    "await expect(backlogRowInList).toHaveClass(/selected/u);",
+  // 0118 的坐标说明点名这行作为「模板串只以散文出现」的先例 ⇒ 自指键（加在 2240 之后，
+  // 不会把被指的那一行自己搬走）。
+  "0118-search-task-face-landed-on-replay.md>test/arch/doc-refs.test.ts:2240":
+    "// noTemplateCurlyInString 的 SNAP 值；group.css:1024 是 .css，机器不查，散文形态即可）。",
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {

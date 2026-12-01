@@ -9488,7 +9488,10 @@ async function openSearchHit(hit) {
       await selectGroup(hit.id);
     }
     if (hit.face === "task") {
-      location.href = "/";
+      // 落点与文档抽屉那一格同形（0117）：回放页认 ?id= 深链，query 走 setRoute
+      // 第三个参数【原样】写进 hash。旧写法是整页自导航回 "/" —— 目标页就是本页，
+      // 真实功能是刷新，命中带的 id 被整枚丢掉；判据与后效见 0118。
+      setRoute("admin", "replay", "id=" + encodeURIComponent(hit.id));
     }
   } catch (error) {
     toast(errorMessage(error), true);

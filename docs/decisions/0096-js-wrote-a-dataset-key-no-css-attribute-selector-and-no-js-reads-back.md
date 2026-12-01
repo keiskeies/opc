@@ -18,7 +18,7 @@ round416 把 0095 结出的「CSS 类名指针落空轴」续成「data-attribut
 
 ## 4. 落地：删一行空写，外加守卫与判据
 
-- **修复**：删掉 `applyPersonalStatus()` 里 `$(".profile-button").dataset.personalStatus = state.personalStatus;` 这一行（它写一个既没 CSS 属性选择器读、也没 JS 读回的 data-键，纯空写），保留同函数的 `$("#personalStatus").value = …`（`packages/web/public/group.js:9503`）与紧邻的状态点 `$("#profileStatusDot").className`（`group.js` 的下一行）、可见文案 `$("#profileStatusText").textContent`（再下一行，一行未动）三行。
+- **修复**：删掉 `applyPersonalStatus()` 里 `$(".profile-button").dataset.personalStatus = state.personalStatus;` 这一行（它写一个既没 CSS 属性选择器读、也没 JS 读回的 data-键，纯空写），保留同函数的 `$("#personalStatus").value = …`（`packages/web/public/group.js:9506`）与紧邻的状态点 `$("#profileStatusDot").className`（`group.js` 的下一行）、可见文案 `$("#profileStatusText").textContent`（再下一行，一行未动）三行。
 - **守卫**：新增 `test/arch/data-attr-write.ts`（写 1 种点号驼峰赋值形态 + 消费者 2 种：CSS 属性选择器引用 / JS 非赋值读回，跨文件驼峰→kebab 归一配平；带一张 2 枚的文档化保留位豁免表 `DATA_ATTR_EXEMPT`）与 `test/arch/data-attr-write.test.ts`（四段判据，11 发）。守卫语料面 = 顶层 4 个手写 `.js`（writer）+ 递归全部 `.css` 含 vendor（justifier）。
 
 ## 5. 判据：四段十一发，钉「JS 写出去的 data-键真有消费者或读者」
