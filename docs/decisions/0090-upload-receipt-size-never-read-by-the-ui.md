@@ -2,7 +2,7 @@
 
 ## 1. 一句话
 
-契约 `assetViewSchema` 的 `size_bytes`（`packages/contracts/src/asset.ts:29`，库侧 NOT NULL `packages/hub/resources/migrations/0012_assets.sql:20`）由 `putAsset` 按 `data.byteLength` 真写（`packages/hub/src/assets/service.ts:113`）、INSERT 带上这一列（`packages/hub/src/assets/service.ts:63`）、视图整行透出（`packages/hub/src/assets/service.ts:78`），再随 POST `/api/v1/assets`（`packages/hub/src/http/catalog.ts:217`）的返回体一路送到浏览器 —— 而界面两处上传回执（头像上传、文档导入）只报「完了」：HEAD 面 group.js 里 grep `size_bytes` **0 命中**。补渲染两处回执读数（`packages/web/public/group.js:6419`、`packages/web/public/group.js:6476`）与共用的两档格式化器 `fmtBytes`（`packages/web/public/group.js:9751`）。
+契约 `assetViewSchema` 的 `size_bytes`（`packages/contracts/src/asset.ts:29`，库侧 NOT NULL `packages/hub/resources/migrations/0012_assets.sql:20`）由 `putAsset` 按 `data.byteLength` 真写（`packages/hub/src/assets/service.ts:113`）、INSERT 带上这一列（`packages/hub/src/assets/service.ts:63`）、视图整行透出（`packages/hub/src/assets/service.ts:78`），再随 POST `/api/v1/assets`（`packages/hub/src/http/catalog.ts:217`）的返回体一路送到浏览器 —— 而界面两处上传回执（头像上传、文档导入）只报「完了」：HEAD 面 group.js 里 grep `size_bytes` **0 命中**。补渲染两处回执读数（`packages/web/public/group.js:6434`、`packages/web/public/group.js:6491`）与共用的两档格式化器 `fmtBytes`（`packages/web/public/group.js:9769`）。
 
 服务端一个字节没动 —— U1–U3 三发钉的是 HEAD 已有的写入口径，这一轮对服务端做的是**把口径固化成断言**（§7 红探针把这句话变成读数）。
 
@@ -20,7 +20,7 @@ triage 至此**零真候选**：剩下 11 条全是内部主键、权限位或�
 
 ## 4. 落地
 
-- 渲染 +11 行：头像回执 HEAD 那行原地 1→3 行（终值 `packages/web/public/group.js:6419`）、导入回执行内改写（`packages/web/public/group.js:6476`）、尾部追加 9 行（注释 + `fmtBytes`，`packages/web/public/group.js:9751`）。行数 9748 → 9759。上传链路 `uploadAssetBase64`（`packages/web/public/group.js:6376`）本来就返回完整响应 `{ok, asset, created}` —— 落点是回执行内改写，零新接线。
+- 渲染 +11 行：头像回执 HEAD 那行原地 1→3 行（终值 `packages/web/public/group.js:6434`）、导入回执行内改写（`packages/web/public/group.js:6491`）、尾部追加 9 行（注释 + `fmtBytes`，`packages/web/public/group.js:9769`）。行数 9748 → 9759。上传链路 `uploadAssetBase64`（`packages/web/public/group.js:6391`）本来就返回完整响应 `{ok, asset, created}` —— 落点是回执行内改写，零新接线。
 - `fmtBytes` 只有 B/KB 两档。**MB 档是死格，直接删而不是控制组声明**：POST `/assets` 走 JSON，server 传输层当时把整个请求体卡死在 64KB —— 浏览器一侧永远传不出 MB 级资产；20MB 那格就算哪天为真也在非 JSON 的入口，与浏览器无关。判据不写够不到的档位。（0091 §4：那一墙抬到契约上界之外后，这一前提连同死格判定一起作废，MB 档已补回并有了自己的目击者。）
 - 服务端 0 行：见 §1 末。三发单测（U1–U3，`packages/hub/test/assets/service.test.ts:185`、`:201`、`:228`）在 HEAD 字节上照绿 —— 红探针实测（§7），不是叙述。
 
@@ -56,7 +56,7 @@ e2e 一发六段线（`test/e2e/group-workbench.spec.ts:5444`），全程真 UI�
 `.workbuddy/round410-wire-mutations.mjs`，剪线跨两文件（`packages/hub/src/assets/service.ts`、`group.js`），锚点各命中 1 次、真抹字节、sha256 自还原；预热 = 12 根锚点各命中 1 次 + 未变异单测/e2e 双绿才开工。
 
 - 落库侧：`size_bytes` 没有任何 UPDATE 路径，落库面只有 INSERT/视图两格 —— S1 视图不读那一列（`packages/hub/src/assets/service.ts:78` 置 0）⇒ U1–U3 + 线 1（响应 0 对不上 27）；S2 INSERT 落固定值 1024（`packages/hub/src/assets/service.ts:63` 那一列）⇒ U1–U3。插入值整体错位时 DOM 判据读的是同一枚库值、一起错 —— 那是单测的职责面（0088/0089 同理）。
-- 渲染侧：R1 头像回执不读大小 ⇒ 线 2；R2 改读 `file.size` ⇒ 线 3（注入的目击者）；R3 导入侧同款 ⇒ 线 5；R4 导入回执不拼括号段 ⇒ 线 5（播报照报，只有读数判据能发现这句是半句）；R5 剪 B 档 ⇒ 实红记在线 2（7 B 落进 KB 档变「0 KB」）；R6 剪 KB 档 ⇒ 线 5（12345 渲染成「12345 B」，等不到「12 KB」）；R7 导入不发 POST ⇒ 线 4（回执照报「文档已导入（…）」这句假话，只有 201 判据能拆穿）；T1 播报不挂进 `#toastRegion`（`packages/web/public/group.js:293`）⇒ 线 2，证明锚不是装饰。
+- 渲染侧：R1 头像回执不读大小 ⇒ 线 2；R2 改读 `file.size` ⇒ 线 3（注入的目击者）；R3 导入侧同款 ⇒ 线 5；R4 导入回执不拼括号段 ⇒ 线 5（播报照报，只有读数判据能发现这句是半句）；R5 剪 B 档 ⇒ 实红记在线 2（7 B 落进 KB 档变「0 KB」）；R6 剪 KB 档 ⇒ 线 5（12345 渲染成「12345 B」，等不到「12 KB」）；R7 导入不发 POST ⇒ 线 4（回执照报「文档已导入（…）」这句假话，只有 201 判据能拆穿）；T1 播报不挂进 `#toastRegion`（`packages/web/public/group.js:297`）⇒ 线 2，证明锚不是装饰。
 - 控制组：K1 导入弹窗帮助文案、K2 服务端超限报错文案 —— 判据都不读，如预期 SURVIVED。
 - **三台机器才跑齐**：机器一（11 根）真线全杀，点名却抓出**线 1、线 4「无人剪过」**—— S1 的 side 只登记了单测侧（其实响应那一枚就是它，线 1 也杀得动），R7 还不存在（线 4 唯一专属的动作就是「不发那一发 POST」）；机器二（12 根）R7 的红落在 `imported` 的 wait 注册行，按注释分段被归给了线 3 —— 归因的尺子是注释分段，于是把线 4 的注释提到它管的注册行之前；机器三在最终字节上 10/10 KILLED、逐线点名 8 项各有目击者（U1–U3 + 线 1–5）+ 1 根声明守卫线（◆ 线 0：R1/T1 剪掉行或容器时线 0 照绿，它恒真的方式是守「回执读数不泄漏」的边界）。家法补一句：**`KILLED` 三个字会藏两种「杀错了」—— 没有杀手的线（机器一）和被报错名字的杀手（机器二），逐发读归因表才是数。**
 - 结果（`.workbuddy/round410-machine3.log`，对最终字节的第三趟）：**10/10 真线 KILLED** + 2 控制组如预期活；两文件收尾与开工逐字节一致（assets/service.ts 的 sha256 `ac26018418305938`、group.js 的 sha256 `e63a359e91332a46`）。
@@ -71,7 +71,7 @@ e2e 一发六段线（`test/e2e/group-workbench.spec.ts:5444`），全程真 UI�
 ## 8. 记下来但没动的
 
 - **响应侧轴闭轴**：余下 11 条候选逐条 triage 完 —— imBinding 的 external_user_id/verified/verified_at/verified_by（内部主键与权限位）、dispatchRule 的 rule_id/target_role_id/target_role_name（规则编辑器未排期）、approvalCardDraft 的 buttons、meetingTurn 的 turn_id、pluginTool 的 input_schema_json、researchCard 的 card_id（后四者无 UI 落点）。真候选 0，自 0087 开张以来这条轴把「响应里有、界面里没」的存量清完；扫描器仍不立门禁（0087 §8 同因）。下一轮候选得换轴找。
-- 导入弹窗帮助文案写「最大 20 MB。」（`packages/web/public/group.js:6457`），而 POST 走 JSON 先撞传输层那道 64KB 墙 —— 浏览器侧真实上限远低于文案。本轮不动文案（产品口径；K1 恰好证明判据不读它，改它不需要任何判据陪跑）。（0091 追记：墙才是那处文案的实情偏差，抬墙落地后文案与真相终值一致，见 0091 §4。）
+- 导入弹窗帮助文案写「最大 20 MB。」（`packages/web/public/group.js:6472`），而 POST 走 JSON 先撞传输层那道 64KB 墙 —— 浏览器侧真实上限远低于文案。本轮不动文案（产品口径；K1 恰好证明判据不读它，改它不需要任何判据陪跑）。（0091 追记：墙才是那处文案的实情偏差，抬墙落地后文案与真相终值一致，见 0091 §4。）
 - `fmtBytes` 按 KB 四舍五入（777 B 渲染「1 KB」），小数位口径归产品。
 - 头像 GET 侧的尺寸表达没做 —— 本轮只补写侧回执那一截。
 

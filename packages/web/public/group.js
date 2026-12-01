@@ -284,14 +284,29 @@ function errorMessage(error) {
   return error instanceof Error ? error.message : String(error);
 }
 function toast(message, error = false) {
+  toastWithIcon(icon(error ? "close" : "check"), message, error);
+}
+/** toast 的 icon 槽换成任意节点（执行观测那条用成员头像当图标，bus.ts memberHint 的落点）。 */
+function toastWithIcon(iconNode, message, error = false) {
   const item = h(
     "div",
     { class: `toast${error ? " error" : ""}` },
-    icon(error ? "close" : "check"),
+    iconNode,
     h("span", { text: message }),
   );
   $("#toastRegion").append(item);
   setTimeout(() => item.remove(), error ? 7000 : 3500);
+}
+/** ExecutorRunFinished 的 UI 消费端（投影只推 cursor，这里把『干完一票』落到人身上）。
+ *  memberHint 是提示位：有成员就挂成员名+头像，null/找不到（真人执行器、不挂成员的杂活）
+ *  退成系统级文案 —— 别拿它当问责依据（要查账去审计层）。 */
+function executorRunToast({ memberHint, ok }) {
+  const member = memberHint ? memberById(memberHint) : undefined;
+  const name = member ? member.name : memberHint || "系统";
+  const iconNode = member
+    ? avatar(member, "small")
+    : icon(ok ? "check" : "close");
+  toastWithIcon(iconNode, `${name} ${ok ? "干完一票" : "这票没干成"}`, !ok);
 }
 /**
  * 空状态。iconName 让每种空状态用自己那件事的图标 ——
@@ -9487,6 +9502,9 @@ function handleSseFrame(raw) {
     return;
   }
   state.cursor = seq;
+  if (payload.kind === "ExecutorRunFinished") {
+    executorRunToast(payload);
+  }
   if (
     payload.kind === "DocumentChanged" &&
     payload.docId === state.selectedDocument &&

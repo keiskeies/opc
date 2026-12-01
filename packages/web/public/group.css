@@ -1455,6 +1455,8 @@ html[data-theme="dark"] .x-spreadsheet-icon .x-spreadsheet-icon-img { filter: in
 .toast { font-size: var(--fs-sm); }
 .toast .icon { width: var(--icon-sm); height: var(--icon-sm); color: var(--green); }
 .toast.error .icon { color: var(--red); }
+/* toast 的 icon 槽塞成员头像时，别被下面的 .toast span{flex:1} 拉伸（执行观测那格的落点） */
+.toast .avatar { flex: none; }
 .toast span { flex: 1; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
 .task-tabs { overflow-x: auto; margin-bottom: 16px; }

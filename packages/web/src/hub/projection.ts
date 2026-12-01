@@ -436,7 +436,8 @@ function applyItem(p: Projection, item: FeedItemView): Projection {
       // CoS 已建执行任务；任务表由 REST 快照对账，增量只推进 cursor。
       return next;
     case "ExecutorRunFinished":
-      // 未来消费者：T10/T11 执行观测（成员头像旁的「干完一票」提示）。
+      // 执行观测（T10/T11）：投影只推进 cursor ——「干完一票」提示由渲染层消费
+      // 原始事件流（group.js executorRunToast），不折进任务表。
       return next;
     default: {
       // 其余事件类型【不改 tasks】，只推进 cursor。
