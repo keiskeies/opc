@@ -3,13 +3,17 @@
  * 一份声明在共享契约、以「唯一真源」身份从 barrel 重导出的【视图/响应】schema，若
  * packages/hub/src 里没有任何一处 `.parse`/`.safeParse` 它（且它也没被某个已落地的
  * 父 schema 传递强制），就是一份静默未强制的输出校验器。判据与「为什么连别名与
- * 传递强制一起认、为什么具名保留 5 枚」写在 read-side-view-schema.ts 头部。
+ * 传递强制一起认、为什么那几枚具名保留」写在 read-side-view-schema.ts 头部。
  *
  * 四段（照 contract-request-schema / event-kind-producer 的形状）：
  *  ① 取材面非空（barrel 采得出 27 枚读侧 schema；消费语料与契约声明语料非空——
  *     漏扫会让 ② 恒绿或恒红）。
- *  ② 今天 hub/src 里 22/27 已应用（21 直接 + 1 传递），唯一 5 枚零应用的是具名保留那几枚
- *     （checkRoster 返回 ""）。
+ *  ② 今天 hub/src 里除具名保留那几枚外全部已应用（checkRoster 返回 ""），且未落地集合
+ *     【逐枚】钉死（②-c 的 toEqual）。
+ *     ⚠ 段名与用例名【不写死条数】：名单条数随「哪条读路径接上了闸」而动，写死的数字
+ *       会在别人接线之后变成假主张——0102 落地时这份文件头写「6 枚」而名单只有 5 枚，
+ *       隔了三十六轮都没红（round444 摘掉 roleViewSchema 时才对上）。条数只在 ②-c
+ *       那份逐枚清单里钉一次，它一红就去改清单，改不到叙述文字上。
  *  ③ 判据承重（合成：新的未落地 schema 必须报；直接/别名/传递强制落地必须放过；
  *     未落地父 schema 不能传递；名单内已落地必须红；名单外没理由/不在取材面必须红）。
  *  ④ 反向自证（把具名保留那枚「接上」应用点 ⇒ 判据当场判它已落地 ⇒ 名单那一格红）。
@@ -107,7 +111,7 @@ describe("① 取材面非空（漏扫会让 ② 恒绿或恒红）", () => {
   });
 });
 
-describe("② 今天 22/27 已应用，唯一 5 枚零应用的是具名保留那几枚", () => {
+describe("② 今天除具名保留那几枚外全部已应用（未落地集合逐枚钉死）", () => {
   it("⭐ checkRoster 返回空串（名单与今天的读数自洽）", () => {
     expect(
       checkRoster({
@@ -119,7 +123,7 @@ describe("② 今天 22/27 已应用，唯一 5 枚零应用的是具名保留�
     ).toBe("");
   });
 
-  it("具名保留的 5 枚今天确实 hub/src 零【直接】应用（名单格不是无主装饰）", () => {
+  it("具名保留的每一枚今天确实 hub/src 零【直接】应用（名单格不是无主装饰）", () => {
     const consumer = consumerCorpus();
     for (const entry of UNAPPLIED_READ_SIDE_ROSTER) {
       expect(
@@ -133,7 +137,7 @@ describe("② 今天 22/27 已应用，唯一 5 枚零应用的是具名保留�
     }
   });
 
-  it("22 枚已应用的读数非平凡（未落地集合恰为那 5 枚，不多不少）", () => {
+  it("已应用的读数非平凡（未落地集合与名单逐枚相等，不多不少）", () => {
     const unapplied = findUnappliedReadSideSchemas(
       declaredSchemas(),
       consumerCorpus(),
@@ -144,7 +148,6 @@ describe("② 今天 22/27 已应用，唯一 5 枚零应用的是具名保留�
       "assetViewSchema",
       "dispatchRuleListResponseSchema",
       "feedItemSchema",
-      "roleViewSchema",
     ]);
   });
 });

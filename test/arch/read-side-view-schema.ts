@@ -16,10 +16,13 @@
  * 本仓读侧的支配纪律恰恰是反过来立的：documents/meetings/groups/members/talent/rhythm
  * 那一族 service 读回一行就 `xViewSchema.safeParse(row)`，坏形状当场拒当合法视图
  * （「行形状坏」那句日志）。所以「一份重导出的视图 schema 却没在它的读路径上被拦过」
- * 是【这一族里缺的那一格】，不是常态。复跑收敛成 6 枚零直接应用（下面那份名单逐个给理由），
- * 其中 1 枚（`pluginToolViewSchema`）是【经由】已落地的 `pluginViewSchema` 传递强制的
- * ——它是 `pluginViewSchema` 的 `z.array(pluginToolViewSchema)` 成员，父过 `.safeParse`
- * 那一刻它就一起过了。它不算真缺口，具名保留在名单里写清了这一层。
+ * 是【这一族里缺的那一格】，不是常态。复跑收敛成少数几枚零直接应用（下面那份名单逐个给
+ * 理由），其中 1 枚（`pluginToolViewSchema`）是【经由】已落地的 `pluginViewSchema` 传递
+ * 强制的——它是 `pluginViewSchema` 的 `z.array(pluginToolViewSchema)` 成员，父过
+ * `.safeParse` 那一刻它就一起过了。它不算真缺口，具名保留在名单里写清了这一层。
+ *
+ * ⚠ 这份文件头【不写死名单条数】：条数随「哪条读路径接上了闸」而动，写死的数字会在别人
+ *   接线之后变成假主张。真实读数只在 ② 那一发的 `toEqual([...])` 里逐枚钉一次。
  *
  * 判据刻意只建模本仓真实的配平关系（别读成更强的东西）：
  *   · 取材面（要证伪的声明）＝ 契约 barrel `packages/contracts/src/index.ts` 里重导出的
@@ -32,7 +35,7 @@
  *     因为父 schema 过一次 `.safeParse` 时，它嵌在里面那份子 schema 的定义也一起被过了，
  *     这正是 0100 别名线在【读侧】的对应格：只认导出名会把这种传递强制误判成未落地（假红）。
  *
- * 唯一需要具名保留的格（6 枚，逐条写理由）见 `UNAPPLIED_READ_SIDE_ROSTER`。它是一条
+ * 唯一需要具名保留的格（逐条写理由）见 `UNAPPLIED_READ_SIDE_ROSTER`。它是一条
  * 被点名的「读侧契约先行 / 传递强制」名单，不是垃圾桶：哪天某条读路径真去 `.safeParse`
  * 其中一枚了，守卫会自动把它当「已落地」放行，那一格就该从名单摘掉。
  */
@@ -242,8 +245,8 @@ export function findUnappliedReadSideSchemas(
 }
 
 /**
- * 名单本体：5 枚既没直接应用、也没被已落地父 schema 传递强制的读侧 schema，逐条写清
- * 为什么不算缺口。
+ * 名单本体：下面这些既没直接应用、也没被已落地父 schema 传递强制的读侧 schema，逐条写清
+ * 为什么不算缺口。条数不在这里钉（钉在 ② 的 `toEqual([...])`），理由里也别写「共 N 枚」。
  *
  * ⚠ 注意 `pluginToolViewSchema` 今天确实零【直接】.safeParse——但它是 pluginViewSchema
  * 的 `z.array(pluginToolViewSchema)` 成员（plugin.ts:35），而 pluginViewSchema 在
@@ -257,32 +260,31 @@ export const UNAPPLIED_READ_SIDE_ROSTER: readonly UnappliedEntry[] = [
   {
     schema: "assetViewSchema",
     reason:
-      "【读侧契约先行】GET /api/v1/assets/:id 的 handler（http/catalog.ts:248）今天直接把 " +
-      "assets/service.ts 的 getAsset 返回体 res(200, asset) 发出去，getAsset（assets/service.ts:145）" +
-      "回的是 Asset（接口类型，不是 AssetView），整条读路径没有一处 assetViewSchema.safeParse(row)。" +
-      "契约在 asset.ts:24 先把「读出来的那一行」的形状定死并重导出（index.ts:83），读路径却还没接这道闸。",
-  },
-  {
-    schema: "roleViewSchema",
-    reason:
-      "【读侧契约先行】GET /api/v1/roles 的 handler（http/catalog.ts:115）直接 res(200, { roles: listRoles })，" +
-      "roles/service.ts:297 的 listRoles 回 RoleView[]（逐字段 map 出来的，没过 roleViewSchema）。" +
-      "写侧的 createRoleRequestSchema / updateRoleRequestSchema 都接了路由，唯独读侧那枚视图 schema " +
-      "（role.ts:24，重导出于 index.ts:435）还没有读路径拿它拦过一行。",
+      "【读侧契约先行】assets 那两条读路径今天都没过这道闸，但【不是因为「直接发了行」】——" +
+      "GET /api/v1/assets/:id（http/catalog.ts:248）发的是 asset.data 那份 BLOB（外加 content-type/" +
+      "nosniff/cache-control 三个头），压根没序列化 JSON 行；真正把这份元数据序列化出去的是 " +
+      "POST /api/v1/assets 的 res(201, { ok, asset, created })，asset 就是 assets/service.ts 的 " +
+      "AssetMetadata（getAsset：assets/service.ts:145 回的是 Asset 接口类型，不是 AssetView）。" +
+      "两处都没 assetViewSchema.safeParse，而 packages/web 里对资产 URL 的全部用法只有 " +
+      "humanizer.ts 拼的那个 <img src>，没有任何消费端会替它验形状。契约在 asset.ts:24 先把" +
+      "「读出来的那一行」定死并重导出（index.ts:83），读路径却还没接这道闸。",
   },
   {
     schema: "dispatchRuleListResponseSchema",
     reason:
-      "【读侧契约先行】GET /api/v1/dispatch/rules 的 handler（http/dispatch-rules.ts:79）直接 " +
+      "【读侧契约先行】GET /api/v1/dispatch/rules 的 handler（http/dispatch-rules.ts:80）直接 " +
       "res(200, { rules: listDispatchRuleViews })。单条那枚 dispatchRuleViewSchema 在 dispatch/rules.ts:205 " +
       "过了 .parse，但把多条包成一个 { rules } 的那份【列表响应】契约（dispatch-rules.ts:39，重导出于 " +
-      "index.ts:149）今天没有一处 safeParse。",
+      "index.ts:149）今天没有一处 safeParse。" +
+      "⚠ 这一格【接了也不承重】：外层那个 { rules } 是 handler 用字面量现拼的，元素已在上面过了 " +
+      ".parse ⇒ 在外层再判一次，判的是「刚拼好的字面量形状对不对」= 一把只会绿的尺子。" +
+      "要收宽得先有能造出非法外层形状的入口，别照着这行去接线凑数。",
   },
   {
     schema: "feedItemSchema",
     reason:
-      "【读侧契约先行】SSE 帧的对外形状（api.ts:899，.passthrough()）。hub/src 里那 3 处提到它的全是" +
-      "注释（events/bus.ts:146、replay/query.ts:14、serve/charter-pump.ts:306）在论证「帧的 taskId 可以缺席」，" +
+      "【读侧契约先行】SSE 帧的对外形状（api.ts:907，.passthrough()）。hub/src 里那 3 处提到它的全是" +
+      "注释（events/bus.ts:146、replay/query.ts:14、serve/charter-pump.ts:307）在论证「帧的 taskId 可以缺席」，" +
       "没有任何一处真的 feedItemSchema.parse / safeParse 一帧。它是 §5.8 SSE 帧格式那族契约先行的形状，" +
       "读路径尚未接这道闸。",
   },
@@ -291,8 +293,10 @@ export const UNAPPLIED_READ_SIDE_ROSTER: readonly UnappliedEntry[] = [
     reason:
       "【读侧契约先行】GET /approvals/:id 的响应 { approval, asOfMs }（api.ts:774，重导出于 index.ts:25）。" +
       "它内嵌的 approvalDetailViewSchema 在 approvals/query.ts:461 过了 .parse，但把 detail + asOfMs " +
-      "包成一份完整响应的那份契约（app.ts:1248 的 json(200, { approval: detail, asOfMs })）今天没有一处 " +
-      "approvalDetailResponseSchema.parse。",
+      "包成一份完整响应的那份契约（app.ts:1252 的 json(200, { approval: detail, asOfMs })）今天没有一处 " +
+      "approvalDetailResponseSchema.parse。" +
+      "⚠ 与 dispatchRuleListResponseSchema 同格【接了也不承重】：外层是 handler 现拼的字面量、" +
+      "detail 已在上面过了 .parse ⇒ 外层再判一次恒绿。别照着这行去接线凑数。",
   },
 ];
 

@@ -71,8 +71,8 @@ import {
   type CreateRoleRequest,
   type OrgGraph,
   type RejectCode,
-  type RoleCategory,
   type RoleView,
+  roleViewSchema,
   type UpdateRoleRequest,
   validateNewNode,
   validateReparenting,
@@ -228,19 +228,55 @@ function isBuiltinTrigger(e: unknown): boolean {
   return e instanceof Error && e.message.includes("内置角色不可");
 }
 
+/**
+ * 行 → 视图的唯一装配处，也是读侧唯一守门（round444，0120）。
+ *
+ * `roleViewSchema.parse` 在这里判一次，判的是【库里那一列今天到底是什么】：
+ * `as RoleCategory` 那种写法运行期一个字节都不做，而 roles.category 是全表唯一
+ * 【没有 DDL CHECK】的枚举列（kind / model_tier 都有 `CHECK (col IN (…))`），
+ * 所以契约外分类写得进库、读得出视图，一路安静到界面（group.js 的 `categoryLabels` 没有
+ * 兜底 ⇒ 卡片上直接印出 undefined；编辑表单那个 <select> 选不中 ⇒ 下次保存把坏值洗成
+ * executive。都不崩，也没人知道）。
+ * 0111 那守卫也不管这格：它只把【已存在的 CHECK】配到词表，「词表有值而 CHECK 没有」
+ * 的反面刻意不判红。于是「category 只有五种」这句话此前在库→界面的路上一次没被执行过。
+ *
+ * 为什么落在这里而不是 GET 的 handler：这一格是行 → 视图的【唯一】装配处，列表、单读、
+ * 编辑装配、写后回显四条路全过它（`grep -n 'rowToView(' ` 数得清），落 handler 只挡得住
+ * 其中一条路。条数不写死在这里：新加一个读者照样得从这格过，写死的数字只会变质。
+ * 为什么【抛】而不是回错误码：与 charter/store.ts 的 assertCharterShape、
+ * members/service.ts 的 assembleMember 同一立场 —— 契约与库不一致必须当场响，
+ * app.ts 那一发统一的 catch 会把原文带进 500 的 body（本机回环，读的人就是修它的人）。
+ *
+ * ⚠ kind / model_tier 那两枚三元式是【先归一再进闸】，因此闸量不到它们的越界值：
+ *   这两列有 DDL CHECK，越界行物理上不存在，写不出判别；真要收宽那两格，
+ *   得先有能落库的入口，别在这里改判据形状（改了就是一把没有红形状的尺子）。
+ *
+ * 抛错带 role_id —— 守门红时要能直接定位是哪一行。
+ */
 function rowToView(row: RoleRow, occupantCount: number): RoleView {
-  return {
+  const parsed = roleViewSchema.safeParse({
     role_id: row.role_id,
     name: row.name,
     kind: row.kind === "builtin" ? "builtin" : "custom",
-    category: row.category as RoleCategory,
+    category: row.category,
     reports_to: row.reports_to,
     model_tier: row.model_tier === "management" ? "management" : "execution",
     occupant_count: occupantCount,
     avatar_seed: row.avatar_seed,
     created_at: Number(row.created_at),
     updated_at: Number(row.updated_at),
-  };
+  });
+  if (!parsed.success) {
+    throw new Error(
+      "角色 [" +
+        row.role_id +
+        "] 的行形状与契约不一致：" +
+        parsed.error.issues
+          .map((i) => i.path.join(".") + " " + i.message)
+          .join("；"),
+    );
+  }
+  return parsed.data;
 }
 
 function getRow(

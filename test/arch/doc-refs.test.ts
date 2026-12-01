@@ -2298,11 +2298,11 @@ const SNAP: Record<string, string> = {
     "setRoleCharterRequestSchema,",
   "0100-request-schema-declared-but-never-applied-to-a-route.md>packages/hub/src/http/charter.ts:158":
     "export async function saveCharterRoute(",
-  "0100-request-schema-declared-but-never-applied-to-a-route.md>packages/hub/src/roles/service.ts:681":
+  "0100-request-schema-declared-but-never-applied-to-a-route.md>packages/hub/src/roles/service.ts:717":
     "export async function setRoleCharter(",
   "0100-request-schema-declared-but-never-applied-to-a-route.md>roles/service.ts:187":
     "* charter_json 在这条里出现但【本文件的 updateRole 不传】—— PATCH 带岗位书",
-  "0100-request-schema-declared-but-never-applied-to-a-route.md>roles/service.ts:681":
+  "0100-request-schema-declared-but-never-applied-to-a-route.md>roles/service.ts:717":
     "export async function setRoleCharter(",
   "0100-request-schema-declared-but-never-applied-to-a-route.md>http/charter.ts:158":
     "export async function saveCharterRoute(",
@@ -2319,7 +2319,7 @@ const SNAP: Record<string, string> = {
     "setRoleCharterRequestSchema,",
   "INDEX.md>packages/hub/src/http/charter.ts:158":
     "export async function saveCharterRoute(",
-  "INDEX.md>packages/hub/src/roles/service.ts:681":
+  "INDEX.md>packages/hub/src/roles/service.ts:717":
     "export async function setRoleCharter(",
   "INDEX.md>roles/service.ts:187":
     "* charter_json 在这条里出现但【本文件的 updateRole 不传】—— PATCH 带岗位书",
@@ -2384,11 +2384,11 @@ const SNAP: Record<string, string> = {
     "tools: z.array(pluginToolViewSchema),",
   "0102-read-side-view-response-schema-declared-but-never-parsed-at-its-read-path.md>packages/hub/src/plugins/service.ts:315":
     "const parsed = pluginViewSchema.safeParse(candidate);",
-  "0102-read-side-view-response-schema-declared-but-never-parsed-at-its-read-path.md>test/arch/read-side-view-schema.test.ts:111":
+  "0102-read-side-view-response-schema-declared-but-never-parsed-at-its-read-path.md>test/arch/read-side-view-schema.test.ts:115":
     'it("⭐ checkRoster 返回空串（名单与今天的读数自洽）", () => {',
-  "0102-read-side-view-response-schema-declared-but-never-parsed-at-its-read-path.md>test/arch/read-side-view-schema.ts:230":
+  "0102-read-side-view-response-schema-declared-but-never-parsed-at-its-read-path.md>test/arch/read-side-view-schema.ts:233":
     "export function findUnappliedReadSideSchemas(",
-  "0102-read-side-view-response-schema-declared-but-never-parsed-at-its-read-path.md>test/arch/read-side-view-schema.ts:256":
+  "0102-read-side-view-response-schema-declared-but-never-parsed-at-its-read-path.md>test/arch/read-side-view-schema.ts:259":
     "export const UNAPPLIED_READ_SIDE_ROSTER: readonly UnappliedEntry[] = [",
   // INDEX.md 0102 那条摘要用到的机器可查坐标（同一 10 枚，键换到 INDEX.md 前缀）。
   "INDEX.md>packages/contracts/src/asset.ts:24":
@@ -2405,11 +2405,11 @@ const SNAP: Record<string, string> = {
     "tools: z.array(pluginToolViewSchema),",
   "INDEX.md>packages/hub/src/plugins/service.ts:315":
     "const parsed = pluginViewSchema.safeParse(candidate);",
-  "INDEX.md>test/arch/read-side-view-schema.test.ts:111":
+  "INDEX.md>test/arch/read-side-view-schema.test.ts:115":
     'it("⭐ checkRoster 返回空串（名单与今天的读数自洽）", () => {',
-  "INDEX.md>test/arch/read-side-view-schema.ts:230":
+  "INDEX.md>test/arch/read-side-view-schema.ts:233":
     "export function findUnappliedReadSideSchemas(",
-  "INDEX.md>test/arch/read-side-view-schema.ts:256":
+  "INDEX.md>test/arch/read-side-view-schema.ts:259":
     "export const UNAPPLIED_READ_SIDE_ROSTER: readonly UnappliedEntry[] = [",
   // ── 0103（事件联合里有生产点的 kind，被任何一处读位置都没认领——只有生产者在发它）
   //  0101 事件侧的镜像：0101 守「事件 kind 有没有生产者」，这里守「事件 kind 有没有消费者」。
@@ -3016,6 +3016,13 @@ const SNAP: Record<string, string> = {
   // 不会把被指的那一行自己搬走）。
   "0118-search-task-face-landed-on-replay.md>test/arch/doc-refs.test.ts:2240":
     "// noTemplateCurlyInString 的 SNAP 值；group.css:1024 是 .css，机器不查，散文形态即可）。",
+  // ── 0120（角色读视图的形状闸：全表唯一没有 DDL CHECK 的枚举列）
+  "INDEX.md>packages/hub/src/roles/service.ts:256":
+    "function rowToView(row: RoleRow, occupantCount: number): RoleView {",
+  "INDEX.md>packages/hub/test/roles/read-view-gate.test.ts:98":
+    'describe("角色读视图：category 越界的行必须在装配处响，不送到界面", () => {',
+  "INDEX.md>test/arch/read-side-view-schema.test.ts:140":
+    'it("已应用的读数非平凡（未落地集合与名单逐枚相等，不多不少）", () => {',
 };
 
 describe("决策文档里的「文件:行号」引用不漂移", () => {
