@@ -2,7 +2,7 @@
 
 ## 1. 一句话
 
-契约的 `meetingViewSchema` 一直带着 `concluded_at`（`packages/contracts/src/meeting.ts:51`），服务端在散会与取消两条路径上都真把它写进库（`packages/hub/src/meetings/service.ts:136` / `packages/hub/src/meetings/service.ts:139`），视图也照映射（`packages/hub/src/meetings/service.ts:236`）——而会议详情页只渲染 `opened_at`（`packages/web/public/group.js:3148` 那句「主持：… · 开场于 …」），结论区里决定、负责人、截止三样齐全，唯独「什么时候散的」不在；纪要正文更硬：`meetingSummaryMarkdown` 自己的注释写着「会议事实一项不缺」（`packages/hub/src/documents/deposit.ts:105`），列出来的事实里也没有它。补的正是这一项：详情加一行时刻（`packages/web/public/group.js:3049`），纪要加一行（`packages/hub/src/documents/deposit.ts:132`）。
+契约的 `meetingViewSchema` 一直带着 `concluded_at`（`packages/contracts/src/meeting.ts:51`），服务端在散会与取消两条路径上都真把它写进库（`packages/hub/src/meetings/service.ts:136` / `packages/hub/src/meetings/service.ts:139`），视图也照映射（`packages/hub/src/meetings/service.ts:236`）——而会议详情页只渲染 `opened_at`（`packages/web/public/group.js:3165` 那句「主持：… · 开场于 …」），结论区里决定、负责人、截止三样齐全，唯独「什么时候散的」不在；纪要正文更硬：`meetingSummaryMarkdown` 自己的注释写着「会议事实一项不缺」（`packages/hub/src/documents/deposit.ts:105`），列出来的事实里也没有它。补的正是这一项：详情加一行时刻（`packages/web/public/group.js:3066`），纪要加一行（`packages/hub/src/documents/deposit.ts:132`）。
 
 ## 2. 复算：这一格是怎么被指出来的
 
@@ -26,7 +26,7 @@
 
 ## 3. 一列两笔写入：取消那一刻也写在 `concluded_at`
 
-`CONCLUDE_SQL` 与 `CANCEL_SQL` 写的是同一列（`packages/hub/src/meetings/service.ts:136`、`packages/hub/src/meetings/service.ts:139`），语义却两样。所以渲染侧标签必须分两支（`concluded ? "散会于" : "取消于"`，`packages/web/public/group.js:3049`）：写成常量「散会于」在数据上不算错、在界面上是撒谎——一场被取消的会看起来像开完了。M2 就是这一发，它只在线 6 红。
+`CONCLUDE_SQL` 与 `CANCEL_SQL` 写的是同一列（`packages/hub/src/meetings/service.ts:136`、`packages/hub/src/meetings/service.ts:139`），语义却两样。所以渲染侧标签必须分两支（`concluded ? "散会于" : "取消于"`，`packages/web/public/group.js:3066`）：写成常量「散会于」在数据上不算错、在界面上是撒谎——一场被取消的会看起来像开完了。M2 就是这一发，它只在线 6 红。
 
 时刻的格式化复用 `fmtDateTime`（`packages/web/public/group.js:80`）：它本身对假值返回「—」，而这一格只在 `concluded || cancelled` 分支里渲染（服务端两笔 UPDATE 必然写入该列），所以**没有**再加一层 null 挡。第一版写了挡，随后按 YAGNI 删掉并复跑确认判据不受影响——判据能区分「挡与不挡」的分支根本到不了，留着就是死码。
 
@@ -94,7 +94,7 @@
 - 变异机：预热 12/12 锚点各命中 1 次 + 未变异绿；**11/11 KILLED** + 控制组如预期活 + 逐线点名 **7/7**；三文件收尾 SHA 两侧一致；
 - 重钉：门 0 / 门 1 如上，**129 处 / 97 文件**；SNAP **462 键 / 0 重复**（净 +16 = 台账 11 条 + 索引入口行 5 条，全部由 `.workbuddy/round406-snap-append.mjs` 按目标行 `.trim()` 原文生成、不手抄；重钉只搬键名，0 条值被改）。台账里写成 `:139` 的同行续写 `FILE_REF` 抠不出路径 ⇒ 不建键（建了就是「快照里有、文档里没有」的孤儿红）；
 - 全量 vitest **205 files / 4241 passed | 6 skipped**（本轮无新增 vitest 用例，新判据全在 e2e）；全量 e2e **71 passed**（70 → 71，1.2m）；
-- `tsc -b` + `tsc -p tsconfig.test.json --noEmit` 双双 exit 0；`pnpm lint` **exit 0 / 0 error**、warnings **106** = 基线 103 **+3** 且逐条归因清楚：三条全是 `noTemplateCurlyInString`，落点全在守卫自己的新 SNAP 键值（`test/arch/doc-refs.test.ts` 该文件同类 14 → 17 = `packages/hub/src/documents/deposit.ts:132` 台账与索引各入册一次 + `packages/web/public/group.js:3148` 一次），那两行源码本身含 `${`；产品侧规则计数与基线逐条一致（noNonNullAssertion 50 / noUnusedVariables 12 / useOptionalChain 12 / noUnusedImports 8 / noExplicitAny 3 / noUnusedFunctionParameters 3 / useMathMinMax 1）。**这是守卫自身的修辞警告，不是净新增的产品警告**，「修掉」它等于篡改快照值，所以登记在此；
+- `tsc -b` + `tsc -p tsconfig.test.json --noEmit` 双双 exit 0；`pnpm lint` **exit 0 / 0 error**、warnings **106** = 基线 103 **+3** 且逐条归因清楚：三条全是 `noTemplateCurlyInString`，落点全在守卫自己的新 SNAP 键值（`test/arch/doc-refs.test.ts` 该文件同类 14 → 17 = `packages/hub/src/documents/deposit.ts:132` 台账与索引各入册一次 + `packages/web/public/group.js:3165` 一次），那两行源码本身含 `${`；产品侧规则计数与基线逐条一致（noNonNullAssertion 50 / noUnusedVariables 12 / useOptionalChain 12 / noUnusedImports 8 / noExplicitAny 3 / noUnusedFunctionParameters 3 / useMathMinMax 1）。**这是守卫自身的修辞警告，不是净新增的产品警告**，「修掉」它等于篡改快照值，所以登记在此；
 - `docs/review/check-gate.mjs`「判不了或不符的项：**0**」、`node docs/review/verify-open-invariants.mjs` **SUCCESS**（prose 哈希引用全部可解析或有逐条理由）；
 - 台账、INDEX、spec、doc-refs 四文件 U+FFFD **0**。
 

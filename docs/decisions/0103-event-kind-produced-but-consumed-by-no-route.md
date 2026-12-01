@@ -2,7 +2,7 @@
 
 ## 1. 一句话
 
-0101 守的是「事件 kind 有没有**生产者**」（`DomainEvent` 联合声明的 24 枚 kind，23 枚在 `packages/hub/src` 生产代码里都有 `kind: "X"` 字面构造点，唯一零生产者的 `ExecutorRunFinished` 是契约先行格）。这一发是它的**镜像**——守的是「**事件 kind 有没有消费者**」：一枚 kind **有生产点**（hub/src 里有 `kind: "X"` 字面构造点）、却**没有任何一格读位置**在 web/hub 里认领它（无 `case "X"`、无 `kind ===/!== "X"`、无 SQL 单引号字面量读回、无 `{ kind: "X", label }` 查找键、无 `new Set([ … "X", … ])` 白名单元素）＝ 一个**静默未消费**的契约先行事件——「生产者在发、没有任何读者」。今天 24 枚里有生产点的 23 枚中，**恰好 3 枚**零读位置：`ReviewDecided` / `BudgetPaused` / `DocumentAccessed`；**round435 已摘掉 `BudgetPaused`**（§10）——web 投影在 `handleSseFrame` 用 kind 比较②格接上消费端、弹「任务 · 预算已暂停」toast，今天名单剩两枚 `ReviewDecided` / `DocumentAccessed`。它和 0101 靠「生产」这道闸**天然互斥**：本守卫只认【有生产点】的 kind（复用 0101 的 `isKindProducedIn`），所以 0101 那枚零生产的 `ExecutorRunFinished` 根本进不了这里（取材面直接跳过它）——**两轴把 24 枚 kind 里配平的那族各管一半、缝不重叠**。修复 = **零生产改动**（3 枚 finding 都是有意契约先行，不删不补）+ 新守卫 `test/arch/event-kind-consumer.ts`（承重谓词 `isKindConsumedIn` 在 `:95`、`findUnconsumedEventKinds` 在 `:134`）+ 双向保留名单 `UNCONSUMED_EVENT_KIND_ROSTER`（在 `:148`）。
+0101 守的是「事件 kind 有没有**生产者**」（`DomainEvent` 联合声明的 24 枚 kind，23 枚在 `packages/hub/src` 生产代码里都有 `kind: "X"` 字面构造点，唯一零生产者的 `ExecutorRunFinished` 是契约先行格）。这一发是它的**镜像**——守的是「**事件 kind 有没有消费者**」：一枚 kind **有生产点**（hub/src 里有 `kind: "X"` 字面构造点）、却**没有任何一格读位置**在 web/hub 里认领它（无 `case "X"`、无 `kind ===/!== "X"`、无 SQL 单引号字面量读回、无 `{ kind: "X", label }` 查找键、无 `new Set([ … "X", … ])` 白名单元素）＝ 一个**静默未消费**的契约先行事件——「生产者在发、没有任何读者」。今天 24 枚里有生产点的 23 枚中，**恰好 3 枚**零读位置：`ReviewDecided` / `BudgetPaused` / `DocumentAccessed`；**round435 已摘掉 `BudgetPaused`**（§10）、**round436 已摘掉 `ReviewDecided`**（§11）——web 渲染层在 `handleSseFrame` 用 kind 比较②格接上 toast 消费端，今天名单剩一枚 `DocumentAccessed`。它和 0101 靠「生产」这道闸**天然互斥**：本守卫只认【有生产点】的 kind（复用 0101 的 `isKindProducedIn`），所以 0101 那枚零生产的 `ExecutorRunFinished` 根本进不了这里（取材面直接跳过它）——**两轴把 24 枚 kind 里配平的那族各管一半、缝不重叠**。修复 = **零生产改动**（3 枚 finding 都是有意契约先行，不删不补）+ 新守卫 `test/arch/event-kind-consumer.ts`（承重谓词 `isKindConsumedIn` 在 `:95`、`findUnconsumedEventKinds` 在 `:134`）+ 双向保留名单 `UNCONSUMED_EVENT_KIND_ROSTER`（在 `:148`）。
 
 ## 2. 复算：这一格是怎么被指出的
 
@@ -26,20 +26,21 @@ round423 把「有生产点的事件 kind 有没有读位置」这件事从「�
 - **修复**：无（3 枚 finding 都是契约先行格。删掉它们等于把「审查决定/预算暂停/文档访问」这三条将来 T8–T11 要接读视图的事件从联合里拿掉，反而错；补一条假读视图去「落地」它更是引入死代码——所以这一格**只登记、不删不补**，靠保留名单把它们从「缺口」里摘出来）。
 - **守卫**：新增 `test/arch/event-kind-consumer.ts`（取材面 = 复用 0101 的 24 枚 kind；生产侧 = hub/src、**排掉 bus.ts**；消费侧 = hub/src + web、**排掉 bus.ts 与 recorder.ts 与运行期夹具**；读位置判定 = `isKindConsumedIn` 的 5 格在 `:95`；承重谓词 `findUnconsumedEventKinds` 在 `:134`；双向保留名单 `UNCONSUMED_EVENT_KIND_ROSTER` 在 `:148`）与 `test/arch/event-kind-consumer.test.ts`（四段判据，23 发，⭐ 判据入口在 `test/arch/event-kind-consumer.test.ts:125`）。
 
-## 5. 判据：四段二十二发，钉「有生产点的 kind 真有读位置」
+## 5. 判据：四段二十四发，钉「有生产点的 kind 真有读位置」
 
-`test/arch/event-kind-consumer.test.ts`（① 取材面非空 4 发、② 全语料 2 枚读数 4 发、③ 判据承重 12 发、④ 反向自证 3 发）：
+`test/arch/event-kind-consumer.test.ts`（① 取材面非空 4 发、② 全语料 1 枚读数 5 发、③ 判据承重 12 发、④ 反向自证 3 发）：
 
 | 段 | 判据 | 在最终字节上 |
 | --- | --- | --- |
-| ①-a | 联合采得出 24 枚（体量有下限，且确含 2 枚具名保留 + 一枚已消费对照 `GroupUpdated`；round435 摘掉的 `BudgetPaused` 仍在联合里，只摘「无消费端」那格） | 绿 |
+| ①-a | 联合采得出 24 枚（体量有下限，且确含具名保留那枚 `DocumentAccessed` + 已摘格的 `ReviewDecided` / `BudgetPaused` 两枚 + 已消费对照 `DispatchAssigned`；round435/436 摘的只是「无消费端」那格，kind 仍在联合里） | 绿 |
 | ①-b | 生产语料非空（空语料会把 24 枚全判无生产 = 无一枚进消费判定，假红一片） | 绿 |
 | ①-c | 消费语料非空（hub+web 都在；确含 web 白名单那枚 `GroupUpdated` case，判据不只认 hub 侧） | 绿 |
 | ①-d | 确有一枚 kind 是被 hub 生产代码构造的（判据能判出「已生产」，不是一边倒） | 绿 |
 | ②-a | ⭐ checkUnconsumedRoster 返回空串（名单与今天的读数自洽） | 绿（轴自身闭合） |
-| ②-b | 2 枚具名保留今天确实「有生产点却零读位置」（名单格不是无主装饰） | 绿 |
-| ②-c | ⭐ round435 摘格回归：`BudgetPaused` 今天已被消费端认领（handleSseFrame 的 kind 比较②格）；把分派那行 kind 比较拿掉 ⇒ 判据回到「零读位置」（消费端只有这一根线） | 绿 |
-| ②-d | 零读位置读数非平凡（恰 2 枚 `["DocumentAccessed","ReviewDecided"]`，不是 24 全报/0 报；`ExecutorRunFinished` 无生产点不在内、`BudgetPaused` round435 已摘） | 绿 |
+| ②-b | 具名保留 `DocumentAccessed` 今天确实「有生产点却零读位置」（名单格不是无主装饰） | 绿 |
+| ②-c | ⭐ round436 摘格回归：`ReviewDecided` 今天已被消费端认领（handleSseFrame 的 kind 比较②格）；把分派那行 kind 比较拿掉 ⇒ 判据回到「零读位置」（消费端只有这一根线） | 绿 |
+| ②-d | ⭐ round435 摘格回归：`BudgetPaused` 今天已被消费端认领（同上，另一根独立分派线） | 绿 |
+| ②-e | 零读位置读数非平凡（恰 1 枚 `["DocumentAccessed"]`，不是 24 全报/0 报；`ExecutorRunFinished` 无生产点不在内、`BudgetPaused`/`ReviewDecided` 已先后摘格） | 绿 |
 | ③-1 | case 分派一格承重：只 case ⇒ 已消费；纯生产写法（`kind:` 字面量、无 5 格位置）⇒ 未消费 | 绿 |
 | ③-2 | kind 比较一格承重（`kind === "K"`，另一条线，非 case） | 绿 |
 | ③-3 | SQL 字面量读回一格承重（`= 'K'` 两侧任一方向；`<>`/`IN`） | 绿 |
@@ -54,7 +55,7 @@ round423 把「有生产点的事件 kind 有没有读位置」这件事从「�
 | ③-12 | 取材面 0 枚（联合断掉）⇒ checkUnconsumedRoster 红在取材而非退回全对 | 绿 |
 | ④-1 | 给具名保留那枚加一个 case 读位置 ⇒ 它从未消费变已消费（判据当场改判；纯生产写法不触发） | 绿 |
 | ④-2 | kind 判定不吃子串（`Task` 不误判 `TaskStateChanged` 的消费） | 绿 |
-| ④-3 | 当前真实语料里 2 枚具名保留确实零读位置（保留格是「今天确实没人读」，不是误判；已摘格的 `BudgetPaused` 不在其列） | 绿 |
+| ④-3 | 当前真实语料里具名保留 `DocumentAccessed` 确实零读位置（保留格是「今天确实没人读」，不是误判；已摘格的 `BudgetPaused` / `ReviewDecided` 不在其列） | 绿 |
 
 ## 6. 变异机：4 发逐线点名 + 1 控制组，源与判据各抹各的
 
@@ -74,14 +75,14 @@ round423 把「有生产点的事件 kind 有没有读位置」这件事从「�
 
 红探针在 HEAD（无守卫、3 枚 kind 仍「有生产点却零读位置」）+ 最终测试字节上跑：把具名保留某枚（如 `ReviewDecided`）临时从名单摘掉，checkUnconsumedRoster 立刻报「名单外出现了『有生产点却零读位置』的 kind」（②-a / ③-7）；给它接上一个 `case "ReviewDecided"` 读位置（合成语料）则 checkUnconsumedRoster 报「名单里的 … 现在有读位置了」（③-8）。两种改法各自当场红，证明尺子有牙。
 
-坐标说明：本轮**没改任何生产源文件**，只新增两个守卫文件（`test/arch/event-kind-consumer.ts` / `.test.ts`，尾追）+ 在 `test/arch/production-deps.test.ts` 的 NEEDS 名单补一行（该守卫的 consumerCorpus walk 进 `packages/hub/src` + `packages/web` 并读文件内容拼语料，正踩在越界探针住址上，按 WIRED 第一种接法在 walk 里调 `isRuntimeFixture` 排除——与 0097 css-rule-dead / 0100 / 0101 / 0102 同格；取材面另读 `packages/hub/src/events/bus.ts` 单文件，是联合声明侧、被 `EXCLUDED_CONSUMER_PATHS` 排掉，排夹具只需接 consumerCorpus 那一条 walk）。`test/arch/doc-refs.test.ts` 的 0103 SNAP 组只钉**机器可查的坐标**（`packages/hub/src/events/bus.ts` 联合、`packages/hub/src/engine/dispatch.ts:2178`、`packages/hub/src/budget/tracker.ts:252`、`packages/hub/src/http/documents.ts:136`、`packages/web/src/hub/projection.ts:333`、`test/arch/event-kind-consumer.ts:95`、`test/arch/event-kind-consumer.ts:134`、`test/arch/event-kind-consumer.ts:148`、`test/arch/event-kind-consumer.test.ts:125`）；带子目录的坐标（如 `packages/hub/src/budget/tracker.ts:252` 这类）在 doc-refs 的 `FILE_REF` 正则面内正常采到，`.md:行号` 若指向中文文件名（如实施计划）仍不入 SNAP、正文只以「第 N 行」散文形态引。
+坐标说明：本轮**没改任何生产源文件**，只新增两个守卫文件（`test/arch/event-kind-consumer.ts` / `.test.ts`，尾追）+ 在 `test/arch/production-deps.test.ts` 的 NEEDS 名单补一行（该守卫的 consumerCorpus walk 进 `packages/hub/src` + `packages/web` 并读文件内容拼语料，正踩在越界探针住址上，按 WIRED 第一种接法在 walk 里调 `isRuntimeFixture` 排除——与 0097 css-rule-dead / 0100 / 0101 / 0102 同格；取材面另读 `packages/hub/src/events/bus.ts` 单文件，是联合声明侧、被 `EXCLUDED_CONSUMER_PATHS` 排掉，排夹具只需接 consumerCorpus 那一条 walk）。`test/arch/doc-refs.test.ts` 的 0103 SNAP 组只钉**机器可查的坐标**（`packages/hub/src/events/bus.ts` 联合、`packages/hub/src/engine/dispatch.ts:2178`、`packages/hub/src/budget/tracker.ts:252`、`packages/hub/src/http/documents.ts:136`、`packages/web/src/hub/projection.ts:333`、`test/arch/event-kind-consumer.ts:101`、`test/arch/event-kind-consumer.ts:140`、`test/arch/event-kind-consumer.ts:154`、`test/arch/event-kind-consumer.test.ts:125`）；带子目录的坐标（如 `packages/hub/src/budget/tracker.ts:252` 这类）在 doc-refs 的 `FILE_REF` 正则面内正常采到，`.md:行号` 若指向中文文件名（如实施计划）仍不入 SNAP、正文只以「第 N 行」散文形态引。
 
 ## 8. 记下来但没动的
 
 - 守卫只建模**本仓真实出现过**的读位置形态（`case` / `kind ===/!==` / SQL 单引号字面量 / `{ kind, label }` 查找键 / `new Set([ … ])` 白名单元素）与生产形态（`kind: "X"` 字面量喂给 `record()` / `publishPersisted()`）。读位置判定面是完备的：本仓所有 DomainEvent 的「读」都落在这 5 格之一。哪天出现新的一种读写法（例如把 kind 存进一个 map 再统一读回、或一个 `consumeKind("X")` 助手），得先给判据加那一族，别让它静默漏判成「无人读」。
 - 消费侧语料**必须排掉 `recorder.ts`**：这是本发最关键的自锁之一。recorder.ts 的 24 条 `case "K"`（KIND_TO_ACTION / targetOf）是均匀管线，不是真读位置；`EXCLUDED_CONSUMER_PATHS` 今天是 `["events/bus.ts", "events/recorder.ts"]`，加新的均匀落点文件时要同步扩这份名单，别让「每一枚都过一遍的管线」混进消费侧把判据抹成恒绿。
 - 生产侧语料只排 `bus.ts`（同 0101）：生产侧不需要排 recorder.ts——recorder.ts 里的 `case` 是它的持久化分派，不是生产点，且 `kind: "X"` 生产写法本来就只认字面量，recorder.ts 里没有生产写法，排不排都不影响生产判定。
-- `UNCONSUMED_EVENT_KIND_ROSTER` 今天**有两格** `ReviewDecided` / `DocumentAccessed`（round423 初版三格，round435 已摘 `BudgetPaused`，各写清了为什么是契约先行、由 T8–T11 在将来接上读视图），是登记表不是垃圾桶：新增别的「有生产点却零读位置」kind 要另加一条并写明处置（判断 / 覆盖 / 排期），不许留成无主豁免。
+- `UNCONSUMED_EVENT_KIND_ROSTER` 今天**有一格** `DocumentAccessed`（round423 初版三格，round435 摘 `BudgetPaused`、round436 摘 `ReviewDecided`，各写清了为什么是契约先行、由 T8–T11 在将来接上读视图），是登记表不是垃圾桶：新增别的「有生产点却零读位置」kind 要另加一条并写明处置（判断 / 覆盖 / 排期），不许留成无主豁免。
 - 判据朝「有读位置」保守：命中 5 格任一处即判已消费，只会在「真的全都没读」时误报未消费（假红），绝不会把已接消费者的误判成没接（假绿）——假红比假绿贵（0007 §4.1），本仓反复栽的那族，所以这里宁可朝「有读位置」多判。
 - 与 0101 event-kind-producer 同构、镜像两格：0101 配平「**事件 kind** 有没有 hub/src **生产点**」（生产侧事实流），这一发配平「**事件 kind** 有没有读位置」（消费侧事实流）。两者共用 `collectDeclaredEventKinds` + `isKindProducedIn`，靠「生产」这道闸**互斥**地各管一半 24 枚 kind（0101 管「有声明零生产」，0103 管「有生产零消费」，`ExecutorRunFinished` 归 0101，`ReviewDecided`/`DocumentAccessed` 归 0103——`BudgetPaused` 曾是 0103 的第三格，round435 接上消费端摘格后归已消费那族，缝不重叠）。
 
@@ -89,11 +90,11 @@ round423 把「有生产点的事件 kind 有没有读位置」这件事从「�
 
 全量读数（在最终字节上跑；INDEX 被 check-gate 与 verify 都读，门禁绿后再改它即作废判据）：
 
-- vitest 全量（`--exclude test/e2e/**`）：本条守卫 1 文件 23 发；守卫单文件 23/23。
-- e2e 全量：76 passed（exit 0）＝ `test/e2e` 面 `test(` 声明数 76，基线自算、本轮 e2e 面零改动。
+- vitest 全量（`--exclude test/e2e/**`）：本条守卫 1 文件 24 发；守卫单文件 24/24。全量 226 文件 4630 passed / 6 skipped（首跑报过一发失败、未点名（那一跑没落日志），此后两复跑连绿才收——按 flake 老口径登记现象、不写没复现过的归因）。
+- e2e 全量：79 passed（exit 0）＝ `test/e2e` 面 `test(` 声明数 79（12 个 spec 文件，基线自算；round436 新增 review-decided-observe 1 枚）。
 - check-gate：exit 0、FAIL 0；verify：SUCCESS。
 - lint：两个新文件已跑 `biome check --write` 把 organizeImports/format 清到 0，全树 biome 净新增 0 error。
-- 事件 kind 消费轴在最终字节上复跑：联合 24 枚 / 有生产点 23 枚 / 2 枚（具名保留那 2 枚）「有生产点却零读位置」⇒ 轴对自身闭合。
+- 事件 kind 消费轴在最终字节上复跑：联合 24 枚 / 有生产点 23 枚 / 1 枚（具名保留那枚）「有生产点却零读位置」⇒ 轴对自身闭合。
 - 新文件三处 arch 守卫联动（非「新增文件就该绿」，是各有那根线）：production-deps 把 `event-kind-consumer.test.ts` 登记进 NEEDS（consumerCorpus walk 进 hub/src + web 读内容，与 0097 / 0100 / 0101 / 0102 同格）；lint 对新文件走「修代码不登记 LINT_BASELINE」；test-type-baseline 保持 0 类型错。
 
 ## 10. round435 摘格：BudgetPaused 接上消费端，名单 3 枚 → 2 枚
@@ -108,7 +109,26 @@ round423 把「有生产点的事件 kind 有没有读位置」这件事从「�
 
   新函数 `budgetPauseToast`（与 `executorRunToast` 同格）只消费 `taskId` + `spentUsdCents`，弹「任务 `<8位短id>` · 预算已暂停」toast（图标 = 任务面板 icon，非 error）——**不把金额抄进来**（金额在 /admin 预算页有服务端真实现，这里抄一份就是第二份视图），也**不挂进 `snapshotEventKinds`**（预算暂停没有可刷新的快照增量，任务状态不变，挂着只会让每次暂停多触发一次空刷新）。
 - **守卫侧动作**：名单里那枚一有读位置，双向判④（checkUnconsumedRoster 的「名单里的 kind 必须今天仍然零读位置」）当场红——「现在【已】有读位置」逼着摘格。本轮：`UNCONSUMED_EVENT_KIND_ROSTER` 摘掉 `BudgetPaused` 剩两格（`ReviewDecided` / `DocumentAccessed`），文件头注释同步（「唯一需要具名保留的两格」）；测试 ② 段新增 ⭐ `round435 摘格回归`（`isKindConsumedIn("BudgetPaused", corpus) === true`，并把分派那行 kind 比较替换成 `"NotIt"` ⇒ 回到零读位置——证明消费端只有这一根线），②-d 的读数从 3 枚变 `["DocumentAccessed","ReviewDecided"]`。判据 23 发（原 22 发 + 摘格回归 1 发）。
-- **e2e 判据**：新增 `test/e2e/budget-pause-observe.spec.ts`（生产者侧现成成品注入，同 executor-observe 的「测试进程注入」写法）——`appendAudit` 落 `budget_consume` 审计行（target 回落 taskId、task_id 列传 null，同 executor-observe 的 FK 口径）+ `publishPersisted` 推总线，浏览器断言 toast：8 位短 id 出现、文案含「预算已暂停」、图标存在且非 error、页面无运行时错误 / 控制台无错误。e2e 面从此 76 → 77 passed、spec 文件 10 → 11 个。
+- **e2e 判据**：新增 `test/e2e/budget-pause-observe.spec.ts`（生产者侧现成成品注入，同 executor-observe 的「测试进程注入」写法）——`appendAudit` 落 `budget_consume` 审计行（target 回落 taskId、task_id 列传 null，同 executor-observe 的 FK 口径）+ `publishPersisted` 推总线，浏览器断言 toast：8 位短 id 出现、文案含「预算已暂停」、图标存在且非 error、页面无运行时错误 / 控制台无错误。e2e 面从此 77 → 78 passed、spec 文件 10 → 11 个（此数 round436 在提交树上复算修正：round434 的 executor-observe 已把 76 抬到 77，本节初稿把 round435 那一发记成 76 → 77 是少算了一轮——复算判据见 §11 末条）。
 - **变异机（round435）**：`.workbuddy/round435-toast-mutations.mjs` 3 根真实线 + 1 控制组，全部自回滚（快照字节，不碰 git）——A1 删分派调用（toast 根本不产生 ⇒ ①红）、A2 翻转文案（预算已暂停 ⟷ 预算恢复正常 ⇒ ①文案红）、A3 删 toast 调用（函数体还在但调用消失 ⇒ 运行时错误收集红），K1 注释控制组存活（SURVIVED）。每根线各有它的那一次动作（A1 剪调用、A2 改文案、A3 剪调用行），不是全局 console 清扫代打。
 - **doc-refs SNAP 重钉**：本轮改了两处 group.js（`budgetPauseToast` 函数块 +12 行、`handleSseFrame` 分派 +3 行）→ 旧行 ≤310 不变、311..9507 位移 +12、≥9508 位移 +15；`projection.ts` 的 `case "ExecutorRunFinished"` 注释区位移 +2（第 438 行）；`event-kind-consumer.ts` 三处承重谓词位移 +7（isKindConsumedIn :88→95、findUnconsumedEventKinds :127→134、UNCONSUMED_EVENT_KIND_ROSTER :141→148）；`event-kind-consumer.test.ts` 判据入口 :124→125。重钉走 `.workbuddy/repin435.cjs` dry-run 全量自检（「新行内容 === 旧 SNAP 值」167 条全过）后写盘，md 坐标 194 条同步位移。
 - **读数**：事件 kind 消费轴 2 枚「有生产点却零读位置」全绿（守卫 23/23 + e2e 77 passed），doc-refs SNAP 全绿。这条 0103 轴自此还剩两枚契约先行格（`ReviewDecided` / `DocumentAccessed`），T8–T11 真去写它们的读视图时（5 格任一一格），双向判④另一半红会逼着摘格——与 0101 摘 `ExecutorRunFinished`、round435 摘 `BudgetPaused` 同一条纪律。
+
+## 11. round436 摘格：ReviewDecided 接上消费端，名单 2 枚 → 1 枚
+
+- **触发**：round436 给 `ReviewDecided` 接上 web 消费端（round434 `ExecutorRunFinished` / round435 `BudgetPaused` 的同一条路）。生产点早就在（`packages/hub/src/engine/dispatch.ts:2178`，审查门出结论那刻 `publishPersisted`），缺的是渲染层认领；本轮在 `packages/web/public/group.js` 的 `handleSseFrame` 加了一段 kind 比较分派：
+
+  ```js
+  if (payload.kind === "ReviewDecided") {
+    reviewDecidedToast(payload);
+  }
+  ```
+
+  新函数 `reviewDecidedToast`（与 `executorRunToast` / `budgetPauseToast` 同格）消费 `taskId` + `gate` + `decision`：pass 弹对勾图标（绿色）「任务 `<8位短id>` · 审查通过 `<gate>`」，reject 弹叉图标（error 样式）「任务 `<8位短id>` · 驳回 `<gate>`」——事件不承诺任务名（任务墙在快照里，老板看细节去待办看板），toast 只把「审查门出结论」这件事实说出口。**也不挂 `snapshotEventKinds`**：审查决定不改任务状态字段，没有可刷新的快照增量，挂着只会让每次结论多触发一次空刷新——toast 是它的全部消费。
+- **守卫侧动作**：名单里那枚一有读位置，双向判④当场红逼摘格。本轮：`UNCONSUMED_EVENT_KIND_ROSTER` 摘掉 `ReviewDecided` 剩一格（`DocumentAccessed`），文件头注释同步（「唯一需要具名保留的一格」）；测试 ② 段新增 ⭐ `round436 摘格回归`（`isKindConsumedIn("ReviewDecided", corpus) === true`，把分派那行 kind 比较替换成 `"NotIt"` ⇒ 回到零读位置），②-d 读数从 2 枚变 `["DocumentAccessed"]`；③ 段「名单里的 kind 一旦有读位置 ⇒ checkUnconsumedRoster 红」的合成用例改用名单里现存的 `DocumentAccessed` 构造（`ReviewDecided` 已不在名单，旧构造不再成立）；④ 反向自证逐格检查面收窄到 `DocumentAccessed`。判据 24 发（原 23 发 + 摘格回归 1 发）。
+- **投影层同步**：`packages/web/src/hub/projection.ts` 注释区第 333 行把「BudgetPaused 与 ApprovalRequired 两者」改写为「BudgetPaused、ApprovalRequired 与 ReviewDecided 三者」（ReviewDecided 与 BudgetPaused 同路落渲染层 toast、本投影对它走 default 只推 cursor）——该行键不搬、SNAP 值随新字节重钉；注释块净增 1 行，其后全体位移 +1。`test/web/hub-projection.test.ts` 补一发非状态事件判据：`ReviewDecided` 经 `applyEvent` 后 cursor 前进、link 保持 live、tasks 一行不动（action applied 不改 status、不记 consumed），投影 37 → 38 发。
+- **e2e 判据**：新增 `test/e2e/review-decided-observe.spec.ts`（生产者同形注入，同 budget-pause-observe 写法）——`appendAudit` 落 `review_decision` 审计行（actor=reviewer、target=gate id、task_id 列传 null 的既有 FK 口径）+ `publishPersisted` 推总线，浏览器断言两发 toast：pass 出现「任务 task-pas · 审查通过 …」且非 error、reject 出现「任务 task-rej · 驳回 …」且带 error，图标各 1 枚 svg，页面无运行时错误 / 控制台无错误。
+- **变异机（round436）**：`.workbuddy/round436-toast-mutations.mjs` 4 根真实线 + 1 控制组，全部自回滚（快照字节，不碰 git）——A1 删分派调用行（toast 根本不产生 ⇒ 红）、A2 翻转 pass 文案（通过 ⟷ 驳回 ⇒ 文案红）、A3 翻转判定极性（`decision === "pass"` → `"reject"` ⇒ 两条 toast 的样式与文案全反 ⇒ 红）、A4 删 toast 调用行（函数体还在但调用消失 ⇒ 红），K1 注释控制组存活（SURVIVED）。⚠ A2 的「通过/驳回」同为 2 个 CJK 字，替换后字节数不变——脚本按字节数报 `changed=false` 是假阴性，实发改 grep 复核补丁真实落盘、e2e 照杀；字节计数只能证「变了」，不能证「没变」。
+- **doc-refs SNAP 重钉**：本轮 group.js 两处插入（`reviewDecidedToast` 函数块 +17 行、`handleSseFrame` 分派 +3 行）→ 旧行 ≤322 不变、323..9522 位移 +17、≥9523 位移 +20；`projection.ts` 注释区净增 1 行（333 键不搬、值重钉，`case "ExecutorRunFinished"` 440→441 及其后全体 +1）；`event-kind-consumer.ts` 文件头注释扩 6 行、三处承重谓词位移 +6（isKindConsumedIn 95→101、findUnconsumedEventKinds 134→140、UNCONSUMED_EVENT_KIND_ROSTER 148→154）；`event-kind-consumer.test.ts` 判据入口 :125 不动。重钉走 `.workbuddy/repin436.cjs` dry-run 全量自检（「新行内容 === 旧 SNAP 值」165 条全过）后写盘，md 坐标 191 条同步位移；投影注释区那行键不搬的 SNAP 值是内容改写不是位移，脚本管不到，手工随新字节重钉两条（0103 / INDEX 前缀各一）。
+- **读数**：事件 kind 消费轴 1 枚「有生产点却零读位置」全绿（守卫 24/24 + e2e 全量 79 passed、spec 文件 12 个），doc-refs SNAP 全绿。这条 0103 轴自此还剩一枚契约先行格（`DocumentAccessed`——访问历史视图是未来消费者，投影只推 cursor 的立场不变）；哪天给它写出读视图（5 格任一），双向判④另一半红会逼着摘格——与 0101 摘 `ExecutorRunFinished`、round435/436 摘格同一条纪律。
+- **e2e 计数复算差异（登记不修）**：§10 写「e2e 面从此 76 → 77 passed」，但本轮在 HEAD（= round435 那次提交）树上逐文件复算 `test(` 声明数是 78（HEAD~1 树同法复算 77）——声明计数比真库少 1；同两棵树上复算 spec 文件数是 10 → 11，与 §10 一致，差只落在 passed 那一处。病因（哪一轮、哪条声明造成的差）本轮没有复原，按 round400 纪律只记复发判据、不写没复现过的过程主张：**复发时用「`git ls-tree -r <ref> --name-only test/e2e/` 逐文件 `git show` 喂 `grep -cE "^\s*test\("`」在对应提交树上复算，以复算数为准修文本**；本轮（round436）读数以 §9 的复算证据为准。

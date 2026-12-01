@@ -320,6 +320,23 @@ function budgetPauseToast({ taskId, spentUsdCents }) {
     .padEnd(8, "?");
   toastWithIcon(icon("board"), `任务 ${shortId} · 预算已暂停`, false);
 }
+/** ReviewDecided 的 UI 消费端（同 ExecutorRunFinished / BudgetPaused 一格）：
+ *  事件只带 taskId / gate / decision（pass|reject），不承诺任务名 —— 任务墙在快照里，
+ *  老板要看细节去待办看板；toast 只把「审查门出结论」这件事实时说出口，pass 用
+ *  对勾（绿色）、reject 用叉（红色 error 样式），gate 是审查门 id（in_review:…）。
+ *  不挂在 snapshotEventKinds：审查决定不改变任务状态字段，没有可刷新的快照增量，
+ *  toast 是它的全部消费；挂白名单只会让它每次触发一次空刷新。 */
+function reviewDecidedToast({ taskId, gate, decision }) {
+  const shortId = String(taskId ?? "?")
+    .slice(0, 8)
+    .padEnd(8, "?");
+  const pass = decision === "pass";
+  toastWithIcon(
+    icon(pass ? "check" : "close"),
+    `任务 ${shortId} · 审查${pass ? "通过" : "驳回"} ${gate ?? ""}`,
+    !pass,
+  );
+}
 /**
  * 空状态。iconName 让每种空状态用自己那件事的图标 ——
  * 原来 20 处空状态一律画同一张「文档」，消息为空、待办为空、成员为空看起来一模一样。
@@ -9519,6 +9536,9 @@ function handleSseFrame(raw) {
   }
   if (payload.kind === "BudgetPaused") {
     budgetPauseToast(payload);
+  }
+  if (payload.kind === "ReviewDecided") {
+    reviewDecidedToast(payload);
   }
   if (
     payload.kind === "DocumentChanged" &&

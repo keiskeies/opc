@@ -3,11 +3,11 @@
  * 联合（packages/hub/src/events/bus.ts）声明的 24 枚 kind，若它【有生产点】却没有任何一格
  * 读位置（case / kind 比较 / SQL 字面量读回 / 查找键 / 白名单元素）认领它，就是静默未消费的
  * 契约先行事件。判据与「为什么消费语料必须排掉 bus.ts 与 recorder.ts、为什么读位置是这 5 格、
- * 为什么具名保留 ReviewDecided/DocumentAccessed（round435 摘掉 BudgetPaused）」写在 event-kind-consumer.ts 头部。
+ * 为什么具名保留 DocumentAccessed（round435 摘掉 BudgetPaused、round436 摘掉 ReviewDecided）」写在 event-kind-consumer.ts 头部。
  *
  * 四段（照 event-kind-producer / contract-request-schema 的形状）：
  *  ① 取材面非空（联合采得出 24 枚；生产语料非空、消费语料非空——漏扫会让 ② 把 24 枚全判成未消费）。
- *  ② 今天 3 枚「生产了却零读位置」，全部具名保留（checkUnconsumedRoster 返回 ""）。
+ *  ② 今天 1 枚「生产了却零读位置」，全部具名保留（checkUnconsumedRoster 返回 ""）。
  *  ③ 判据承重（合成：5 格读位置各自承重；生产写法单独不算消费；
  *     名单外出现未消费 kind 必须红；名单内已消费必须红；空理由/不在取材面必须红）。
  *  ④ 反向自证（给具名保留那枚接一个读位置 ⇒ 判据当场判它已消费 ⇒ 名单那一格红）。
@@ -94,12 +94,12 @@ const consumerCorpus = (): string => {
 };
 
 describe("① 取材面非空（漏扫会让 ② 把 24 枚全判成未消费 = 假红一片）", () => {
-  it("联合采得出 24 枚 kind 判别字面量（体量有下限，且确含 2 枚具名保留）", () => {
+  it("联合采得出 24 枚 kind 判别字面量（体量有下限，且确含具名保留那枚与已摘格的两枚）", () => {
     const declared = declaredKinds();
     expect(declared.size).toBe(24);
     expect(declared).toContain("ReviewDecided");
     expect(declared).toContain("DocumentAccessed");
-    // BudgetPaused 仍在联合里（round435 只摘了「无消费端」那格，kind 本身保留）。
+    // ReviewDecided（round436）与 BudgetPaused（round435）摘的只是「无消费端」那格，kind 本身仍在联合里。
     expect(declared).toContain("BudgetPaused");
     // 正控制组：一枚【确实】被 hub 生产代码构造、且【确实】被读位置认领的 kind 也在取材面里。
     expect(declared).toContain("DispatchAssigned");
@@ -121,7 +121,7 @@ describe("① 取材面非空（漏扫会让 ② 把 24 枚全判成未消费 = 
   });
 });
 
-describe("② 今天 2 枚『生产了却零读位置』，全部具名保留", () => {
+describe("② 今天 1 枚『生产了却零读位置』，具名保留", () => {
   it("⭐ checkUnconsumedRoster 返回空串（名单与今天的读数自洽）", () => {
     expect(
       checkUnconsumedRoster({
@@ -133,13 +133,22 @@ describe("② 今天 2 枚『生产了却零读位置』，全部具名保留", 
     ).toBe("");
   });
 
-  it("2 枚具名保留今天确实『有生产点却零读位置』（名单格不是无主装饰）", () => {
+  it("具名保留 DocumentAccessed 今天确实『有生产点却零读位置』（名单格不是无主装饰）", () => {
     const prod = producerCorpus();
     const cons = consumerCorpus();
-    for (const k of ["ReviewDecided", "DocumentAccessed"]) {
-      expect(isKindProducedIn(k, prod), `${k} 应确有生产点`).toBe(true);
-      expect(isKindConsumedIn(k, cons), `${k} 应仍零读位置`).toBe(false);
-    }
+    expect(isKindProducedIn("DocumentAccessed", prod)).toBe(true);
+    expect(isKindConsumedIn("DocumentAccessed", cons)).toBe(false);
+  });
+
+  it("⭐ round436 摘格回归：ReviewDecided 今天已被消费端认领（handleSseFrame 的 kind 比较②格）", () => {
+    const cons = consumerCorpus();
+    expect(isKindConsumedIn("ReviewDecided", cons)).toBe(true);
+    // 承重对照：把分派那行 kind 比较拿掉 ⇒ 判据回到「零读位置」（消费端只有这一根线）。
+    const stripDispatch = cons.replaceAll(
+      'payload.kind === "ReviewDecided"',
+      'payload.kind === "NotIt"',
+    );
+    expect(isKindConsumedIn("ReviewDecided", stripDispatch)).toBe(false);
   });
 
   it("⭐ round435 摘格回归：BudgetPaused 今天已被消费端认领（handleSseFrame 的 kind 比较②格）", () => {
@@ -153,13 +162,13 @@ describe("② 今天 2 枚『生产了却零读位置』，全部具名保留", 
     expect(isKindConsumedIn("BudgetPaused", stripDispatch)).toBe(false);
   });
 
-  it("零读位置的读数非平凡（恰 2 枚，不是 24 全报，也不是 0 报；round433 新生产那枚 ExecutorRunFinished 已从名单长出来、BudgetPaused 已在 round435 摘掉）", () => {
+  it("零读位置的读数非平凡（恰 1 枚，不是 24 全报，也不是 0 报；round433 新生产那枚 ExecutorRunFinished 已从名单长出来、round435 摘掉 BudgetPaused、round436 摘掉 ReviewDecided）", () => {
     const unconsumed = findUnconsumedEventKinds(
       declaredKinds(),
       producerCorpus(),
       consumerCorpus(),
     );
-    expect(unconsumed).toEqual(["DocumentAccessed", "ReviewDecided"]);
+    expect(unconsumed).toEqual(["DocumentAccessed"]);
   });
 });
 
@@ -233,8 +242,8 @@ describe("③ 判据承重：合成各种改法，各自红在该红的那一格
   it("⭐ 名单里的 kind 一旦有读位置 ⇒ checkUnconsumedRoster 红（接了消费者要摘掉主张）", () => {
     const msg = checkUnconsumedRoster({
       declared: declaredKinds(),
-      producerCorpus: `recorder.record({ kind: "ReviewDecided", taskId: "t", gate: "g", decision: "pass" });\n`,
-      consumerCorpus: `switch (item.kind) { case "ReviewDecided": claim(); }`,
+      producerCorpus: `recorder.record({ kind: "DocumentAccessed", docId: "d", op: "open" });\n`,
+      consumerCorpus: `switch (item.kind) { case "DocumentAccessed": claim(); }`,
       roster: UNCONSUMED_EVENT_KIND_ROSTER,
     });
     expect(msg).toContain("现在【已】有读位置");
@@ -303,16 +312,10 @@ describe("④ 反向自证：给具名保留那枚接上读位置，判据当场
     expect(isKindConsumedIn("TaskStateChanged", corpus)).toBe(true);
   });
 
-  it("当前真实语料里 2 枚具名保留确实零读位置（保留格是『今天确实没人读』，不是误判）", () => {
+  it("当前真实语料里具名保留 DocumentAccessed 确实零读位置（保留格是『今天确实没人读』，不是误判）", () => {
     const prod = producerCorpus();
     const cons = consumerCorpus();
-    for (const k of ["ReviewDecided", "DocumentAccessed"]) {
-      expect(isKindProducedIn(k, prod), `${k} 若已无生产点则应归 0101`).toBe(
-        true,
-      );
-      expect(isKindConsumedIn(k, cons), `${k} 若已有读位置就该摘掉`).toBe(
-        false,
-      );
-    }
+    expect(isKindProducedIn("DocumentAccessed", prod)).toBe(true);
+    expect(isKindConsumedIn("DocumentAccessed", cons)).toBe(false);
   });
 });
