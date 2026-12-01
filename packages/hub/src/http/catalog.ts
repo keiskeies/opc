@@ -250,8 +250,44 @@ export function registerCatalogRoutes(router: EndpointRouter): void {
     return asset === undefined
       ? res(HTTP_NOT_FOUND, { error: "资产不存在。", code: "asset_not_found" })
       : res(200, asset.data, {
-          "content-type": asset.mime,
+          "content-type": deliveryContentType(asset.mime),
+          "x-content-type-options": "nosniff",
           "cache-control": "private, max-age=31536000, immutable",
         });
   });
+}
+
+/**
+ * 交付时的 content-type 由【服务器】点名：只有名单里的光栅图片按申报值发出，其余一律
+ * application/octet-stream。
+ *
+ * 为什么必须在交付这一格而不是上传那一格加校验：库里那一列 mime 是有消费者的
+ * （documents.ts 的 detectDocumentFormat 拿它判导入格式），在写入口收紧会把
+ * 「能登记成文档的格式」一起削掉。这里只管对外那一句声明。
+ *
+ * 为什么【放行名单】而不是拦截 text/html：拦截名单对新类型默认放行，而
+ * content-type 的可用值不是一个能枚举完的集合 —— 失效方向必须是「没登记就降级」。
+ * 代价经核对为零：界面对资产 URL 的全部用法是 <img src>（group.js 的富文本贴图与
+ * humanizer.ts 的 avatarUrl），没有任何一条路把非图片资产交给浏览器渲染；
+ * 而 documents.ts 读的是库里那一列，不是这个响应头。
+ *
+ * nosniff 单独一味药不够，这一格要留着说明理由：它治的是【嗅探】——声明写对时才有得拦。
+ * 修之前声明本身就是上传方写的 text/html，浏览器不必嗅探，它是【照着谎话渲染】的。
+ * 两者各挡一半：改名挡「照声明渲染」，nosniff 挡「声明之外再猜一层」。
+ */
+const DELIVERABLE_IMAGE_MIMES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/gif",
+  "image/webp",
+  "image/bmp",
+]);
+
+function deliveryContentType(mime: string): string {
+  // 归一化两件事：剥掉参数段（charset=…）、转小写（content-type 值大小写不敏感）。
+  // 不归一的后果是两个方向都会错：名单漏过 "TEXT/HTML"，又把合法的 "Image/PNG" 降级。
+  const declared = (mime.split(";")[0] ?? "").trim().toLowerCase();
+  return DELIVERABLE_IMAGE_MIMES.has(declared)
+    ? declared
+    : "application/octet-stream";
 }

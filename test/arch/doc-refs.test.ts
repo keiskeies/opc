@@ -2710,7 +2710,7 @@ const SNAP: Record<string, string> = {
     "const result = await request(path);",
   "0109-fetch-call-surface-vs-endpoint-contract.md>packages/web/public/group.js:4126":
     'async function backlogMutation(path, method = "PATCH", body) {',
-  "0109-fetch-call-surface-vs-endpoint-contract.md>packages/web/src/dev-server.ts:117":
+  "0109-fetch-call-surface-vs-endpoint-contract.md>packages/web/src/dev-server.ts:118":
     ': url.pathname.slice("/api".length) + url.search;',
   "0109-fetch-call-surface-vs-endpoint-contract.md>test/arch/doc-refs.test.ts:2240":
     "// noTemplateCurlyInString 的 SNAP 值；group.css:1024 是 .css，机器不查，散文形态即可）。",
@@ -2754,7 +2754,7 @@ const SNAP: Record<string, string> = {
     "const result = await request(path);",
   "INDEX.md>packages/web/public/group.js:4126":
     'async function backlogMutation(path, method = "PATCH", body) {',
-  "INDEX.md>packages/web/src/dev-server.ts:117":
+  "INDEX.md>packages/web/src/dev-server.ts:118":
     ': url.pathname.slice("/api".length) + url.search;',
   "INDEX.md>test/arch/fetch-caller-contract.ts:57":
     "export const BRIDGE_SENTINELS: readonly {",

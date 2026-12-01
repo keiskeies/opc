@@ -121,6 +121,52 @@ const keys = [
 
 const INVALID = "zzzzzzz"; // 非 hex，采不到 ⇒ 换了=把豁免拿掉，但不污染语料
 
+/** 选择器与被选中的用例【同源】：改名字时两边一起动，「-t 指着一份已经不存在的
+ *  用例名」这种形状在结构上就表示不出来。 */
+const GATE_TEST_NAME = "启动基线自鉴";
+const GATE_TEST_TITLE = `${GATE_TEST_NAME}：EXEMPT 无污染信号才允许跑穿透`;
+
+/**
+ * 反向 canary 三发子进程共用的命令。子进程要证的只有【模块加载期那道 gate】：
+ * 污染 ⇒ assertCleanBaseline() 在 import 期就 throw（与 -t 选没选中用例无关），
+ * 干净 ⇒ 那一发「启动基线自鉴」用例真跑到。
+ * -t 把子进程收窄到那一发：整份文件那 17 发穿透是【父进程】该干的活，让子进程
+ * 再跑一遍只会把这个 it 的墙钟堆过 testTimeout（round443 实测三发各 ~52s ⇒ 249s
+ * 顶穿 180s 上限、当场红在【超时】而非红在判据）。收窄这一步判据一字不减，只是不再
+ * 重复计量（后来为「跑的是不是这一发」补判据时删掉了一条【被换 reporter 废掉】的老的，
+ * 理由就在下面那段 ⚠ 里）。
+ *
+ * ⚠ reporter=tap-flat 是被【断言】依赖的，不是排版选择。收窄带来一门新的空转：
+ *   -t 落空时 vitest 仍【退出 0】、摘要写「22 skipped」（实测 EXIT=0，报 skipped
+ *   而不是 "no tests"）⇒ 退出码单发拦不住「子进程什么都没跑」。要判「跑的就是这一发」
+ *   得有逐用例的状态行。tap-flat 无 ANSI 且把状态写成字面 `# SKIP`；verbose 也有用例名，
+ *   但状态是 ✓/↓ 两枚字形、整行被 ANSI 包边，字形属排版而非语义，不适合当尺子。
+ *   ⚠ 同一把刀也砍在老判据上：dot/verbose 在模块级 throw 时打「Tests no tests」而
+ *   tap-flat 不打（三 reporter 对照夹具实测）⇒ 换 reporter 会让那条
+ *   `not.toContain("no tests")` 变成【没有任何红形状的死字节】，那已删；它要证的形状由
+ *   同发第一条「绝不能出现『脏基准拒绝』」挡着（误伤时那六个字必然打印），变异臂 M6 作证。
+ */
+const CHILD_ARGS = [
+  "node_modules/vitest/vitest.mjs",
+  "run",
+  "test/arch/exempt-pierce.test.ts",
+  "--reporter=tap-flat",
+  "-t",
+  GATE_TEST_NAME,
+];
+
+/** 子进程摘要里「这一发【被执行了】」的判据。
+ *  tap-flat 对每条用例打 `ok N - <文件> > <套件> > <用例名> # time=…`，没跑到的
+ *  挂 `# SKIP`（round443 逐形状实测：收窄 ⇒ 无 SKIP；选择器指到别的用例或指到
+ *  不存在的名字 ⇒ 这一行照样在，但带 `# SKIP`）。
+ *  ⚠ 这里【不再】要求那一行以 `ok ` 开头（round443 变异机 M5b 摘掉该格后仍红 ⇒
+ *  它从没单独决定过判定）：gate 那发自己失败时子进程必然非零退出，那一格由下面的
+ *  退出码断言量，且归因更准 —— 用例跑了而失败时，红话说成「没跑到」是假的。 */
+function gateTestExecuted(out: string): boolean {
+  const line = out.split(/\r?\n/u).find((l) => l.includes(GATE_TEST_TITLE));
+  return line !== undefined && !line.includes("# SKIP");
+}
+
 function rollback() {
   writeFileSync(TARGET, ORIGINAL, "utf8");
   expect(readFileSync(TARGET, "utf8"), "回滚后字节必须与原文一致").toBe(
@@ -129,7 +175,7 @@ function rollback() {
 }
 
 describe("verify-open-invariants EXEMPT 穿透（round346）", () => {
-  it("启动基线自鉴：EXEMPT 无污染信号才允许跑穿透", () => {
+  it(GATE_TEST_TITLE, () => {
     // 模块加载期的 assertCleanBaseline() 已经从根上保证——这里重读一次
     // 工作树再比，专防"模块加载后、本 it 运行前"被外部写脏的窗口。
     // gate 语义（round353h）：EXEMPT 段内非 hex key = 污染 ⇒ 红；合法改动放行。
@@ -180,21 +226,12 @@ describe("verify-open-invariants EXEMPT 穿透（round346）", () => {
       // 模拟"一个新探针进程在污染后的工作树上启动"：spawn vitest 单独跑本文件，
       // 模块加载期的 assertCleanBaseline() 会 throw ⇒ 整文件红且点名"脏基准"。
       // env 切断子进程的 canary：否则子进程又会 spawn 孙进程 ⇒ 无限递归。
-      const r = spawnSync(
-        process.execPath,
-        [
-          "node_modules/vitest/vitest.mjs",
-          "run",
-          "test/arch/exempt-pierce.test.ts",
-          "--reporter=dot",
-        ],
-        {
-          cwd: ROOT,
-          encoding: "utf8",
-          timeout: 180_000,
-          env: { ...process.env, OPC_EXEMPT_SKIP_CANARY: "1" },
-        },
-      );
+      const r = spawnSync(process.execPath, CHILD_ARGS, {
+        cwd: ROOT,
+        encoding: "utf8",
+        timeout: 180_000,
+        env: { ...process.env, OPC_EXEMPT_SKIP_CANARY: "1" },
+      });
       const out = String(r.stdout) + String(r.stderr);
       expect(r.status !== 0, "污染基线下探针必须以非零退出").toBe(true);
       expect(out, "红话必须点名『脏基准拒绝』").toContain("脏基准拒绝");
@@ -217,35 +254,42 @@ describe("verify-open-invariants EXEMPT 穿透（round346）", () => {
     writeFileSync(TARGET, legit, "utf8");
     try {
       // 合法改动 ⇒ gate 放行（key 全 hex）⇒ 探针正常跑到测试阶段。
-      // 断言一：输出绝不能含"脏基准拒绝"（round353h 修的就是这个误伤）。
-      // 断言二：必须真的【跑到了测试】—— gate 拦截是 0 tests（模块级 throw 在
-      //   describe 外，vitest 报 no tests）；走到了描述阶段才有测试数。
-      //   （多出的 1234abcd 会让「EXEMPT 表 N 条 key」那条计数断言红，那是穿透的正常语义，
-      //   但测试数非 0 证明 gate 没有把整个文件拦在门外。）
-      const r = spawnSync(
-        process.execPath,
-        [
-          "node_modules/vitest/vitest.mjs",
-          "run",
-          "test/arch/exempt-pierce.test.ts",
-          "--reporter=dot",
-        ],
-        {
-          cwd: ROOT,
-          encoding: "utf8",
-          timeout: 180_000,
-          env: { ...process.env, OPC_EXEMPT_SKIP_CANARY: "1" },
-        },
-      );
+      // 断言一：输出绝不能含"脏基准拒绝"—— round353h 修的就是这枚误伤，也是「gate
+      //   把合法改动当污染」那个形状唯一的红入口（变异臂 M6 专量这一格）。
+      // 断言二/三（round443）：那一发【被执行了】+ 退出码 0。
+      //   原先【不能】断退出码：多出的那枚演示键会让子进程里「EXEMPT 表 N 条 key」那发
+      //   计数断言红；收窄到只跑 gate 那一发之后计数那发不在选择面里，退出码才干净可用。
+      //   但收窄又开了一门空转：`-t` 落空时 vitest 仍退出 0、摘要写「22 skipped」⇒
+      //   退出码单发拦不住「子进程什么都没跑」⇒ 再加 gateTestExecuted（那发行在且没挂
+      //   # SKIP），把空转与「选择器指到别的用例」两种形状一起挡掉。
+      // ⚠ 这一发原本还有一条 not.toContain("no tests")（round346 起就在），换 reporter
+      //   之后它【死了】：模块级 throw 时 dot 与 verbose 打「Tests no tests」而 tap-flat
+      //   不打（三 reporter 对照夹具实测）⇒ 没有任何可达的红形状。按本篇 §9 的口径
+      //   【删掉】而不是登记成「不被作证的格子」——那种登记是给「有因果但量不到」的，
+      //   这一格是压根不在判定链上；而它当年要证的「gate 误伤 ⇒ 走不到测试」本来就由
+      //   断言一挡着（误伤时那六个字必然打出来），不是少了证人。
+      const r = spawnSync(process.execPath, CHILD_ARGS, {
+        cwd: ROOT,
+        encoding: "utf8",
+        timeout: 180_000,
+        env: { ...process.env, OPC_EXEMPT_SKIP_CANARY: "1" },
+      });
       const out = String(r.stdout) + String(r.stderr);
       expect(
         out,
         "合法改动绝不能触发『脏基准拒绝』（round353h 修的就是这个误伤）",
       ).not.toContain("脏基准拒绝");
       expect(
-        out,
-        "合法改动下探针必须真的跑到测试阶段（gate 拦截 = 0 tests 才看不见测试数）",
-      ).not.toContain("no tests");
+        gateTestExecuted(out),
+        "子进程必须真跑到「" +
+          GATE_TEST_NAME +
+          "」那一发（-t 落空也退出 0、只打 skipped）：" +
+          out.slice(-600),
+      ).toBe(true);
+      expect(
+        r.status,
+        "子进程必须干净退出（启动即错也算没过）：" + out.slice(-500),
+      ).toBe(0);
     } finally {
       writeFileSync(TARGET, ORIGINAL, "utf8");
       expect(
@@ -255,25 +299,24 @@ describe("verify-open-invariants EXEMPT 穿透（round346）", () => {
     }
 
     // ── 还原后再起一个进程 ⇒ 恢复绿（gate 能区分干净与脏，不是恒红） ──
-    const r2 = spawnSync(
-      process.execPath,
-      [
-        "node_modules/vitest/vitest.mjs",
-        "run",
-        "test/arch/exempt-pierce.test.ts",
-        "--reporter=dot",
-      ],
-      {
-        cwd: ROOT,
-        encoding: "utf8",
-        timeout: 180_000,
-        env: { ...process.env, OPC_EXEMPT_SKIP_CANARY: "1" },
-      },
-    );
+    const r2 = spawnSync(process.execPath, CHILD_ARGS, {
+      cwd: ROOT,
+      encoding: "utf8",
+      timeout: 180_000,
+      env: { ...process.env, OPC_EXEMPT_SKIP_CANARY: "1" },
+    });
+    const out2 = String(r2.stdout) + String(r2.stderr);
     expect(
       r2.status === 0,
-      "还原后探针必须恢复绿，gate 不是恒红: " +
-        (String(r2.stdout) + String(r2.stderr)).slice(-800),
+      "还原后探针必须恢复绿，gate 不是恒红: " + out2.slice(-800),
+    ).toBe(true);
+    // 退出码 0 不等于「跑到了」：-t 落空同样退出 0 ⇒ 这一发也要自证跑过。
+    expect(
+      gateTestExecuted(out2),
+      "还原后的子进程必须真跑到「" +
+        GATE_TEST_NAME +
+        "」那一发：" +
+        out2.slice(-600),
     ).toBe(true);
   });
 

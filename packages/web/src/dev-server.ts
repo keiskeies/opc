@@ -71,6 +71,7 @@ const MIME: Record<string, string> = {
   ".svg": "image/svg+xml",
 };
 
+import { forwardHeaders } from "./dev-proxy-headers.js";
 /**
  * 签名实现在 dev-sign.ts（同目录）。拆出去的理由写在那边文件头：
  * 这个文件末尾有 server.listen()，测试 import 不进来，而那份规范串【必须有测试】。
@@ -126,14 +127,11 @@ function proxy(
         headers: devSign(m, target, body),
       },
       (r) => {
-        const ct =
-          r.headers["content-type"] ?? "application/json; charset=utf-8";
+        // 上游响应头整份转给浏览器（映射与逐跳头处理在 dev-proxy-headers.ts，
+        // 那边文件头写着为什么这一格的默认必须是透传而不是名单）。
         // 一律按流透传（SSE 的 GET /events 靠这个才活着：先攒成字符串等于等连接关闭，
         // 界面会一直空白。普通 JSON 也是流，多这一致性没有代价）。
-        res.writeHead(r.statusCode ?? 502, {
-          "content-type": ct,
-          "cache-control": "no-cache",
-        });
+        res.writeHead(r.statusCode ?? 502, forwardHeaders(r.headers));
         r.pipe(res);
         // 浏览器关掉页签 / 切走视图 ⇒ 必须把上游一起拆掉。
         // SSE 上游是一条【长期挂着的订阅】（sse.ts 的 finally 里那次 sub.close() 是
