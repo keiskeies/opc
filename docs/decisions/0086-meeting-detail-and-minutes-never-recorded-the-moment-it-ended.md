@@ -2,7 +2,7 @@
 
 ## 1. 一句话
 
-契约的 `meetingViewSchema` 一直带着 `concluded_at`（`packages/contracts/src/meeting.ts:51`），服务端在散会与取消两条路径上都真把它写进库（`packages/hub/src/meetings/service.ts:136` / `packages/hub/src/meetings/service.ts:139`），视图也照映射（`packages/hub/src/meetings/service.ts:236`）——而会议详情页只渲染 `opened_at`（`packages/web/public/group.js:3172` 那句「主持：… · 开场于 …」），结论区里决定、负责人、截止三样齐全，唯独「什么时候散的」不在；纪要正文更硬：`meetingSummaryMarkdown` 自己的注释写着「会议事实一项不缺」（`packages/hub/src/documents/deposit.ts:105`），列出来的事实里也没有它。补的正是这一项：详情加一行时刻（`packages/web/public/group.js:3073`），纪要加一行（`packages/hub/src/documents/deposit.ts:132`）。
+契约的 `meetingViewSchema` 一直带着 `concluded_at`（`packages/contracts/src/meeting.ts:51`），服务端在散会与取消两条路径上都真把它写进库（`packages/hub/src/meetings/service.ts:138` / `packages/hub/src/meetings/service.ts:141`），视图也照映射（`packages/hub/src/meetings/service.ts:239`）——而会议详情页只渲染 `opened_at`（`packages/web/public/group.js:3172` 那句「主持：… · 开场于 …」），结论区里决定、负责人、截止三样齐全，唯独「什么时候散的」不在；纪要正文更硬：`meetingSummaryMarkdown` 自己的注释写着「会议事实一项不缺」（`packages/hub/src/documents/deposit.ts:105`），列出来的事实里也没有它。补的正是这一项：详情加一行时刻（`packages/web/public/group.js:3073`），纪要加一行（`packages/hub/src/documents/deposit.ts:132`）。
 
 ## 2. 复算：这一格是怎么被指出来的
 
@@ -26,7 +26,7 @@
 
 ## 3. 一列两笔写入：取消那一刻也写在 `concluded_at`
 
-`CONCLUDE_SQL` 与 `CANCEL_SQL` 写的是同一列（`packages/hub/src/meetings/service.ts:136`、`packages/hub/src/meetings/service.ts:139`），语义却两样。所以渲染侧标签必须分两支（`concluded ? "散会于" : "取消于"`，`packages/web/public/group.js:3073`）：写成常量「散会于」在数据上不算错、在界面上是撒谎——一场被取消的会看起来像开完了。M2 就是这一发，它只在线 6 红。
+`CONCLUDE_SQL` 与 `CANCEL_SQL` 写的是同一列（`packages/hub/src/meetings/service.ts:138`、`packages/hub/src/meetings/service.ts:141`），语义却两样。所以渲染侧标签必须分两支（`concluded ? "散会于" : "取消于"`，`packages/web/public/group.js:3073`）：写成常量「散会于」在数据上不算错、在界面上是撒谎——一场被取消的会看起来像开完了。M2 就是这一发，它只在线 6 红。
 
 时刻的格式化复用 `fmtDateTime`（`packages/web/public/group.js:80`）：它本身对假值返回「—」，而这一格只在 `concluded || cancelled` 分支里渲染（服务端两笔 UPDATE 必然写入该列），所以**没有**再加一层 null 挡。第一版写了挡，随后按 YAGNI 删掉并复跑确认判据不受影响——判据能区分「挡与不挡」的分支根本到不了，留着就是死码。
 

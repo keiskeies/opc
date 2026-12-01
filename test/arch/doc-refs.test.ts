@@ -1758,11 +1758,11 @@ const SNAP: Record<string, string> = {
     "/** Markdown 是文档中心的权威正文；会议事实一项不缺，空值也明确写“未记录”。 */",
   "0086-meeting-detail-and-minutes-never-recorded-the-moment-it-ended.md>packages/hub/src/documents/deposit.ts:132":
     "`- 散会时刻：${deadlineText(meeting.concluded_at)}`,",
-  "0086-meeting-detail-and-minutes-never-recorded-the-moment-it-ended.md>packages/hub/src/meetings/service.ts:136":
+  "0086-meeting-detail-and-minutes-never-recorded-the-moment-it-ended.md>packages/hub/src/meetings/service.ts:138":
     "\" status = 'concluded', concluded_at = ?, next_speaker_member_id = NULL\" +",
-  "0086-meeting-detail-and-minutes-never-recorded-the-moment-it-ended.md>packages/hub/src/meetings/service.ts:139":
+  "0086-meeting-detail-and-minutes-never-recorded-the-moment-it-ended.md>packages/hub/src/meetings/service.ts:141":
     "\"UPDATE meetings SET status = 'cancelled', concluded_at = ?,\" +",
-  "0086-meeting-detail-and-minutes-never-recorded-the-moment-it-ended.md>packages/hub/src/meetings/service.ts:236":
+  "0086-meeting-detail-and-minutes-never-recorded-the-moment-it-ended.md>packages/hub/src/meetings/service.ts:239":
     'concluded_at: row["concluded_at"],',
   "0086-meeting-detail-and-minutes-never-recorded-the-moment-it-ended.md>packages/web/public/group.js:80":
     "const fmtDateTime = (value) =>",
@@ -1780,7 +1780,7 @@ const SNAP: Record<string, string> = {
     "/** Markdown 是文档中心的权威正文；会议事实一项不缺，空值也明确写“未记录”。 */",
   "INDEX.md>packages/hub/src/documents/deposit.ts:132":
     "`- 散会时刻：${deadlineText(meeting.concluded_at)}`,",
-  "INDEX.md>packages/hub/src/meetings/service.ts:136":
+  "INDEX.md>packages/hub/src/meetings/service.ts:138":
     "\" status = 'concluded', concluded_at = ?, next_speaker_member_id = NULL\" +",
   "INDEX.md>packages/web/public/group.js:3073":
     'h("dt", { text: concluded ? "散会于" : "取消于" }),',

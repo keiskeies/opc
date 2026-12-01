@@ -35,6 +35,7 @@ export type MeetingServiceCode =
   | "meeting_not_found"
   | "group_not_found"
   | "member_not_found"
+  | "task_not_found"
   | "not_participant"
   | "member_archived"
   | "bad_body"
@@ -55,6 +56,7 @@ export function meetingServiceStatus(code: MeetingServiceCode): number {
     case "meeting_not_found":
     case "group_not_found":
     case "member_not_found":
+    case "task_not_found":
       return 404;
     case "not_writable":
       return 500;
@@ -140,6 +142,7 @@ const CANCEL_SQL =
   " next_speaker_member_id = NULL WHERE id = ? AND status = 'open'";
 
 const GROUP_EXISTS_SQL = "SELECT 1 AS hit FROM groups WHERE group_id = ?";
+const TASK_EXISTS_SQL = "SELECT 1 AS hit FROM tasks WHERE id = ?";
 const MEMBER_STATUS_SQL = "SELECT status FROM members WHERE member_id = ?";
 const GROUP_SEAT_SQL =
   "SELECT 1 AS hit FROM group_members WHERE group_id = ? AND member_id = ?";
@@ -423,6 +426,14 @@ export async function createMeeting(
     const db = requireScopeDb("createMeeting.preflight");
     if (one(db, GROUP_EXISTS_SQL, [req.group_id]) === undefined) {
       return err("group_not_found", `群 [${req.group_id}] 不存在，整单未写。`);
+    }
+    // task_id 指向 tasks(id)，而 SQLite 到 INSERT 才撞外键：那会越过这里抛成未映射的
+    // 500。与建档 validateTask / 建群 linkGroupTask 同一口径先查后写。
+    if (
+      req.task_id !== undefined &&
+      one(db, TASK_EXISTS_SQL, [req.task_id]) === undefined
+    ) {
+      return err("task_not_found", `任务 [${req.task_id}] 不存在，整单未写。`);
     }
     for (const memberId of participants) {
       const invalid = activeGroupMember(db, req.group_id, memberId);

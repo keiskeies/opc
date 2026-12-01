@@ -107,6 +107,22 @@ async function world(): Promise<{
   return { q, db, bus: new RecordingBus(), groupId: group.group.group_id };
 }
 
+/** 真任务行：建 documents.task_id 指向的那条外键目标（与 groups 测试同一手写法）。 */
+function insertTask(db: DatabaseSync, id: string): void {
+  db.prepare(
+    "INSERT INTO tasks (id, title, status, assigned_role, current_node, created_at, updated_at)" +
+      " VALUES (?, '任务', 'pending', 'dev', 'start', ?, ?)",
+  ).run(id, NOW, NOW);
+}
+
+function countEvents(db: DatabaseSync): number {
+  return (
+    db.prepare("SELECT COUNT(*) AS count FROM events").get() as {
+      count: number;
+    }
+  ).count;
+}
+
 const boss = { kind: "boss" } as const;
 const pm = { kind: "member", memberId: "pm-1" } as const;
 const dev = { kind: "member", memberId: "dev-1" } as const;
@@ -181,6 +197,50 @@ describe("document creation and versions", () => {
       template: { template_id: "tpl_custom", builtin: false },
     });
     expect(listTemplates(db)).toHaveLength(5);
+  });
+
+  it("挂不存在的任务 ⇒ task_not_found，整单不写（与建群/开会同一口径）", async () => {
+    const { q, db, bus } = await world();
+    const before = countEvents(db);
+    const result = await createDocument(q, bus, {
+      viewer: boss,
+      req: {
+        kind: "markdown",
+        title: "幽灵任务档案",
+        body_text: "x",
+        task_id: "ghost-task",
+      },
+      nowMs: NOW,
+      newId: () => "unused-doc",
+    });
+    expect(result).toMatchObject({ ok: false, code: "task_not_found" });
+    expect(
+      db
+        .prepare("SELECT COUNT(*) AS count FROM documents WHERE title = ?")
+        .get("幽灵任务档案"),
+    ).toEqual({ count: 0 });
+    expect(countEvents(db)).toBe(before);
+    expect(bus.published).toEqual([]);
+  });
+
+  it("同一份请求换成真任务必须建得出 —— 否则上一条的绿可能来自「task_id 一律拒」", async () => {
+    const { q, db, bus } = await world();
+    insertTask(db, "task-real");
+    const real = await createDocument(q, bus, {
+      viewer: boss,
+      req: {
+        kind: "markdown",
+        title: "真任务档案",
+        body_text: "x",
+        task_id: "task-real",
+      },
+      nowMs: NOW,
+      newId: () => "doc-real",
+    });
+    expect(real).toMatchObject({
+      ok: true,
+      document: { doc_id: "doc-real", task_id: "task-real" },
+    });
   });
 
   it("enforces optimistic concurrency and restores by adding a new version", async () => {
@@ -654,6 +714,7 @@ describe("document write resilience", () => {
   it("maps document errors to stable status categories", () => {
     expect(documentServiceStatus("document_not_found")).toBe(404);
     expect(documentServiceStatus("version_not_found")).toBe(404);
+    expect(documentServiceStatus("task_not_found")).toBe(404);
     expect(documentServiceStatus("not_authorized")).toBe(403);
     expect(documentServiceStatus("version_conflict")).toBe(409);
     expect(documentServiceStatus("bad_body")).toBe(422);

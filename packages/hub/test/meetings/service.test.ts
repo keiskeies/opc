@@ -109,6 +109,14 @@ function ids(...values: string[]): () => string {
   return () => values[index++] ?? `generated-${index}`;
 }
 
+/** 真任务行：建 meetings.task_id 指向的那条外键目标（与 groups 测试同一手写法）。 */
+function insertTask(db: DatabaseSync, id: string): void {
+  db.prepare(
+    "INSERT INTO tasks (id, title, status, assigned_role, current_node, created_at, updated_at)" +
+      " VALUES (?, '任务', 'pending', 'dev', 'start', ?, ?)",
+  ).run(id, NOW, NOW);
+}
+
 function eventCount(db: DatabaseSync): number {
   return (
     db.prepare("SELECT COUNT(*) AS count FROM events").get() as {
@@ -227,6 +235,47 @@ describe("meeting lifecycle", () => {
       ok: true,
       meeting: { speaking_order: ["pm-1"], next_speaker_member_id: "pm-1" },
     });
+  });
+
+  it("挂不存在的任务 ⇒ task_not_found，整单不写（与建群/建档同一口径）", async () => {
+    const { q, db, bus, groupId } = await world();
+    const before = eventCount(db);
+    const result = await createMeeting(q, bus, {
+      req: {
+        group_id: groupId,
+        topic: "幽灵任务会议",
+        moderator_member_id: "pm-1",
+        speaking_order: ["pm-1", "dev-1"],
+        task_id: "ghost-task",
+      },
+      nowMs: NOW,
+      newId: ids("unused-conv", "unused-meeting", "unused-card"),
+    });
+    expect(result).toMatchObject({ ok: false, code: "task_not_found" });
+    expect(
+      db
+        .prepare("SELECT COUNT(*) AS count FROM meetings WHERE topic = ?")
+        .get("幽灵任务会议"),
+    ).toEqual({ count: 0 });
+    expect(eventCount(db)).toBe(before);
+    expect(bus.published).toEqual([]);
+  });
+
+  it("同一份请求换成真任务必须开得出 —— 否则上一条的绿可能来自「task_id 一律拒」", async () => {
+    const { q, db, bus, groupId } = await world();
+    insertTask(db, "task-real");
+    const real = await createMeeting(q, bus, {
+      req: {
+        group_id: groupId,
+        topic: "真任务会议",
+        moderator_member_id: "pm-1",
+        speaking_order: ["pm-1", "dev-1"],
+        task_id: "task-real",
+      },
+      nowMs: NOW,
+      newId: ids("conv-real", "meeting-real", "card-real"),
+    });
+    expect(real).toMatchObject({ ok: true, meeting: { task_id: "task-real" } });
   });
 
   it("enforces the persisted turn order and supports an explicit next speaker", async () => {
@@ -405,6 +454,7 @@ describe("meeting lifecycle", () => {
     });
     expect(getMeeting(db, "meeting-broadcast")?.turns).toHaveLength(1);
     expect(meetingServiceStatus("meeting_not_found")).toBe(404);
+    expect(meetingServiceStatus("task_not_found")).toBe(404);
     expect(meetingServiceStatus("meeting_closed")).toBe(409);
     expect(meetingServiceStatus("not_your_turn")).toBe(409);
     expect(meetingServiceStatus("bad_body")).toBe(422);
