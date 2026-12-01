@@ -24,7 +24,7 @@
  * 而绕过时类型会缺。这是 §8.2 第 4 条同一种思路：能绕过的那条路不要留在那里。
  */
 
-import { encodeSseFrame, type SseFrame } from "@opc/contracts";
+import { encodeSseFrame, feedItemSchema, type SseFrame } from "@opc/contracts";
 import type { EventBus, EventSubscription, FeedItem } from "../events/bus.js";
 
 /** 快照的形状：一个拉当前状态的函数 + 它对应的资源名（进日志与 degraded 提示）。 */
@@ -215,7 +215,24 @@ export class ResumeStream<T> {
    */
   #next(item: FeedItem): SseFrame | null {
     if (item.seq <= this.#highest) return null;
+    // 出口拒发（0121 同条、0123 落地）：帧内容不合契约就【不发】。
+    // seq 必须【照常前进】：跳过 ≠ 停驻 —— #highest 记的是「这条流处理到哪一格」，
+    // 坏帧也占一格序号，流不会因为这一帧的形状而把游标停在它左侧。
+    // （跨连接的去重由各连接自己的 fromSeq 起算：环里还没被挤出的坏帧，
+    // 每条新连接都要重新付一次跳过 —— 0121 §4 量过的那个成本，与这里无关。）
     this.#highest = item.seq;
+    const parsed = feedItemSchema.safeParse(item);
+    if (!parsed.success) {
+      console.warn(
+        "[hub] SSE 出口拒发不合 feedItemSchema 的帧（seq " +
+          item.seq +
+          ", kind " +
+          item.kind +
+          "）：" +
+          parsed.error.message,
+      );
+      return null;
+    }
     return {
       event: item.kind,
       id: String(item.seq),

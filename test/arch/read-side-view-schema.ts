@@ -280,17 +280,7 @@ export const UNAPPLIED_READ_SIDE_ROSTER: readonly UnappliedEntry[] = [
       ".parse ⇒ 在外层再判一次，判的是「刚拼好的字面量形状对不对」= 一把只会绿的尺子。" +
       "要收宽得先有能造出非法外层形状的入口，别照着这行去接线凑数。",
   },
-  {
-    schema: "feedItemSchema",
-    reason:
-      "【读侧契约先行 + 闸在另一侧】SSE 帧的对外形状（api.ts:907，.passthrough()）。hub/src 里提到它的" +
-      "全是注释（events/bus.ts 的族级注释第 ③ 条与 MeetingSummaryReady 变体上方那条、replay/query.ts:14、" +
-      "serve/charter-pump.ts:307、documents/service.ts 的 MeetingSummaryReady 广播处）在论证「帧的 taskId " +
-      "可以缺席」，hub/src 没有任何一处真的 feedItemSchema.parse / safeParse 一帧。⚠ 但【不是没人执行它】：" +
-      "消费端 packages/web 的 applyEvent 对每帧 safeParse、解不开就抛，app.js 接住后标 stale + 重拉快照" +
-      "（0121 实测）。所以这一格是「闸立在消费侧」而不是「闸不存在」，生产侧的配平由 " +
-      "test/arch/event-frame-shape.ts 那把尺子接（0121）。",
-  },
+
   {
     schema: "approvalDetailResponseSchema",
     reason:

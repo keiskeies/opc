@@ -147,7 +147,6 @@ describe("② 今天除具名保留那几枚外全部已应用（未落地集合
       "approvalDetailResponseSchema",
       "assetViewSchema",
       "dispatchRuleListResponseSchema",
-      "feedItemSchema",
     ]);
   });
 });

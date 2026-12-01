@@ -31,7 +31,7 @@ import { dirname, join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { decodeSseFrame, type SseFrame } from "@opc/contracts";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { migrate } from "../../src/db/migrate.js";
 import { type DomainEvent, InMemoryEventBus } from "../../src/events/bus.js";
 import type { HubDeps } from "../../src/http/app.js";
@@ -684,6 +684,38 @@ describe("SSE 真流", () => {
     const got = await st.frames(2); // 同一条连接上收到后到的那一帧
     expect(got[1]?.id).toBe("1");
     expect(JSON.parse(got[1]?.data ?? "{}").to).toBe("IN_REVIEW");
+    st.destroy();
+  });
+
+  it("SSE 出口逐帧校验：内容不合 feedItemSchema 的帧【不发】，seq 照常前进（0123）", async () => {
+    const h = await harness();
+    const st = await openSigned(h, "/events?cursor=0");
+    await st.frames(1); // 只有快照
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    // 坏帧：taskId 是空串 —— 类型上是合法 string，但 feedItemSchema 的
+    // taskId: z.string().min(1) 拒收。publishPersisted 只看 seq、不看内容 ⇒
+    // 它能进环；【出口】必须把它吞掉而不是原样发出去。
+    h.bus.publishPersisted(
+      {
+        kind: "TaskStateChanged",
+        taskId: "",
+        from: "IN_PROGRESS",
+        to: "IN_REVIEW",
+      },
+      1,
+    );
+    h.bus.publishPersisted(evt("task-2", "IN_PROGRESS", "DONE"), 2);
+    const got = await st.frames(2); // 快照 + 第 2 号（坏帧被跳）
+    expect(got.map((f) => f.id)).toEqual([undefined, "2"]);
+    expect(JSON.parse(got[1]?.data ?? "{}").taskId).toBe("task-2");
+    expect(got.some((f) => f.id === "1")).toBe(false);
+    // 「打一条 admin 日志」这半根线也要有自己的证人：拒发不是沉默丢帧，
+    // console.warn 必须真的收到那次告警。
+    expect(warn).toHaveBeenCalledOnce();
+    expect(warn.mock.calls[0]?.[0]).toMatch(
+      /SSE 出口拒发不合 feedItemSchema 的帧（seq 1, kind TaskStateChanged）/,
+    );
+    warn.mockRestore();
     st.destroy();
   });
 
