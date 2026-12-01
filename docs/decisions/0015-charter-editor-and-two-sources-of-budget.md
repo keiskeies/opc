@@ -49,8 +49,8 @@ $ grep -rn "consumed_cents" --include='*.ts' packages/hub/src
    ⇒ 除 tracker 的 `consumed_cents + ?` 之外，只有一处【读】（读来显示；坐标见下面那段「行号与后效」）。
 ```
 
-> **行号与后效（Task 4.1 重测时补；GET /today 那轮又补过一次）**：上面那条 grep 报的 438
-> 是当时的行号，现在那条读在 `http/app.ts:1292`（同一行内容：Task 4.1 那轮顶下去 431 行，
+> **行号与后效（Task 4.1 重测时补；GET /today 那轮又补过一次；0117 那轮换了文件）**：上面那条 grep 报的 438
+> 是当时的行号，现在那条读在 `http/task-view.ts:108`（同一行内容：Task 4.1 那轮顶下去 431 行，
 > 0031 那轮又顶下去 97 行，`GET /today` 那轮在本函数上方加了 12 行 ⇒ 顶到 1046，
 > 0049 那轮为驱动器状态又顶下去 45 行 ⇒ 顶到 1091，岗位书与预算两组端点从 `dispatch`
 > 拆进 `http/charter.ts` 与 `http/budget.ts` 那一次在其上方净增 59 行 ⇒ 现在 1150，
@@ -59,7 +59,9 @@ $ grep -rn "consumed_cents" --include='*.ts' packages/hub/src
 > （import 3 + 分派 2 + `Route` 联合那条 kind 18 + `matchRoute` 那一支 15 + 详情 handler 35，
 > 五段都由 `git diff -U0` 的 hunk 头读出，不是推算）⇒ 现在 1241；
 > 群角色上层端点登记那轮给 dispatch 加契约端点 501 兜底，连同 biome 格式重排
-> 在其上方净增 52 行 ⇒ 顶到 1293；后续 biome 再重排上移 9 行 ⇒ 现在 1284。
+> 在其上方净增 52 行 ⇒ 顶到 1293；后续 biome 再重排上移 9 行 ⇒ 现在 1284；
+> 0117 那轮这条读【换了文件】—— `GET /api/v1/tasks/:id` 与老面 `GET /tasks/:id` 要共用同一份
+> 列名单与视图闸门，`TASK_COLUMNS` 连同这段映射整段搬进 `http/task-view.ts` ⇒ 现在 108。
 > 同一行内容被顶过【九】次而每次都要靠快照守卫才没人把坐标读成事实 —— 这正是它存在的全部理由）。
 > 另外上面那四条测的是**本轮动手之前**的仓库，本轮自己就否掉了其中两条：
 > `INSERT INTO budgets` 现在除了 tracker 那一处还有 `charter/budget-sync.ts` 的一处，

@@ -76,6 +76,9 @@ describe("matchContractEndpoint", () => {
       search: 1,
       assets: 2,
       rhythm: 4,
+      // 0117 补的读口：文档抽屉要把 documents.task_id 显示成标题，而工作台只走
+      // /api/v1 前缀。它开的是 v1 面上【第一个】tasks 族端点，所以这张表原先没有这一项。
+      tasks: 1,
     };
     for (const [family, count] of Object.entries(expected)) {
       expect(
@@ -96,7 +99,7 @@ describe("matchContractEndpoint", () => {
   it("preserves the full API surface as a disjoint implemented/unimplemented union", () => {
     expect(
       API_ENDPOINTS.filter((endpoint) => endpoint.includes("/api/v1/")),
-    ).toHaveLength(75);
+    ).toHaveLength(76);
     const implemented = API_ENDPOINTS.filter((endpoint) =>
       IMPLEMENTED_ENDPOINTS.includes(endpoint),
     );

@@ -140,6 +140,11 @@ export const API_ENDPOINTS = [
   "POST /api/v1/rhythm/events",
   "GET /api/v1/research/today",
   "POST /api/v1/research/today",
+  // 下面这条【不在】实施计划那份清单里，是后来补的读口（0117）：文档抽屉要把
+  // documents.task_id 显示成标题，而工作台前端只走 /api/v1 前缀，够不着 legacy
+  // GET /tasks/:id。放在这份区块【之后】而不是插进上面那段照抄的清单里，是为了让
+  // 「哪几条来自计划、哪几条是计划外补的」在这张表上仍然看得出来。
+  "GET /api/v1/tasks/:id",
 ] as const;
 export type ApiEndpoint = (typeof API_ENDPOINTS)[number];
 
@@ -254,6 +259,7 @@ export const IMPLEMENTED_ENDPOINTS: readonly ApiEndpoint[] = [
   "POST /api/v1/rhythm/events",
   "GET /api/v1/research/today",
   "POST /api/v1/research/today",
+  "GET /api/v1/tasks/:id",
 ];
 
 /**

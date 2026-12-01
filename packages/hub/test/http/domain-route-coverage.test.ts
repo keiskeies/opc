@@ -3,14 +3,14 @@ import { describe, expect, it } from "vitest";
 import { buildDomainRouter } from "../../src/http/registrars.js";
 
 describe("domain route registration", () => {
-  it("registers all 75 planned /api/v1 endpoints exactly once", () => {
+  it("registers all 76 planned /api/v1 endpoints exactly once", () => {
     const router = buildDomainRouter();
     const planned = API_ENDPOINTS.filter((endpoint) =>
       endpoint.includes("/api/v1/"),
     );
-    expect(planned).toHaveLength(75);
-    expect(router.registeredEndpoints()).toHaveLength(75);
-    expect(new Set(router.registeredEndpoints()).size).toBe(75);
+    expect(planned).toHaveLength(76);
+    expect(router.registeredEndpoints()).toHaveLength(76);
+    expect(new Set(router.registeredEndpoints()).size).toBe(76);
     for (const endpoint of planned) {
       expect(router.has(endpoint), endpoint).toBe(true);
     }

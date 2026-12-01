@@ -18,6 +18,7 @@ import {
   NO_UI_CALLER_ROSTER,
   type NoUiCallerEntry,
   normalizePath,
+  pathStem,
   stripComments,
   UI_ROOT,
 } from "./ui-caller-roster.js";
@@ -186,14 +187,30 @@ describe("真仓库读数", () => {
     }
   });
 
-  it("归一化在真契约上无碰撞（有碰撞时 checkRoster 先红，读数不作数）", () => {
+  it("归一化在真契约上除双路由别名族外无碰撞（有碰撞时 checkRoster 先红，读数不作数）", () => {
     // 比对【不同路径】：67 条路径里 26 条挂了多个方法，条目级比对会把多方法当碰撞。
     const paths = [
       ...new Set(implemented.map((e) => endpointPath(e) as string)),
     ];
-    const keys = paths.map((p) => normalizePath(p));
     expect(paths.length).toBeGreaterThan(50);
-    expect(new Set(keys).size).toBe(keys.length);
+    // ⚠ 不再是「一个都不许撞」：`/tasks/:id` 与 `/api/v1/tasks/:id` 撞成 `/tasks/{}`
+    // 是双路由架构对同一操作的双面（0117 补 v1 读口后出现的第一个别名族），判据 ①
+    // 按词根放行。这里的复算口径要与 ① 一致：撞了的那一组必须词根全同。
+    const byPattern = new Map<string, string[]>();
+    for (const p of paths) {
+      const k = normalizePath(p);
+      if (!byPattern.has(k)) byPattern.set(k, []);
+      const prev = byPattern.get(k) as string[];
+      if (!prev.includes(p)) prev.push(p);
+    }
+    const collided = [...byPattern].filter(
+      ([, ps]) => new Set(ps.map((p) => pathStem(p))).size > 1,
+    );
+    expect(collided).toEqual([]);
+    // 别名族本身要真实存在（否则「按词根放行」这根线没有被量过 = 判据 ① 的放行支
+    // 是一格死字节）：今天恰好就是 /tasks/{} 那一组。
+    const aliases = [...byPattern].filter(([, ps]) => ps.length > 1);
+    expect(aliases.length).toBe(1);
   });
 
   it("同一路径挂多个方法不算碰撞（否则判据恒红，等于没有判据）", () => {

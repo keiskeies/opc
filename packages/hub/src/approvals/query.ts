@@ -47,7 +47,7 @@ import { assertSingleStatement } from "../db/write-queue.js";
 import { autoApprove } from "../policy/auto-approve.js";
 
 /**
- * 具名列，理由与 app.ts 的 `TASK_COLUMNS` 同一条：`SELECT *` 会让以后加的任何一个
+ * 具名列，理由与 task-view.ts 的 `TASK_COLUMNS` 同一条：`SELECT *` 会让以后加的任何一个
  * 内部列【自动】变成对外契约，而那一刻没人 review 过它。
  * 这里尤其不能 `*`：`parameters` 里装着证据摘要，`decision_note` 是决策附件，
  * 两个都不属于列表接口（0026 的视图字段表逐条给了理由）。

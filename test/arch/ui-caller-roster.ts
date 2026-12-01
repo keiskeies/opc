@@ -83,6 +83,17 @@ export function isDegeneratePattern(pattern: string): boolean {
 }
 
 /**
+ * 一条路径剥掉 `/api/v1` 前缀后的【词根】。归一化本身就剥这层前缀（把渲染侧两条
+ * 绕过传输层的直连写法归一到同形），所以「`/x` 与 `/api/v1/x`」必然压成同一模式——
+ * 这正是【双路由架构】那一格：同一操作既有 legacy 面又有 v1 面，是刻意共存，
+ * 不是两条不同操作被磨平。判据 ① 把这种别名族单独放行（下面 collide 支按词根分组），
+ * 但【只】放行这一种：词根不同的任意两路（如 `/a/:x/b` 与 `/a/:y/b`）仍是真碰撞。
+ */
+export function pathStem(path: string): string {
+  return path.replace(/^\/api\/v1/u, "");
+}
+
+/**
  * 返回 "" = 名单与今天的读数自洽；非空 = 人话报警。判据纯化（不碰盘），口径同
  * desktop-honest-label.ts / claims-registry.ts。
  *
@@ -94,6 +105,10 @@ export function checkRoster(f: RosterFacts): string {
   // ① 归一化必须无碰撞。⚠ 比对的是【不同的路径字符串】压成同一模式，不是端点条目：
   // 同一条路径挂多个方法（实测 67 条路径里有 26 条如此）是契约的常态，拿条目数判
   // 会把「GET 与 POST 同在 /tasks」报成碰撞 —— 那是把判据立成恒红，等于没有判据。
+  // ⚠ 且按【词根】再收一层：`/tasks/:id` 与它的 v1 面 `/api/v1/tasks/:id` 归一后同为
+  //   `/tasks/{}`，那是双路由对同一操作的刻意双面（GET /api/v1/tasks/:id 正是文档抽屉
+  //   走 request() 那条 `/api/v1` 前缀够得到任务读口而补的），不是名单分辨力丢了。
+  //   放行仅到词根这一层：词根不同却撞进同模式的任意两路照旧红（下面按 stem 归堆）。
   const byPattern = new Map<string, string[]>();
   for (const ep of f.implemented) {
     const path = endpointPath(ep);
@@ -103,17 +118,21 @@ export function checkRoster(f: RosterFacts): string {
     if (prev === undefined) byPattern.set(key, [path]);
     else if (!prev.includes(path)) prev.push(path);
   }
-  const collided = [...byPattern].filter(([, v]) => v.length > 1);
+  const collided = [...byPattern].filter(([, paths]) => {
+    const stems = new Set(paths.map((p) => pathStem(p)));
+    return stems.size > 1;
+  });
   if (collided.length > 0) {
     const first = collided[0] as [string, string[]];
     return (
       "归一化把 " +
       collided.length +
-      " 组不同路径压成同一个模式（例如 " +
+      " 组【词根不同】的路径压成同一个模式（例如 " +
       first[0] +
       " ← " +
       first[1].join(" | ") +
-      "）⇒ 名单里一条登记会盖住两条，这张名单失去分辨力。先改形状再谈读数"
+      "）⇒ 名单里一条登记会盖住两条不同操作，这张名单失去分辨力。先改形状再谈读数" +
+      "（仅 legacy 面与其 /api/v1 双面同词根者按双路由架构放行）"
     );
   }
 

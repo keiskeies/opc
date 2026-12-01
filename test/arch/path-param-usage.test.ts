@@ -2,13 +2,13 @@
  * 「端点模板声明的 :param ⟺ handler 真的读这个名字」路径参数承重守卫（0107）的判据测试。
  *
  * 四段（照 endpoint-wiring / ddl-table-orphan 的形状）：
- *  ① 取材面非空（真实树：75 条 .add、47 条带 :param、32 条读到与模板同名的键、14 条整份转发；
+ *  ① 取材面非空（真实树：76 条 .add、48 条带 :param、33 条读到与模板同名的键、14 条整份转发；
  *     B 硬线 0 命中、A 精确判据 1 命中且恰为名单里那条 ⇒ checkPathParamUsage 返回空串）。
  *  ② 判据承重（合成：三支各守一根线，每根线喂它自己那格失守的事实，各自红在该红的那支上，
  *     绝不共用同一份合成数据）。
  *  ③ 取材器自身的牙（AST 跳过注释里的假 .add；handler 定义/非字符串实参不计数；
  *     整份转发的那条【不】被 A 误判——静态判不了就不能装判得了）。
- *  ④ 反向自证（真实树里 32 条「声明且读到同名键」的端点，随便把一条改成只转发不读 ⇒ A 立刻点名它；
+ *  ④ 反向自证（真实树里 33 条「声明且读到同名键」的端点，随便把一条改成只转发不读 ⇒ A 立刻点名它；
  *     名单里那条一旦开始读 params ⇒ ③b 名单过期那支红）。
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -46,10 +46,10 @@ const synth = (lines: readonly string[]): ParamUsageFact[] =>
   extractParamUsage(lines.join("\n"), "synth.ts");
 
 describe("① 取材面非空 + 真实读数锁死（漏扫会让 ②③④ 拿空集互比 = 假绿一片）", () => {
-  it("75 条 .add / 47 条模板带 :param / 32 条读到同名键 / 14 条整份转发", () => {
-    expect(FACTS.length).toBe(75);
-    expect(TEMPLATED.length).toBe(47);
-    expect(TEMPLATED.filter((f) => f.readNames.length > 0).length).toBe(32);
+  it("76 条 .add / 48 条模板带 :param / 33 条读到同名键 / 14 条整份转发", () => {
+    expect(FACTS.length).toBe(76);
+    expect(TEMPLATED.length).toBe(48);
+    expect(TEMPLATED.filter((f) => f.readNames.length > 0).length).toBe(33);
     expect(FACTS.filter((f) => f.forwardsParams).length).toBe(14);
   });
 
@@ -181,11 +181,11 @@ describe("③ 取材器自身的牙：证明取材不把注释 / 方法定义 / 
 });
 
 describe("④ 反向自证：真实树上动一根线就红，证明读数由真代码承重", () => {
-  it("32 条「声明且读到同名键」的端点占满模板面（47 = 32 读到 + 14 转发 + 1 丢弃）", () => {
+  it("33 条「声明且读到同名键」的端点占满模板面（48 = 33 读到 + 14 转发 + 1 丢弃）", () => {
     const readSame = TEMPLATED.filter((f) =>
       f.declared.some((d) => f.readNames.includes(d)),
     );
-    expect(readSame.length).toBe(32);
+    expect(readSame.length).toBe(33);
     expect(TEMPLATED.length).toBe(
       readSame.length +
         TEMPLATED.filter((f) => f.forwardsParams).length +

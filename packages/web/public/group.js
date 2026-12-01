@@ -957,7 +957,19 @@ function initNavigation() {
   }
 }
 
-function setRoute(route, id = null) {
+/**
+ * 把 hash 第三段拆成【页名 + query】。宿主只认页名，query 归控制室（判据在 app.js
+ * 的 parseAdminHash 里），所以两端都不能把 query 混进页名：混进去 control room
+ * 得到一个不存在的页，中间栏选中态也一样落空。
+ */
+function splitAdminId(raw) {
+  const text = raw ?? "";
+  const i = text.indexOf("?");
+  if (i === -1) return [decodeURIComponent(text), ""];
+  return [decodeURIComponent(text.slice(0, i)), text.slice(i + 1)];
+}
+
+function setRoute(route, id = null, query = "") {
   if (!routes[route]) return;
   state.route = route;
   if (route === "messages" && id) {
@@ -1002,7 +1014,12 @@ function setRoute(route, id = null) {
   // ⚠ 这里用【镜像】而不是 currentAdminPageId()：页名归不归控制室认，判据只有
   //   它那份 ROUTES；宿主若在这儿替它改写地址，「哪个页名存在」就有了两个答案。
   const hashId = route === "admin" ? adminPage : id;
-  const hash = `#/${route}${hashId ? `/${encodeURIComponent(hashId)}` : ""}`;
+  // query 只属于管理视图（页名之后的 ?k=v），且必须【原样】写进 hash：encodeURIComponent
+  // 会把 ? 与 = 编成 %3F/%3D，控制室再解析就得到一个带百分号的页名 ⇒ 判据静默蒸发。
+  const adminQuery = route === "admin" && query ? `?${query}` : "";
+  const hash = `#/${route}${
+    hashId ? `/${encodeURIComponent(hashId)}${adminQuery}` : ""
+  }`;
   history.replaceState(null, "", hash);
   // 页名由 hash 带着，每次换 hash 都喂给控制室。只在【已挂载】时喂：挂载尚未
   // 落地时这一次不算数 —— ensureAdminMounted 在 mountAdmin 之后自己会补一次
@@ -4989,11 +5006,45 @@ function richEditorCreate() {
   host.root = quill.root;
   return host;
 }
+/**
+ * 把关联任务那一格的裸 id 换成标题。首帧只能放裸 id（标题不在这台工作台的任何
+ * 一份已加载数据里：state.backlog 装的是 backlog_items，主键与 tasks.id 两个命名
+ * 空间），所以打开抽屉之后异步补一发 GET /api/v1/tasks/:id。
+ * 失败（含 404：任务已被删）时【留着裸 id】—— 那比空白或「未知」更诚实，地址栏
+ * 里那枚按钮跳过去也会由服务端如实回一句不存在。
+ */
+function fillTaskLabel(label, doc) {
+  void (async () => {
+    try {
+      const result = await request(`/tasks/${encodeURIComponent(doc.task_id)}`);
+      const title = result?.task?.title;
+      // 抽屉是复用宿主的：请求落地时用户可能已经翻到别的文档，那一格早就不在了。
+      if (typeof title !== "string" || title === "") return;
+      if (state.selectedDocument !== doc.doc_id) return;
+      label.textContent = title;
+      label.title = title;
+    } catch {
+      // 故意不弹 toast：这一格降级成裸 id 就能读，为它打断一次打开不划算。
+    }
+  })();
+}
 function documentAssociations(doc) {
   const members = (state.groupMembers.get(doc.group_id) || [])
     .map((seat) => memberById(seat.member_id))
     .filter(Boolean);
-  const task = state.backlog.find((item) => item.id === doc.task_id);
+  // 关联任务走【读口】，不再拿 state.backlog 去 find：那一格装的是 GET /backlog 的行
+  // （主键 backlog_items.id），而 doc.task_id 指向 tasks.id —— 两个命名空间，find 在
+  // 真库上恒不命中（backlog_items.task_id 在建行 SQL 里写死 NULL，两边 id 又各来自
+  // 独立的 randomUUID）。旧写法因此永远落到 else 分支：显示裸 id + 一枚跳 "/" 的按钮，
+  // 而 "/" 就是本页 ⇒ 那枚按钮的真实功能是「刷新当前页」。判据见 0117。
+  const taskLabel = doc.task_id
+    ? h("span", {
+        "data-task-title": "",
+        "data-task-id": doc.task_id,
+        text: doc.task_id,
+      })
+    : null;
+  if (taskLabel) fillTaskLabel(taskLabel, doc);
   const meetings = state.meetings.filter(
     (meeting) => meeting.summary_doc_id === doc.doc_id,
   );
@@ -5055,16 +5106,16 @@ function documentAssociations(doc) {
     ),
     relation(
       "关联任务",
-      task?.title || doc.task_id || null,
+      taskLabel,
       doc.task_id
         ? button(
-            task ? "打开关联任务" : "在管理视图查看任务",
-            () => {
-              if (task) {
-                state.selectedBacklog = task.id;
-                setRoute("backlog", task.id);
-              } else location.href = "/";
-            },
+            "在管理视图查看任务",
+            () =>
+              setRoute(
+                "admin",
+                "replay",
+                "id=" + encodeURIComponent(doc.task_id),
+              ),
             "small",
           )
         : null,
@@ -9757,20 +9808,23 @@ document.addEventListener("keydown", (event) => {
 });
 window.addEventListener("hashchange", () => {
   const [route, id] = location.hash.replace(/^#\//, "").split("/");
-  if (
-    route === "admin" &&
-    adminMounted &&
-    state.route === "admin" &&
-    (id ?? "").includes("?")
-  ) {
-    // 这一发来自控制室【自己】：今日页的窗口 chip 写的是 #/admin/today?window=7d
-    // （goPage 那条路，query 住在 id 段里）。不许走下面的 setRoute：它会把整段
-    // id encodeURIComponent 一遍，地址变成 #/admin/today%3Fwindow%3D7d，控制室再
-    // 解析就得到一个不存在的页名：窗口判据静默蒸发，而 URL 看着仍然像回事。
-    // 宿主不懂 query（那份判据在 app.js 的 parseAdminHash 里），所以这里只把页名
-    // 镜像进中间栏的选中态，然后让 app.js 自己去接这一发。
-    const page = decodeURIComponent(id.split("?")[0]);
+  if (route === "admin" && id !== undefined && id.includes("?")) {
+    // 带 query 的 admin 地址有两个来源，处理办法是同一套：控制室【自己】写的
+    // #/admin/today?window=7d（今日页窗口 chip 走 goPage），以及工作台里【跳过去】
+    // 写的 #/admin/replay?id=…（文档抽屉「在管理视图查看任务」）。两种都不许整段
+    // encodeURIComponent 一遍 —— 那会把 ? 与 = 编成 %3F/%3D，控制室解析出一个不存在的
+    // 页名：query 判据静默蒸发，地址看着却仍然像回事。所以这里只把页名镜像进中间栏
+    // 的选中态，query 留给 app.js 的 parseAdminHash 自己接；跨页进来时（从文档抽屉
+    // 那一发就是）还要把 route 也切过去并喂一次 hash，否则控制室根本不知道要换页。
+    const [page] = splitAdminId(id);
     if (page) adminPage = page;
+    if (state.route !== "admin") {
+      state.route = "admin";
+      if (adminMounted && adminApi) adminApi.syncAdminFromHash(location.hash);
+      renderList();
+      renderMain();
+      return;
+    }
     renderList();
     return;
   }
@@ -9808,9 +9862,17 @@ async function boot() {
   const [route, id] = location.hash.replace(/^#\//, "").split("/");
   // admin 的 id 位置就是页名：不传的话 #/admin/board 直达会被 setRoute 里的
   // replaceState 削成 #/admin，首屏停在今日页 —— 而 URL 明明写着任务看板。
+  // 页名后面的 ?query 同样要剥掉再喂给 setRoute，否则首屏 adminPage 会是
+  // "replay?id=…" 这种带 query 的页名，控制室与中间栏各认各的页。
+  // ⚠ 剥下来的那一份要【原样交回第三个参数】：只取页名会把 query 留在这里丢掉，
+  //   而 setRoute 随后用【它自己那份空 query】replaceState —— 冷启动直接打开
+  //   抽屉那枚按钮写出的地址（复制粘贴、下次再开）就会落进不带 hints 的回放页，
+  //   屏幕上写着 replay、选中的却是列表第一条。
+  const [adminId, adminQuery] = splitAdminId(route === "admin" ? id : "");
   setRoute(
     routes[route] ? route : "messages",
-    route === "admin" && id ? decodeURIComponent(id) : null,
+    route === "admin" ? adminId || null : null,
+    route === "admin" ? adminQuery : "",
   );
   try {
     await loadCore();

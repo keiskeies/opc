@@ -4,7 +4,7 @@
 
 0106 守「契约说已实现 ⟺ 两张路由表接了 handler」（端点这一格**有没有接上**）；这一发往 handler 内部再走一步，开的是【新表 `.add` 的 params 语义】这片此前没被任何守卫探过的取材面：**端点模板声明的 `:param` 名字集合 与 handler 真正读的名字集合 对不对得上**。
 
-承重链条是可机器读的：`packages/contracts/src/api.ts:318` 把 `ENDPOINT_PATTERNS` 定义成 `API_ENDPOINTS.map(...)`，`matchContractEndpoint` 命中一条模板时只把模板里以 `:` 起头的段拼进 `params`（`packages/contracts/src/api.ts:364` 那一行 `params[seg.slice(1)] = got;` 是唯一的注入口），handler 经 `packages/hub/src/http/router.ts:40` 拿到这份对象。于是对一个 handler 来说只有两种失守：
+承重链条是可机器读的：`packages/contracts/src/api.ts:324` 把 `ENDPOINT_PATTERNS` 定义成 `API_ENDPOINTS.map(...)`，`matchContractEndpoint` 命中一条模板时只把模板里以 `:` 起头的段拼进 `params`（`packages/contracts/src/api.ts:370` 那一行 `params[seg.slice(1)] = got;` 是唯一的注入口），handler 经 `packages/hub/src/http/router.ts:40` 拿到这份对象。于是对一个 handler 来说只有两种失守：
 
 - **B（硬线）**：handler 读 `params.foo`，而它注册用的模板没有 `:foo` ⇒ 运行期那个键恒 `undefined` ⇒ 全仓 handler 的惯用写法 `params.id ?? ""` 静默变成空串 ⇒ 拿空 id 查库 ⇒ **取到错的资源、却 200 返回**。query/body 参数拼错会被 zod `.strict()` 报成 422（响），路径参数不经过 zod——这条静默真空只有守卫能拦。
 - **A（名单线，双向）**：模板声明了 `:id`、handler 里 `params` 从未整份转发出去、也一次没读 `id` ⇒ 那个 id 被结构证明**从未到达 handler**。有意（REST 装饰）就进名单带原因，没人解释就是漏读。
@@ -84,12 +84,12 @@ round427 侦察先排除了六条候选轴（逐条取证见 §8），锁定路�
 
 红探针（最终字节 + 真语料）两枚：把真实 facts 里任一「读到同名键」端点的读法抹光 ⇒ `findDeclaredButNeverRead` 立刻点名它（④.2 的形状）；把任一真实 handler 注入 `params.typoName` ⇒ B 硬线立刻点名它（④.4 的形状）。两种改法各自当场红，证明尺子有牙。
 
-坐标说明：本轮**没改任何生产源文件**，只新增两个守卫文件 + `test/arch/production-deps.test.ts` 的 OUT_OF_SCOPE 名单补一行。该守卫 `readdirSync` 只枚举【`packages/hub/src/http` 子目录】（非递归、只收 `.ts`）；依赖边界越界探针落在 `packages/hub/src` 顶层，到不了 `http/` 子目录 ⇒ OUT_OF_SCOPE（与 0106 endpoint-wiring / 0094 / 0098 / 0099 同格；**成立条件是枚举根还锁在 `http/`**，扩到顶层即作废搬去 NEEDS）。`test/arch/doc-refs.test.ts` 的 0107 SNAP 组只钉机器可查坐标：params 唯一注入口 `packages/contracts/src/api.ts:364`、模板表派生 `packages/contracts/src/api.ts:318`、decode 透传 `packages/hub/src/http/router.ts:40`、老表手工分段（排除依据）`packages/hub/src/http/app.ts:722`、名单端点字面量 `packages/hub/src/http/social.ts:127`、取材器 `test/arch/path-param-usage.ts:112`、B 判据 `test/arch/path-param-usage.ts:174`、A 判据 `test/arch/path-param-usage.ts:192`、双向半边 `test/arch/path-param-usage.ts:207`、主判据 `test/arch/path-param-usage.ts:235`、判据入口 `test/arch/path-param-usage.test.ts:65`。散文里的「瀑布」「转发」等指认不带坐标、不进快照。
+坐标说明：本轮**没改任何生产源文件**，只新增两个守卫文件 + `test/arch/production-deps.test.ts` 的 OUT_OF_SCOPE 名单补一行。该守卫 `readdirSync` 只枚举【`packages/hub/src/http` 子目录】（非递归、只收 `.ts`）；依赖边界越界探针落在 `packages/hub/src` 顶层，到不了 `http/` 子目录 ⇒ OUT_OF_SCOPE（与 0106 endpoint-wiring / 0094 / 0098 / 0099 同格；**成立条件是枚举根还锁在 `http/`**，扩到顶层即作废搬去 NEEDS）。`test/arch/doc-refs.test.ts` 的 0107 SNAP 组只钉机器可查坐标：params 唯一注入口 `packages/contracts/src/api.ts:370`、模板表派生 `packages/contracts/src/api.ts:324`、decode 透传 `packages/hub/src/http/router.ts:40`、老表手工分段（排除依据）`packages/hub/src/http/app.ts:724`、名单端点字面量 `packages/hub/src/http/social.ts:127`、取材器 `test/arch/path-param-usage.ts:112`、B 判据 `test/arch/path-param-usage.ts:174`、A 判据 `test/arch/path-param-usage.ts:192`、双向半边 `test/arch/path-param-usage.ts:207`、主判据 `test/arch/path-param-usage.ts:235`、判据入口 `test/arch/path-param-usage.test.ts:65`。散文里的「瀑布」「转发」等指认不带坐标、不进快照。
 
 ## 8. 记下来但没动的
 
 - **本轮侦察排除的候选轴**（防重探）：① zod 非 strict（93 个 object schema 只 1 个没 `.strict()`，且拼错键是响的 422，与 0080/0092 重叠）；② query 参数消费（服务端经 zod 读、不读 `req.query.X`）；③ SQL 列名 ⟺ DDL 列名（15 个「命中」逐条考古全是别名/关键字假阳，取材器拿不到干净的牙）；④ NOT NULL ⟺ INSERT 列（修掉拼接字面量截断后 0 命中；无 INSERT 的 5 张表恰是 0104 已登记的契约先行集，重叠）；⑤ CHECK 值域 ⟺ 代码 SQL 字面量（24 个域 0 违例、9 个域内字面量，太薄，且 `kind` 列名在各表撞名——0104 §8 记过同类坑）；⑥ 事件 kind 的 SSE 线名（= 域事件 kind，0101/0103 已收）。
-- **老表刻意排除在外**：`packages/hub/src/http/app.ts:722` 的 `matchRoute` 用手工 `segs` 下标解到 Route 联合字段（`{kind, endpoint, id}`），参数根本不经过 `params` 对象——配对关系不同，与 0106 一样按路由表分家。哪天老表迁进 `EndpointRouter`，本守卫自动覆盖它（同一取材目录），不需要改判据。
+- **老表刻意排除在外**：`packages/hub/src/http/app.ts:724` 的 `matchRoute` 用手工 `segs` 下标解到 Route 联合字段（`{kind, endpoint, id}`），参数根本不经过 `params` 对象——配对关系不同，与 0106 一样按路由表分家。哪天老表迁进 `EndpointRouter`，本守卫自动覆盖它（同一取材目录），不需要改判据。
 - **`forwardsParams` 的 13 条是声明的盲区，不是漏网**：整份转发给命名 `*Route` 函数后读什么键，静态上要么放弃（追进具名函数 = 无界调用下降，0107i 探针试过，backlog 那族的二跳把 A 灌成假阳）要么不装判。判据把「判不了」显式建模成 `forwardsParams`，③.3/③.4 两发守着它的边界：转发者不得在本节读键，读键者不算转发。**给下游函数加参数级守卫不是本条的职责**，若某条转发链将来真出事，应立一条自己的守卫，别把本条的牙磨宽。
 - **B 只比对 handler 自己那条模板的 `declared`，不跨端点合并**：`EndpointRouter` 按端点字面量做 Map 键（`add` 重复注册当场抛），params 形状由那一条模板决定；跨端点取并集会凭空造出一个运行期不存在的对象。
 - **名单按端点字面量认**（不是文件+行号，端点字符串才是运行期的键）；名单条目过期红，但**「该进名单的新命中」不会自动进**——必须人来写原因。这是刻意的：豁免的门槛应该是解释，不是加一行。

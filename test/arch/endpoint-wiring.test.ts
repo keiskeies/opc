@@ -63,11 +63,11 @@ const FACTS: EndpointWiringFacts = {
 };
 
 describe("① 取材面非空（漏扫会让 ②③④⑤ 拿空集互比 = 假绿一片）", () => {
-  it("四份取材面真实读数：API_ENDPOINTS 96 / IMPLEMENTED 96 / 老表 21 / 新表 75", () => {
-    expect(ALL.length).toBe(96);
-    expect(CLAIMED.length).toBe(96);
+  it("四份取材面真实读数：API_ENDPOINTS 97 / IMPLEMENTED 97 / 老表 21 / 新表 76", () => {
+    expect(ALL.length).toBe(97);
+    expect(CLAIMED.length).toBe(97);
     expect(LEGACY.length).toBe(21);
-    expect(REGISTRAR.length).toBe(75);
+    expect(REGISTRAR.length).toBe(76);
   });
 
   it("老表全非 /api/v1、新表全 /api/v1（两表天然按前缀分家，不相交是结构保证不是碰运气）", () => {
@@ -76,8 +76,8 @@ describe("① 取材面非空（漏扫会让 ②③④⑤ 拿空集互比 = 假�
     expect(legacyAndRegistrarDisjoint(LEGACY, REGISTRAR)).toEqual([]);
   });
 
-  it("⭐ 老表 ∪ 新表 = 96 恰好覆盖 IMPLEMENTED 全部、无幽灵（checkEndpointWiring 返回空串）", () => {
-    expect(wiredEndpoints(LEGACY, REGISTRAR).size).toBe(96);
+  it("⭐ 老表 ∪ 新表 = 97 恰好覆盖 IMPLEMENTED 全部、无幽灵（checkEndpointWiring 返回空串）", () => {
+    expect(wiredEndpoints(LEGACY, REGISTRAR).size).toBe(97);
     expect(checkEndpointWiring(FACTS)).toBe("");
   });
 

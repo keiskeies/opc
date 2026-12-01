@@ -5,6 +5,7 @@ import { registerDocumentRoutes } from "./documents.js";
 import { registerPeopleRoutes } from "./people.js";
 import { EndpointRouter } from "./router.js";
 import { registerSocialRoutes } from "./social.js";
+import { registerTaskRoutes } from "./tasks.js";
 import { registerWorkRoutes } from "./work.js";
 
 export function buildDomainRouter(): EndpointRouter {
@@ -13,6 +14,7 @@ export function buildDomainRouter(): EndpointRouter {
   registerSocialRoutes(router);
   registerWorkRoutes(router);
   registerDocumentRoutes(router);
+  registerTaskRoutes(router);
   registerCatalogRoutes(router);
   registerDispatchRuleRoutes(router);
   return router;
