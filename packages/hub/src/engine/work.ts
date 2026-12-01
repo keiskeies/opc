@@ -76,6 +76,16 @@ export interface WorkArgs {
    */
   readonly evidenceRoot: string;
   readonly bin?: string;
+  /**
+   * 可注入时钟（epoch 毫秒），`--clock` 那条参数解析出来的形态。缺省 = 墙钟。
+   *
+   * 它存在的原因是【可测性】而不是功能：CLI 路线此前只在两处直接吃 `Date.now()`
+   * （章程腿与 decide 腿），而 advance 那处压根没传钟（driver 自己取墙钟），
+   * 于是「一整轮落库时刻同源」这件事只有泵那条路能被判据覆盖（0115 §7 那格）。
+   * 传函数而不是数：advance 每轮现取一次，写死一个数会把「多轮同一毫秒」
+   * 从可选结论变成强制副作用。
+   */
+  readonly nowMs?: () => number;
 }
 
 /**
@@ -105,6 +115,7 @@ export function parseWorkArgs(argv: readonly string[]): ParsedArgs<WorkArgs> {
   let cwd: string | undefined;
   let evidenceRoot: string | undefined;
   let bin: string | undefined;
+  let clock: (() => number) | undefined;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i] as string;
     // 取值失败时给的是 undefined 而不是抛：缺值的 --db 与「压根没写 --db」
@@ -143,7 +154,32 @@ export function parseWorkArgs(argv: readonly string[]): ParsedArgs<WorkArgs> {
       limit = raw === undefined ? undefined : Number(raw);
     } else if (a === "--cwd") cwd = val();
     else if (a === "--bin") bin = val();
-    else return { ok: false, error: "work 不认识参数 " + a };
+    else if (a === "--clock") {
+      // 与 --max-turns 那一发【相反】的口径，理由是这条的后果不同：--max-turns 缺值
+      // 退回默认 12，而「默认 12」与「压根没写」语义相同；--clock 缺值退回墙钟，
+      // 后果是这一发【看起来】是确定性的 —— 她以为钉住了时间，实际每次跑都不一样，
+      // 而且红的是别处（时间断言）。静默退回恰是这个参数唯一要防的失效，
+      // 所以缺值当场报错，不进下面那个 missing 汇总。
+      const raw = val();
+      if (raw === undefined) {
+        return {
+          ok: false,
+          error:
+            "--clock 后面要跟一个整数毫秒（epoch）—— 这一发不能静默退回墙钟：" +
+            "写了 --clock 就是要求落库时刻可复现",
+        };
+      }
+      const ms = Number(raw);
+      // 与 --task-limit-cents 同一把尺（safeInteger）：小数毫秒在 SQLite 的 INTEGER 列
+      // 里会被截，而「--clock 1.5」这种手滑真正该问的是「她想钉哪一秒」。
+      if (!Number.isSafeInteger(ms)) {
+        return {
+          ok: false,
+          error: "--clock 必须是整数毫秒（epoch），实到 " + raw,
+        };
+      }
+      clock = () => ms;
+    } else return { ok: false, error: "work 不认识参数 " + a };
   }
   const missing: string[] = [];
   if (db === undefined || db === "") missing.push("--db");
@@ -210,12 +246,13 @@ export function parseWorkArgs(argv: readonly string[]): ParsedArgs<WorkArgs> {
       cwd: cwd ?? process.cwd(),
       evidenceRoot,
       ...(bin === undefined ? {} : { bin }),
+      ...(clock === undefined ? {} : { nowMs: clock }),
     },
   };
 }
 
 export const DECIDE_USAGE = [
-  "用法：pnpm hub:engine decide --db <path> --task <id> [--card <卡片 id>] --button <按钮> [--note <理由>]",
+  "用法：pnpm hub:engine decide --db <path> --task <id> [--card <卡片 id>] --button <按钮> [--note <理由>] [--clock <epoch 毫秒>]",
   "",
   "  · --button：approve / reject_with_comment / defer_deep_review（就这三颗，§8.2 第 4 条）。",
   "  · --card 可以省：那条任务只有一张待批卡时按那张办；【有多张则必须指定】——",
@@ -233,11 +270,13 @@ export const DECIDE_USAGE = [
 export const WORK_USAGE = [
   "用法：pnpm hub:engine work --db <path> --task <id> --max-budget-usd <每轮美元硬顶>",
   "             --task-limit-cents <任务预算上限（美分）> [--max-turns 12] [--cwd <目录>]",
-  "             [--evidence-root <目录>] [--bin claude]",
+  "             [--evidence-root <目录>] [--bin claude] [--clock <epoch 毫秒>]",
   "",
   "  · 这一条走【引擎路线】：一个角色 = 一次 claude -p，下一步找谁由它自己说，",
   "    而能不能推进这一步由 hub 判（docs/decisions/0041）。",
   "  · 两个上限【必填】：不给默认值 = 没配也能跑，而跑起来才知道花多少没顶。",
+  "  · --clock：把这一发的落库时刻钉成给定值（审计、卡片、留痕、任务行同一颗钟）。",
+  "    给的是复现与回归用，不是给日常敲的 —— 不写就是墙钟，写了就【不会】静默退回墙钟。",
   "  · 本命令不建任务。建任务走 pnpm hub run / POST /tasks（那条路会把 graph_version 与",
   "    任务行放在同一事务里取，§18.4）；这里再写一份 INSERT 就是第二条可能不一致的路径。",
   "  · 停在人坐的格子（章程待批 / 升 CEO / 终审）时，下一步是 pnpm hub:engine decide（或收件箱",
@@ -257,6 +296,8 @@ export interface DecideArgs {
   readonly card?: string;
   readonly button: CardButton;
   readonly note?: string;
+  /** 同 WorkArgs.nowMs：`--clock` 注入的落库时钟，缺省 = 墙钟。 */
+  readonly nowMs?: () => number;
 }
 
 /**
@@ -288,6 +329,7 @@ export function parseDecideArgs(
   let card: string | undefined;
   let button: string | undefined;
   let note: string | undefined;
+  let clock: (() => number) | undefined;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i] as string;
     const val = (): string | undefined => {
@@ -299,7 +341,28 @@ export function parseDecideArgs(
     else if (a === "--card") card = val();
     else if (a === "--button") button = val();
     else if (a === "--note") note = val();
-    else return { ok: false, error: "decide 不认识参数 " + a };
+    else if (a === "--clock") {
+      // 口径与 parseWorkArgs 那条【同一条】（缺值不静默退墙钟 + safeInteger）：
+      // 两条命令共用一颗缝，写两套判定迟早有一份漂。这里不抽函数是因为两份 val()
+      // 本来就不同（decide 那份不拒绝 `--` 开头的值），抽出来的只是三行判断。
+      const raw = val();
+      if (raw === undefined) {
+        return {
+          ok: false,
+          error:
+            "--clock 后面要跟一个整数毫秒（epoch）—— 这一发不能静默退回墙钟：" +
+            "写了 --clock 就是要求落库时刻可复现",
+        };
+      }
+      const ms = Number(raw);
+      if (!Number.isSafeInteger(ms)) {
+        return {
+          ok: false,
+          error: "--clock 必须是整数毫秒（epoch），实到 " + raw,
+        };
+      }
+      clock = () => ms;
+    } else return { ok: false, error: "decide 不认识参数 " + a };
   }
   const missing: string[] = [];
   if (db === undefined || db === "") missing.push("--db");
@@ -340,6 +403,7 @@ export function parseDecideArgs(
       button: b,
       ...(card === undefined ? {} : { card }),
       ...(note === undefined ? {} : { note }),
+      ...(clock === undefined ? {} : { nowMs: clock }),
     },
   };
 }
@@ -456,7 +520,7 @@ export async function cmdDecide(
         taskId: a.task,
         approvalId: hit.id,
         button: a.button,
-        nowMs: Date.now(),
+        nowMs: (a.nowMs ?? Date.now)(),
         ...(a.note === undefined ? {} : { note: a.note }),
       },
       // 同 cmdWork：CLI 没有 SSE 消费者，publish 也照样必填（见那里那段注释）。
@@ -552,7 +616,10 @@ export async function cmdWork(a: WorkArgs, io: WorkIo): Promise<WorkResult> {
     // → 打开收件箱 → 空的。那不是一人公司，那是一台死机器。
     // 起草【不推进状态】（它只建卡），所以这条不违反「人席不放 agent 进场」。
     if (task.status === "CHARTER_PENDING") {
-      const nowMs = Date.now();
+      // 【一次】取时刻而不是每处各取：这一条腿往库里写四处时刻（审计行、卡片、
+      // 结账、留痕），各取一次墙钟会得到四个不同的数，而「这一轮发生在什么时候」
+      // 只有一个答案。注入时四处同源，没注入时四处同为一次墙钟读数。
+      const nowMs = (a.nowMs ?? Date.now)();
       const c = await ensureCharterCard(
         q,
         { taskId: a.task, nowMs, maxBudgetUsd: a.maxBudgetUsd },
@@ -613,6 +680,11 @@ export async function cmdWork(a: WorkArgs, io: WorkIo): Promise<WorkResult> {
       taskId: a.task,
       maxBudgetUsd: a.maxBudgetUsd,
       maxTurns: a.maxTurns,
+      // 传【函数】而不是数：advance 每轮现取一次，所以默认支仍是逐轮墙钟，
+      // 而注入时整条链共用一颗钟（泵那条路同一形状，driver-pump.ts 里那句
+      // `nowMs: () => o.nowMs`）。此前这里根本没传 —— CLI 路线的 advance 腿
+      // 拿的是 driver 自己的 Date.now()，那条腿的落库时刻因此不可判（0115 §7）。
+      nowMs: a.nowMs ?? Date.now,
       onTurn: (t) => {
         io.write(
           "  [" +

@@ -299,7 +299,7 @@ const SNAP: Record<string, string> = {
   // 0044 §9.2 第 1 条那条【证伪】的证据：CLI 那条路早就真跑过子进程，
   // 所以"本机验不了真子进程"那句从一开始就不成立。判的是【那一发用例真的存在】——
   // 它一旦被改名或删掉，那条证伪就失去出处，而文档会替它继续说话。
-  "0044-charter-pump-where-do-cards-come-from-and-what-a-zero-cost-failure-costs.md>engine/work.test.ts:331":
+  "0044-charter-pump-where-do-cards-come-from-and-what-a-zero-cost-failure-costs.md>engine/work.test.ts:612":
     'it("CHARTER_PENDING ⇒ 起一轮起草、建出一张 charter 卡、任务【原地不动】、退出 0", async () => {',
   // ⚠ 后两格与前两格【形状不同】，这一点是这一组的内容而不是附带说明：
   // 它们不是"证据的出处"，而是 0044 §6 那条【撤回】里被点名"指错了"的坐标 ——
@@ -1143,7 +1143,7 @@ const SNAP: Record<string, string> = {
     'return status !== "CHARTER_PENDING" && HUMAN_EDGES[status] !== undefined;',
   "0041-engine-entry-work-and-decide.md>src/cli.ts:442":
     "// 判据从 HUMAN_EDGES 推（humanEdge 查得到 = 这一格等人点批准），不写状态名单：",
-  "0046-human-seat-card-where-the-state-says-waiting-and-the-second-pending-card.md>engine/work.ts:612":
+  "0046-human-seat-card-where-the-state-says-waiting-and-the-second-pending-card.md>engine/work.ts:679":
     "const r: AdvanceResult = await advance(rt, (o) => dispatch(o), {",
   "0046-human-seat-card-where-the-state-says-waiting-and-the-second-pending-card.md>serve/driver-pump.ts:868":
     // round380 坐标 780→868 + 换值：format 把 advance() 的选项对象折成多行，
@@ -1167,7 +1167,7 @@ const SNAP: Record<string, string> = {
     "function memoryBandHtml(m) {",
   "0060-a-criterion-that-could-never-be-met-and-a-wrong-cause-i-wrote-into-the-ledger.md>app.js:489":
     "$" + "{memoryBandHtml(t.memory)}",
-  "0047-topmost-asks-its-name-when-it-should-ask-its-shape.md>engine/work.ts:612":
+  "0047-topmost-asks-its-name-when-it-should-ask-its-shape.md>engine/work.ts:679":
     "const r: AdvanceResult = await advance(rt, (o) => dispatch(o), {",
   "0047-topmost-asks-its-name-when-it-should-ask-its-shape.md>serve/driver-pump.ts:868":
     // round380 坐标 780→868 + 换值：同 0046 那一格（同一行的第二次独立引用，各自登记）。

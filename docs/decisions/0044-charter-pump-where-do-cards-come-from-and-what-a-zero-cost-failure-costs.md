@@ -347,7 +347,7 @@ CEO 用 `reject_with_comment` 退回一份章程提案之后：
    我原来写的是「泵的 15 + 28 发全部注入一份不 spawn 的 `cardDeps`，而『能不能起子进程』在
    `claude.test.ts` / `runtime.test.ts` 里各自钉着」。这句话有**两处**错，方向不同：
 
-   - **对 CLI 那条路说重了**：`engine/work.test.ts:331`（round439 复算：326 → 331）早就用 `fixtures/fake-claude.mjs`
+   - **对 CLI 那条路说重了**：`engine/work.test.ts:612`（round439 复算：326 → 331；round440 复算：331 → 612，`--clock` 那两组判据加在它上面）早就用 `fixtures/fake-claude.mjs`
      （真可执行 + shebang，非 mock）把 `hub work` 整条链真跑通过 —— 起真子进程、真解析、真记账。
      所以"本机验不了真子进程"这句从一开始就不成立。
    - **对泵自己那一支也说轻了**：它当时是**零覆盖**，而我用"别处钉着"把它解释掉了。

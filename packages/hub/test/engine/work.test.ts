@@ -255,6 +255,287 @@ describe("parseWorkArgs：两个上限不给默认值", () => {
   });
 });
 
+describe("--clock：CLI 那条腿的时钟缝", () => {
+  /**
+   * 注入值一律取 `NOW + 偏移`，【不取 NOW】：夹具建任务时把 created_at/updated_at
+   * 写成 NOW，如果注入值也是 NOW，「用了注入的钟」与「根本没接上钟、只是恰好
+   * 读到别的列」两种库状态读出来一模一样（round439 那条等价变异：夹具给那列的
+   * 值 == 代码里的常量 ⇒ 剪这根线不可判）。两个偏移也互不相同，好让 work 腿
+   * 与 decide 腿各写各的数。
+   */
+  const INJ_WORK = NOW + 7_200_000;
+  const INJ_DECIDE = NOW + 9_300_000;
+
+  it("parseWorkArgs 认 --clock，解析出来的是一个能反复取的函数", () => {
+    const p = parseWorkArgs([
+      "--db",
+      "d.db",
+      "--task",
+      "t1",
+      "--max-budget-usd",
+      "0.5",
+      "--task-limit-cents",
+      "500",
+      "--clock",
+      String(INJ_WORK),
+    ]);
+    expect(p.ok).toBe(true);
+    if (p.ok) {
+      // 函数而不是数：advance 每一轮都要现取一次，写死一个数等于让整条链
+      // 所有轮次共用同一毫秒（那正好是这一发要测的「同源」，但它该是【选出来的】
+      // 结论，不是解析器把钟压成常量的副作用）。
+      expect(p.args.nowMs?.()).toBe(INJ_WORK);
+      expect(p.args.nowMs?.()).toBe(INJ_WORK);
+    }
+  });
+  it("不写 --clock ⇒ nowMs 是 undefined，不是 0 也不是某个默认钟", () => {
+    const p = parseWorkArgs([
+      "--db",
+      "d.db",
+      "--task",
+      "t1",
+      "--max-budget-usd",
+      "0.5",
+      "--task-limit-cents",
+      "500",
+    ]);
+    expect(p.ok).toBe(true);
+    // 这一条是第一发第二条腿的【绝对值】：只断「注入了等于 X」而不同时断
+    // 「没注入就是没有」，那么「解析器恒返回一个常量函数」这种实现也能全绿。
+    if (p.ok) expect(p.args.nowMs).toBeUndefined();
+  });
+  it("--clock abc 红，而且那句话点名 --clock 并把实到的值回显出来", () => {
+    const p = parseWorkArgs([
+      "--db",
+      "d.db",
+      "--task",
+      "t1",
+      "--max-budget-usd",
+      "0.5",
+      "--task-limit-cents",
+      "500",
+      "--clock",
+      "abc",
+    ]);
+    expect(p.ok).toBe(false);
+    if (!p.ok) {
+      expect(p.error).toContain("--clock");
+      // 「实到」是【格式】那一支独有的措辞（缺值那支说的是「不能静默退回墙钟」）。
+      // 不回显实到值的话，两处报错在人眼里是同一句话，而她的输入明明不同。
+      expect(p.error).toContain("实到");
+    }
+  });
+  it("--clock 12.5 红（毫秒是整数，§6.1 禁浮点金额同一族）", () => {
+    const p = parseWorkArgs([
+      "--db",
+      "d.db",
+      "--task",
+      "t1",
+      "--max-budget-usd",
+      "0.5",
+      "--task-limit-cents",
+      "500",
+      "--clock",
+      "12.5",
+    ]);
+    expect(p.ok).toBe(false);
+    if (!p.ok) {
+      expect(p.error).toContain("--clock");
+      // 必须有【独有措辞】：只断「含 --clock」时，落地前那一版（解析器根本不认
+      // --clock，报「work 不认识参数 --clock」）也照样绿 —— 这一发在红探针那次
+      // 就是绿的，理由正是这个。文案判据要断这一支独有的那半句。
+      expect(p.error).toContain("实到");
+    }
+  });
+  it("写了 --clock 但值落在别的 flag 上 ⇒ 缺值红，【不是】静默用墙钟", () => {
+    // 与 --max-turns 那一发【相反】的口径，理由是这条不同：--max-turns 缺值
+    // 退回默认 12，而默认值与「压根没写」语义相同；--clock 缺值退回墙钟，
+    // 后果是这一发【看起来】是确定性的（她以为钉住了时间）而每次跑都不一样。
+    // 静默退回恰是这个参数唯一要防的失效，所以这里必须报错而不是沿用默认口径。
+    const p = parseWorkArgs([
+      "--db",
+      "d.db",
+      "--task",
+      "t1",
+      "--max-budget-usd",
+      "0.5",
+      "--task-limit-cents",
+      "500",
+      "--clock",
+      "--max-turns",
+      "3",
+    ]);
+    expect(p.ok).toBe(false);
+    if (!p.ok) {
+      expect(p.error).toContain("--clock");
+      // 点名【哪一支】红：缺值与格式错得说不同的话。只断「含 --clock」时，
+      // 删掉缺值分支也照样红（Number(undefined)=NaN 会落到格式那句「实到 undefined」），
+      // 这一发就替那根线代打了 —— round439 那条「一臂红了但归因不可用」的同类。
+      expect(p.error).toContain("不能静默退回墙钟");
+    }
+  });
+  it("parseDecideArgs 的 --clock 缺值也红，并且说的是同一句不静默退回", () => {
+    // 缺值守卫在两个解析器里写了两遍 ⇒ 各要一发。少了这发，删掉 decide 那份
+    // 守卫后 decide 只剩格式校验兜底（NaN），没有任何断言摸过那一格。
+    const p = parseDecideArgs([
+      "--db",
+      "d.db",
+      "--task",
+      "t1",
+      "--button",
+      "approve",
+      "--clock",
+    ]);
+    expect(p.ok).toBe(false);
+    if (!p.ok) expect(p.error).toContain("不能静默退回墙钟");
+  });
+  it("parseDecideArgs 也认 --clock（人敲的两条命令同一颗缝）", () => {
+    const p = parseDecideArgs([
+      "--db",
+      "d.db",
+      "--task",
+      "t1",
+      "--button",
+      "approve",
+      "--clock",
+      String(INJ_DECIDE),
+    ]);
+    expect(p.ok).toBe(true);
+    if (p.ok) expect(p.args.nowMs?.()).toBe(INJ_DECIDE);
+  });
+  it("parseDecideArgs 不写 --clock ⇒ nowMs 是 undefined", () => {
+    // work 侧有这条绝对值腿，decide 侧也要有：两个解析器是两段代码，缺值口径
+    // 各写各的，只在一边断「没写就没有」等于另一边可以随便塞默认钟。
+    const p = parseDecideArgs([
+      "--db",
+      "d.db",
+      "--task",
+      "t1",
+      "--button",
+      "approve",
+    ]);
+    expect(p.ok).toBe(true);
+    if (p.ok) expect(p.args.nowMs).toBeUndefined();
+  });
+  it("parseDecideArgs 的 --clock abc 也红，并且报的是格式那一支", () => {
+    // 校验也是两段代码。decide 腿的 CLI 层只量了 work 的非整数退出码，
+    // 这边不留一发的话，删掉 decide 的整数校验没有任何一发会红。
+    // 措辞判据同上一条：断「含 --clock」会被「不认识参数 --clock」替打。
+    const p = parseDecideArgs([
+      "--db",
+      "d.db",
+      "--task",
+      "t1",
+      "--button",
+      "approve",
+      "--clock",
+      "abc",
+    ]);
+    expect(p.ok).toBe(false);
+    if (!p.ok) expect(p.error).toContain("实到");
+  });
+});
+
+describe("--clock 真把落库时刻钉住：三条腿各量一条", () => {
+  const INJ_WORK = NOW + 7_200_000;
+  const INJ_DECIDE = NOW + 9_300_000;
+
+  it("章程腿：harness_calls.created_at == 注入值", async () => {
+    const w = await world({});
+    expect(await cli(w, workArgv(w, ["--clock", String(INJ_WORK)]))).toBe(0);
+    const rows = w.db.prepare("SELECT * FROM harness_calls").all();
+    expect(rows.length).toBe(1);
+    // 绝对值断言，不是「两次跑相等」：0==0 / NOW==NOW 都挡不住「钟没接上」。
+    expect(Number(rows[0]?.["created_at"])).toBe(INJ_WORK);
+  });
+
+  it("advance 腿：CLI 没把自己解析出的钟传给 advance 时，这一行还是墙钟", async () => {
+    // CHARTER_APPROVED 上 advance 真起一轮（假 CLI 的 handoff→tech 查不到人，
+    // 那一轮以「不动状态」收场），但 recordTurn 照样落一行 —— 量的是那一行。
+    const w = await world({ status: "CHARTER_APPROVED" });
+    expect(await cli(w, workArgv(w, ["--clock", String(INJ_WORK)]))).toBe(0);
+    const rows = w.db.prepare("SELECT * FROM harness_calls").all();
+    expect(rows.length).toBe(1);
+    expect(Number(rows[0]?.["created_at"])).toBe(INJ_WORK);
+  });
+
+  it("decide 腿：一次点击写的【四处】时刻同源（卡 / 两条审计 / 任务行）", async () => {
+    const w = await world({});
+    expect(await cli(w, workArgv(w))).toBe(0);
+    expect(
+      await cli(
+        w,
+        decideArgv(w, ["--button", "approve", "--clock", String(INJ_DECIDE)]),
+      ),
+    ).toBe(0);
+    // 逐处点名而不是只读一处：approveCard 拿一个 now 喂四处写（CLAIM_CARD_SQL 的
+    // decided_at、决策事件、state_change 事件、WRITE_EDGE_SQL 的 updated_at），
+    // 只钉其中一处时「四处里有三处仍走 Date.now()」这种实现照样绿。
+    expect(
+      Number(
+        w.db.prepare("SELECT decided_at AS c FROM approvals").get()?.["c"],
+      ),
+    ).toBe(INJ_DECIDE);
+    const evs = w.db
+      .prepare("SELECT action, actor_type, created_at FROM events ORDER BY id")
+      .all();
+    // 按【action + actor】筛，不是只按 action：卡片那条（ApprovalRequired）与点击那条
+    // （ApprovalDecided）在库里【共用 action='approval'】（§22.1 那个枚举不开第 11 个值），
+    // 只按 action 筛会数到 2 条 —— 而其中卡片那条的时间是【章程腿】的，与本次注入无关。
+    const decided = evs.filter(
+      (r) =>
+        String(r["action"]) === KIND_TO_ACTION.ApprovalDecided &&
+        String(r["actor_type"]) === "human",
+    );
+    expect(decided.length).toBe(1);
+    expect(Number(decided[0]?.["created_at"])).toBe(INJ_DECIDE);
+    const sc = evs.filter((r) => String(r["action"]) === "state_change");
+    expect(sc.length).toBe(1);
+    expect(Number(sc[0]?.["created_at"])).toBe(INJ_DECIDE);
+    expect(Number(task(w)["updated_at"])).toBe(INJ_DECIDE);
+  });
+
+  it("--clock 写非整数 ⇒ 退出 2，而且那句说的是【整数】，不是「不认识参数」", async () => {
+    // 参数确实存在、只是值写错 —— 报「不认识参数 --clock」会把人引去查拼写，
+    // 而拼写没错。判据取那句话的措辞，正是为了区分这两支（落地前这一发红在
+    // 「不认识参数」那半，落地后红=不存在；两支都得能被读出来）。
+    const w = await world({});
+    const code = await cli(w, workArgv(w, ["--clock", "abc"]));
+    expect(code).toBe(2);
+    expect(w.err).toContain("--clock");
+    expect(w.err).toContain("整数");
+    expect(w.err).not.toContain("不认识参数");
+  });
+
+  it("不写 --clock 时吃的仍是墙钟：留痕时刻落在本次跑动的窗口内", async () => {
+    // 反向守卫：注入缝不能把默认支一起换掉。上界取 Date.now()+1s 而不是恒真式，
+    // 因为「默认支误接了某个常量钟」恰是这一族最贵的失效（所有行同一毫秒）。
+    const before = Date.now();
+    const w = await world({});
+    expect(await cli(w, workArgv(w))).toBe(0);
+    const at = Number(
+      w.db.prepare("SELECT created_at AS c FROM harness_calls").get()?.["c"],
+    );
+    expect(at).toBeGreaterThanOrEqual(before);
+    expect(at).toBeLessThanOrEqual(Date.now() + 1_000);
+  });
+
+  it("不写 --clock 的 decide 也照旧吃墙钟：两处默认支都得留着", async () => {
+    // 上一发只量了 work 那条腿的默认支。decide 的默认支是另一处代码
+    //（`(a.nowMs ?? Date.now)()` 写第二遍），删掉 `?? Date.now` 会让未注入时
+    // decided_at 变成 undefined —— 没有这一发就没有任何断言摸过那一格。
+    const before = Date.now();
+    const w = await world({});
+    expect(await cli(w, workArgv(w))).toBe(0);
+    expect(await cli(w, decideArgv(w, ["--button", "approve"]))).toBe(0);
+    const at = Number(
+      w.db.prepare("SELECT decided_at AS c FROM approvals").get()?.["c"],
+    );
+    expect(at).toBeGreaterThanOrEqual(before);
+    expect(at).toBeLessThanOrEqual(Date.now() + 1_000);
+  });
+});
+
 describe("parseDecideArgs：三颗按钮的取值与那句必填的理由", () => {
   const base = ["--db", "d.db", "--task", "t1"];
   it("--button 拼错一个字母红，而不是把「undefined」写进卡片状态列", () => {
@@ -719,5 +1000,19 @@ describe("用法文本本身（打错命令的人唯一会读的东西）", () =
   });
   it("DECIDE_USAGE 明说另两颗按钮推不动任务（不是让人点了才知道）", () => {
     expect(DECIDE_USAGE).toContain("只有 approve");
+  });
+  it("--clock 在 WORK_USAGE 的可选参数行里（解析器认而用法不教的参数等于不存在）", () => {
+    // 判据不查「含 --clock」的字面（源码注释里写一句也能满足），查的是【方括号形态】
+    // —— 人扫用法时读的就是那一串可选参数。
+    // 只取 DECIDE_USAGE 拼进来【之前】那一段：WORK_USAGE 末尾并了 DECIDE_USAGE，
+    // 整串去匹配时「work 那行删掉 --clock」会被 decide 那行替打（变异臂就是这么存活的）。
+    const workOwn = WORK_USAGE.slice(0, WORK_USAGE.indexOf(DECIDE_USAGE));
+    expect(workOwn).toMatch(/\[--clock <epoch 毫秒>\]/u);
+  });
+  it("--clock 也在 DECIDE_USAGE 的可选参数行里", () => {
+    expect(DECIDE_USAGE).toMatch(/\[--clock <epoch 毫秒>\]/u);
+  });
+  it("用法明写「不写就是墙钟」：这条参数不能让人靠猜知道它会不会静默退回", () => {
+    expect(WORK_USAGE).toContain("不写就是墙钟");
   });
 });
