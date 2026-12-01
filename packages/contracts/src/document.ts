@@ -78,6 +78,28 @@ export type DocumentPermissionView = z.infer<
   typeof documentPermissionViewSchema
 >;
 
+export const DOC_ACCESS_OPS = ["opened", "exported"] as const;
+export type DocAccessOp = (typeof DOC_ACCESS_OPS)[number];
+
+/**
+ * 一次文档访问（打开/导出）的留痕视图（【规格】§2.8「谁能打开/编辑/导出」）。
+ *
+ * 行的来源是 events 审计表本身，不是第二份表：写侧 `auditDocumentAccess` 已经把
+ * 每次打开/导出落成一行 append-only 审计，这里只是把那行长什么样钉成契约。
+ * `event_id` 暴露的是 events.id —— 它是这张表唯一的稳定身份，前端拿它做列表 key，
+ * 不给 seq/offset 之类的第二套编号（两套编号迟早对不上账）。
+ */
+export const documentAccessViewSchema = z
+  .object({
+    event_id: z.number().int(),
+    actor_type: z.string().min(1),
+    actor_id: z.string().min(1),
+    op: z.enum(DOC_ACCESS_OPS),
+    created_at: z.number().int(),
+  })
+  .strict();
+export type DocumentAccessView = z.infer<typeof documentAccessViewSchema>;
+
 export const documentTemplateViewSchema = z
   .object({
     template_id: z.string(),

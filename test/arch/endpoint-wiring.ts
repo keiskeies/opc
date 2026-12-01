@@ -4,13 +4,13 @@
  * 缺一条边就红。
  *
  * 三源分别是：
- *   · 契约侧【主张】：packages/contracts/src/api.ts 的 IMPLEMENTED_ENDPOINTS（95 条）——
+ *   · 契约侧【主张】：packages/contracts/src/api.ts 的 IMPLEMENTED_ENDPOINTS（96 条）——
  *     它说「这些端点【已经落地】」。api.ts:153 那条注释把「在这里登记」定义成
  *     【app.ts 里有对应的 handler 分支】，而【没有任何一条测试】去对账这个主张是否属实。
  *   · 服务端【老表】：packages/hub/src/http/app.ts 里手写瀑布 matchRoute 的 return {kind, endpoint}
  *     ——21 条非 /api/v1 的旧面端点。
  *   · 服务端【新表】：packages/hub/src/http/{people,social,work,documents,catalog,dispatch-rules}.ts
- *     里 DOMAIN_ROUTER（EndpointRouter）的 .add("METHOD /path", handler) ——74 条 /api/v1 端点。
+ *     里 DOMAIN_ROUTER（EndpointRouter）的 .add("METHOD /path", handler) ——75 条 /api/v1 端点。
  *
  * 为什么这条轴【不是】已收口那一族（0101/0103 事件 kind、0102 读侧 schema、0104 DDL 表、
  * 0105 *_SQL 常量）的重演：那五族全是【单一已声明符号】有没有被某条消费侧接上；本条是
@@ -20,8 +20,8 @@
  * 那半，收不掉【matchRoute 瀑布漏写一条 return】或【某端点只在契约里、两张表都没接】——
  * 那些漂移 tsc 全绿。
  *
- * 今天真实读数是【干净的完美分区】：95 = 95，老表 21（全非 /api/v1）与新表 74（全 /api/v1）
- * 不相交、拼起来恰好覆盖 IMPLEMENTED 全部 95 条、且没有一条接在 API_ENDPOINTS 之外（幽灵）。
+ * 今天真实读数是【干净的完美分区】：96 = 96，老表 21（全非 /api/v1）与新表 75（全 /api/v1）
+ * 不相交、拼起来恰好覆盖 IMPLEMENTED 全部 96 条、且没有一条接在 API_ENDPOINTS 之外（幽灵）。
  * 这条守卫的价值不在「今天红」，而在【第一处未来漂移立刻响】：有人把一条 /api/v1 端点加进契约
  * 却忘了在新表 .add、或删了 handler 却留着契约「已实现」那一格、或新表接了个契约没登记的幽灵
  * 端点——任意一格失守，本守卫的对应那一支就红。假绿比假红贵（0007 §4.1），所以判据朝

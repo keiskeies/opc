@@ -8,7 +8,7 @@
 
 round414 把 0093 关掉的「注释点名引用轴」续成「DOM 指针落空轴」：扫 `packages/web/public` 下 JS 里两种「按 id 取元素」的写法（`$("#id")` 80 处、`getElementById("id")` 8 处），把每个 id 去比对「有没有任何机制真的造出这个 id」。取证先跑**正控制组**（0068「零命中必须先过控制组」）：取法 42 个 distinct id，造法 95 个（HTML 属性 `id="…"` 68 + h() 构建器对象字面量 `id: "…"` 27），错指 1 条（`#workspace`）。
 
-关键取证：初版用「`grep id="` 字面」做造法，把 4 个 id（`docListToggle`/`saveDocument`/`hireSkills`/`hireExecutors`）误判成死指针——它们其实只由 h() 构建器的 `h("div", { id: "…", … })` 对象字面量造出（`group.js:5638`/`:5618`/`:6922`/`:6942`），HTML 里没有 `id="…"` 字面。**判据必须建模 h() 这一造法**，否则这 4 个活 id 会被当成死指针恒红，整条守卫从出生就不可信（0007 §4.1「假红比假绿贵」）。
+关键取证：初版用「`grep id="` 字面」做造法，把 4 个 id（`docListToggle`/`saveDocument`/`hireSkills`/`hireExecutors`）误判成死指针——它们其实只由 h() 构建器的 `h("div", { id: "…", … })` 对象字面量造出（`group.js:5686`/`:5618`/`:6922`/`:6942`），HTML 里没有 `id="…"` 字面。**判据必须建模 h() 这一造法**，否则这 4 个活 id 会被当成死指针恒红，整条守卫从出生就不可信（0007 §4.1「假红比假绿贵」）。
 
 ## 3. 病因：`$("#id")` 是最先腐烂的坐标，`?.` 让死指针静默存活
 
@@ -18,7 +18,7 @@ round414 把 0093 关掉的「注释点名引用轴」续成「DOM 指针落空�
 
 ## 4. 落地：删一行死指针，外加守卫与判据
 
-- **修复**：删掉那行 `$("#workspace")?.classList.remove("list-open");`（它带 `?.` 静默空转、DOM 里根本没有 `id="workspace"`），保留 `group.js:983` 的类选择器 `$(".workspace").classList.remove("list-open")`——它已经在真元素上做了同一件事，一字未动。
+- **修复**：删掉那行 `$("#workspace")?.classList.remove("list-open");`（它带 `?.` 静默空转、DOM 里根本没有 `id="workspace"`），保留 `group.js:990` 的类选择器 `$(".workspace").classList.remove("list-open")`——它已经在真元素上做了同一件事，一字未动。
 - **守卫**：新增 `test/arch/dom-id-pointer.ts`（取法 2 种 + 造法 2 种，跨文件配平）与 `test/arch/dom-id-pointer.test.ts`（四段判据，10 发）。守卫语料面 = `packages/web/public` 下 5 个 `.js`/`.html` 文件。
 
 ## 5. 判据：四段十发，钉「按 id 取的元素真被造出来」

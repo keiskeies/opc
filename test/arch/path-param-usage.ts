@@ -27,7 +27,7 @@
  *     解到 Route 联合字段（{kind, endpoint, id}），根本不是 params 对象——配对关系不同，
  *     与 0106 一样按路由表分家；这条只管新表。
  *   · handler 一律是 .add("…", handler) 的第二个实参【节点内】扫描，不追进具名函数体：
- *     13 条把 params 整份转给命名 *Route 函数的（如 backlogId(params) 那类），本守卫
+ *     14 条把 params 整份转给命名 *Route 函数的（如 backlogId(params) 那类），本守卫
  *     判不了，也【不装判得了】——整份转发是「原样交给下游」，静态上没有任何键选择可看。
  *     所以 A 臂要求 params 在 handler 节内【从未整份转发出去】才能下 discarded 判语，
  *     opaque 的那些不红。B 臂反过来：只要 handler 里出现了 params.NAME，那一次属性读就在
@@ -36,7 +36,7 @@
  *     也会把注释里的 .add( 误计成调用点；AST 里注释不是节点，天然排除。一条真接线必须
  *     同时带【端点字面量 + handler】两个实参——router.ts 里 add( ) 的方法定义（实参是
  *     标识符）与 Set.add("…") 那种单实参调用都不落进读数。
- *   · 只认 params 作为【属性读基座】（params.NAME）与【整份转发】两种用法。实测 74 个
+ *   · 只认 params 作为【属性读基座】（params.NAME）与【整份转发】两种用法。实测 75 个
  *     handler 里 params["…"] 元素访问、params 嵌套解构、...params 展开均为 0 处——
  *     若将来出现（比如有人 params[idKey]），会被整份转发那条归类挡住而不误判 B，
  *     但会脱离 discarded 判定（正确：动态键静态读不出来）。
@@ -46,7 +46,7 @@
  *   · A 的名单按【端点字面量】认，端点字符串在 router.ts 是唯一的 Map 键，重复登记会当场抛；
  *     名单条目若与任何真实端点对不上 ⇒ 判「名单过期」。
  *
- * 今天真实读数：新表 74 条 .add，46 条模板带 :param；B 硬线命中 0 条；A 精确判据命中 1 条
+ * 今天真实读数：新表 75 条 .add，47 条模板带 :param；B 硬线命中 0 条；A 精确判据命中 1 条
  * （social.ts 的 open-private）——已核实为有意：handler 签名是 ({ deps, req })，
  * 关系由 body 的 member_a/member_b（openPrivateRequestSchema，strict）决定，路径 :id 是
  * REST 装饰，前端实发的是 /conversations/private/open-private。它进名单带原因。

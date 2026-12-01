@@ -21,8 +21,8 @@
  *   所以三枚桥哨兵各钉一条唯一字节串，改一个字节就红并要求重钉（见 collectFacts 末段）。
  *
  * 今天真实读数（锁死在判据 ①，读数变了就是行为变了，不是尺子该跟着挪）：
- *   105 个调用点 = group.js request 73 + backlogMutation 7 + app.js api 23 + SSE 直连 2；
- *   103 条静态解析全部命中契约，0 幽灵路径、0 方法不匹配；
+ *   106 个调用点 = group.js request 74 + backlogMutation 7 + app.js api 23 + SSE 直连 2；
+ *   104 条静态解析全部命中契约，0 幽灵路径、0 方法不匹配；
  *   2 条【具名动态转发器】——loadTeamPanel（request(path)，喂入 /research/today、/rhythm/events）
  *   与 backlogMutation 体内（request(path, {method, body})，喂入 /backlog 家族 6 条）——
  *   它们的 path 是变量，静态判不了，走【点名制】：具名才算数，名单外冒出任何 DYN 即红。
@@ -37,13 +37,13 @@
  *   · path 归一：?query 整段截掉、${…} 与 :param → {}、尾斜杠补 {}——
  *     与 ui-caller-roster.extractPathPatterns 的 {} 约定同族，但作用在 hub 路径上；
  *   · 面完整性：public/ 下 fetch( 字面量全仓恰好 4 处（两处包装器定义 + 两处 SSE 直连），
- *     没有 XMLHttpRequest/sendBeacon/WebSocket，其余 public 文件零调用点——105 就是全量，
- *     不是抽查。fetch 原语若多出一处，判据 ① 的 105 与下方 fetch( 哨兵先红。
+ *     没有 XMLHttpRequest/sendBeacon/WebSocket，其余 public 文件零调用点——106 就是全量，
+ *     不是抽查。fetch 原语若多出一处，判据 ① 的 106 与下方 fetch( 哨兵先红。
  */
 
 import { extractAllEndpoints } from "./endpoint-wiring.js";
 
-/** 契约全集所在文件（API_ENDPOINTS，95 条 = 21 旧面 + 74 /api/v1 上层）。 */
+/** 契约全集所在文件（API_ENDPOINTS，96 条 = 21 旧面 + 75 /api/v1 上层）。 */
 export const CONTRACT_API_FILE = "packages/contracts/src/api.ts";
 
 /** 前端取数面：两个入口 JS（采集器只认这两个文件里的四类调用形态）。 */
@@ -108,7 +108,7 @@ export interface FetchCallerFacts {
  * （group.js 9756 → 9619 行），① 锁的是原文行号、④ 靠行号回溯函数名，
  * 复用会把两处都对不上——round429 strip-check 实测过。
  * 字符串内的 // 不误剥（引号状态机）；正则字面量含引号的已知仅 app.js:93 一处 /["'<>]/ 类，
- * 失同步不跨行、下一行自动恢复，判据 ① 的 105 读数即阳性对照。
+ * 失同步不跨行、下一行自动恢复，判据 ① 的 106 读数即阳性对照。
  */
 export function stripCommentsHere(src: string): string {
   const out: string[] = [];
@@ -412,7 +412,7 @@ export function countFetchPrimitive(groupSrc: string, appSrc: string): number {
  * 主判据：返回 "" = 调用面与契约咬合；非空 = 人话点名。四臂各守一根线：
  * ① 读数锁（尺子没断、面没长）② 幽灵路径硬线 ③ 方法不匹配硬线 ④ DYN 点名制 + 桥哨兵。
  * 读数锁的口径（round429 全量侦察实测，不是抽查）：
- *   105 = request 73 + backlogMutation 7 + api 23 + SSE 2；静态命中 103；DYN 具名 2。
+ *   106 = request 74 + backlogMutation 7 + api 23 + SSE 2；静态命中 104；DYN 具名 2。
  */
 export function checkFetchCallerContract(
   facts: FetchCallerFacts,
@@ -425,14 +425,14 @@ export function checkFetchCallerContract(
   const apiSites = facts.sites.filter((s) => s.fn === "api").length;
   const sseSites = facts.sites.filter((s) => s.fn === "fetch").length;
   const counts =
-    facts.sites.length === 105 &&
-    groupSites === 73 &&
+    facts.sites.length === 106 &&
+    groupSites === 74 &&
     bmSites === 7 &&
     apiSites === 23 &&
     sseSites === 2;
   if (!counts) {
     return (
-      "调用面读数 ≠ 105（request " +
+      "调用面读数 ≠ 106（request " +
       groupSites +
       " / backlogMutation " +
       bmSites +
@@ -449,12 +449,12 @@ export function checkFetchCallerContract(
     return (
       "public/ 下 fetch( 字面量数 ≠ 4（实测 " +
       fetchPrimitiveCount +
-      "）⇒ 取数原语多出一处（新包装器/裸 fetch），105 的口径不再覆盖全量，采集形态要先补"
+      "）⇒ 取数原语多出一处（新包装器/裸 fetch），106 的口径不再覆盖全量，采集形态要先补"
     );
   }
-  if (facts.contract.length !== 95) {
+  if (facts.contract.length !== 96) {
     return (
-      "契约 API_ENDPOINTS 条数 ≠ 95（实测 " +
+      "契约 API_ENDPOINTS 条数 ≠ 96（实测 " +
       facts.contract.length +
       "）⇒ 契约取材断了或契约面变了，对账分母不对"
     );
@@ -499,13 +499,13 @@ export function checkFetchCallerContract(
       "）⇒ 它被静态化或被改名了；静态化是好事（读数会变，走 ① 重钉），改名则 ④ 的键失锚需重钉"
     );
   }
-  // 一致性网：四臂各判各的都放行后，命中数仍须等于 103 —— 105 = 103 命中 + 2 DYN，
+  // 一致性网：四臂各判各的都放行后，命中数仍须等于 104 —— 106 = 104 命中 + 2 DYN，
   // 若某条静默退化（method 空串、归一失效）而不落进上面任何一支，这一发兜住。
-  if (facts.hitCount !== 103) {
+  if (facts.hitCount !== 104) {
     return (
-      "四臂皆绿但静态命中 ≠ 103（实测 " +
+      "四臂皆绿但静态命中 ≠ 104（实测 " +
       facts.hitCount +
-      "）⇒ 命中集与 105=103+2 的口径对不上，有调用点静默退出了对账"
+      "）⇒ 命中集与 106=104+2 的口径对不上，有调用点静默退出了对账"
     );
   }
   return "";

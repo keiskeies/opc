@@ -69,7 +69,7 @@ describe("matchContractEndpoint", () => {
       conversations: 5,
       meetings: 6,
       backlog: 6,
-      documents: 14,
+      documents: 15,
       plugins: 5,
       roles: 4,
       dispatch: 3,
@@ -96,7 +96,7 @@ describe("matchContractEndpoint", () => {
   it("preserves the full API surface as a disjoint implemented/unimplemented union", () => {
     expect(
       API_ENDPOINTS.filter((endpoint) => endpoint.includes("/api/v1/")),
-    ).toHaveLength(74);
+    ).toHaveLength(75);
     const implemented = API_ENDPOINTS.filter((endpoint) =>
       IMPLEMENTED_ENDPOINTS.includes(endpoint),
     );

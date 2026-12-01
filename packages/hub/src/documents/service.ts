@@ -15,11 +15,13 @@ import {
   DOC_RETENTION_DAYS,
   type DocKind,
   type DocPermissionTier,
+  type DocumentAccessView,
   type DocumentPermissionView,
   type DocumentTemplateView,
   type DocumentVersionView,
   type DocumentView,
   docGranteeSchema,
+  documentAccessViewSchema,
   documentPermissionViewSchema,
   documentTemplateViewSchema,
   documentVersionViewSchema,
@@ -79,6 +81,10 @@ export type ListDocumentVersionsResult =
   | { readonly ok: true; readonly versions: DocumentVersionView[] }
   | DocumentServiceError;
 
+export type ListDocumentAccessResult =
+  | { readonly ok: true; readonly accesses: DocumentAccessView[] }
+  | DocumentServiceError;
+
 export type GetDocumentVersionResult =
   | { readonly ok: true; readonly version: DocumentVersionView }
   | DocumentServiceError;
@@ -136,6 +142,31 @@ const LIST_PERMISSIONS_SQL =
 const LIST_VERSIONS_SQL =
   `SELECT ${VERSION_COLS} FROM document_versions WHERE doc_id = ?` +
   " ORDER BY seq DESC";
+/**
+ * 访问记录：读的就是 events 审计表本身（【规格】§2.8「审计照抄现有事件表」），
+ * 不建第二份表 —— 第二份表迟早和审计对不上账，而这一格的答案必须和
+ * `GET /replay` 里看到的那几行是同一件事。
+ *
+ * 判据取 payload.kind = 'document_accessed'（写侧 documents/http.ts 落的小写形态，
+ * 不是广播帧那个 DocumentAccessed）；kind 相同而 op 不同的 opened/exported
+ * 都在这一族里，所以不必再按 action 收窄。
+ *
+ * 守卫只在 WHERE 那道：payload 只有 NOT NULL，脏行会让裸 json_extract 抛 malformed
+ * JSON，而它的语义【正是】「不是访问记录」（同 patrol.ts 的 kindOf）。SELECT 侧不
+ * 再重复一层 —— 那里的行已被 WHERE 滤干净，删掉那层判据一项不红 = 不承重的死代码。
+ *
+ * ORDER BY e.id DESC：id 是 AUTOINCREMENT 的物理写入序，也就是因果序；无索引时 SQLite
+ * 从表尾倒扫、取满 LIMIT 即停，最坏情形（这份文档的访问都很久远）退化成整表扫，实测
+ * 60 万行 40ms ⇒ 结论是【不建 target 索引】，读数、写侧代价与重开条件见 docs/decisions/0113。
+ */
+const LIST_ACCESS_SQL =
+  "SELECT e.id AS event_id, e.actor_type, e.actor_id," +
+  " json_extract(e.payload, '$.op') AS op," +
+  " e.created_at" +
+  " FROM events e WHERE e.target = ?" +
+  " AND (CASE WHEN json_valid(e.payload) THEN json_extract(e.payload, '$.kind') END)" +
+  " = 'document_accessed'" +
+  " ORDER BY e.id DESC LIMIT ?";
 const VERSION_SQL = `SELECT ${VERSION_DETAIL_COLS} FROM document_versions WHERE doc_id = ? AND seq = ?`;
 const LATEST_VERSION_SQL =
   "SELECT COALESCE(MAX(seq), 0) AS seq FROM document_versions WHERE doc_id = ?";
@@ -342,6 +373,19 @@ function versionView(row: Record<string, unknown>): DocumentVersionView {
         "] 版本 [" +
         String(row["seq"]) +
         "] 行形状坏（documentVersionViewSchema 不过）——拒当合法视图： " +
+        parsed.error.issues[0]?.message,
+    );
+  }
+  return parsed.data;
+}
+
+function accessView(row: Record<string, unknown>): DocumentAccessView {
+  const parsed = documentAccessViewSchema.safeParse(row);
+  if (!parsed.success) {
+    throw new Error(
+      "documents/service：审计行 [" +
+        String(row["event_id"]) +
+        "] 访问记录形状坏（documentAccessViewSchema 不过）——拒当合法视图： " +
         parsed.error.issues[0]?.message,
     );
   }
@@ -670,6 +714,24 @@ export function listDocumentVersions(
   if ("ok" in access) return access;
   const rows = queryRows(db, LIST_VERSIONS_SQL, [docId]);
   return { ok: true, versions: rows.map(versionView) };
+}
+
+/**
+ * 访问记录一次取多少行。上界与 listDocumentsQuerySchema 的 limit 上界同数：
+ * 这一格是给「刚才谁看过这份文档」用的，不是给审计翻页用的（翻页有 /replay）。
+ * 没有 offset：今天没有读者要第 2 页，先不为一句话都还没有的读者建分页。
+ */
+const ACCESS_ROWS_LIMIT = 100;
+
+export function listDocumentAccess(
+  db: DbLike,
+  docId: string,
+  viewer: DocumentViewer,
+): ListDocumentAccessResult {
+  const access = accessibleDocument(db, docId, viewer, false);
+  if ("ok" in access) return access;
+  const rows = queryRows(db, LIST_ACCESS_SQL, [docId, ACCESS_ROWS_LIMIT]);
+  return { ok: true, accesses: rows.map(accessView) };
 }
 
 export function getDocumentVersion(

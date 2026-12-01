@@ -1,13 +1,13 @@
 /**
  * `*_SQL` 预置查询常量「声明了却没接进任何生产读路径」守卫（0105）—— 开的是【预置查询常量】
- * 这片此前没被探过的取材面：packages/hub/src 里 233 个 `const *_SQL` 预置语句里，3 个
+ * 这片此前没被探过的取材面：packages/hub/src 里 234 个 `const *_SQL` 预置语句里，3 个
  * （SELECT_GRAPH_WITH_META_BY_VERSION_SQL / FTS_SEARCH_SQL / LIKE_SEARCH_SQL）今天没有任何
  * 【生产】代码把名字交给 db.prepare / 三目 / 实参。判据与「为什么用 AST 不用搜文本」「为什么
  * 排掉测试树」「为什么具名保留这 3 个」写在 sql-const-orphan.ts 头部。
  *
  * 四段（照 ddl-table-orphan / event-kind-producer 的形状）：
- *  ① 取材面非空（hub/src 采得出 233 个 *_SQL 声明；生产消费语料非空、且确有一枚被引用——
- *     漏扫会让 ② 把 233 个全判孤儿）。
+ *  ① 取材面非空（hub/src 采得出 234 个 *_SQL 声明；生产消费语料非空、且确有一枚被引用——
+ *     漏扫会让 ② 把 234 个全判孤儿）。
  *  ② 今天 3 枚孤儿常量，全部具名保留（checkOrphanSqlConstRoster 返回 ""）。
  *  ③ 判据承重（合成：生产读路径引用承重；文档注释里点名【不】算引用——FTS_SEARCH_SQL 在
  *     search.ts:190 那句正是这根线；成员访问 / 导入名不算本常量的引用；名单外出现孤儿必红；
@@ -52,7 +52,7 @@ const walk = (root: string): string => {
   return parts.join("\n");
 };
 
-/** 取材面：hub/src 里声明的全部 `*_SQL` 常量（233 个）。 */
+/** 取材面：hub/src 里声明的全部 `*_SQL` 常量（234 个）。 */
 const HUB_SRC = walk(join(REPO_ROOT, HUB_SRC_ROOT));
 /** 生产消费语料：hub/src + web + desktop/src（不含任何 test/ 树）。 */
 const PROD_SRC = [
@@ -67,9 +67,9 @@ const ORPHANS = findOrphanSqlConsts(DECLARED, REFS);
 
 const ROSTER_NAMES = ORPHAN_SQL_CONST_ROSTER.map((e) => e.name);
 
-describe("① 取材面非空（漏扫会让 ② 把 233 个 *_SQL 全判成孤儿 = 假红一片）", () => {
-  it("hub/src 采得出 233 个 *_SQL 声明（确含 3 枚具名保留 + 对照活常量）", () => {
-    expect(DECLARED.size).toBe(233);
+describe("① 取材面非空（漏扫会让 ② 把 234 个 *_SQL 全判成孤儿 = 假红一片）", () => {
+  it("hub/src 采得出 234 个 *_SQL 声明（确含 3 枚具名保留 + 对照活常量）", () => {
+    expect(DECLARED.size).toBe(234);
     for (const n of ROSTER_NAMES) {
       expect(DECLARED, `${n} 应在取材面`).toContain(n);
     }
@@ -101,7 +101,7 @@ describe("② 今天 3 枚「声明了却无生产读路径接上」的常量，
     }
   });
 
-  it("孤儿读数非平凡（恰 3 枚，不是 233 全报，也不是 0 报）", () => {
+  it("孤儿读数非平凡（恰 3 枚，不是 234 全报，也不是 0 报）", () => {
     expect(ORPHANS).toEqual([
       "FTS_SEARCH_SQL",
       "LIKE_SEARCH_SQL",

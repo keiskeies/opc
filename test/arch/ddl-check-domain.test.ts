@@ -66,9 +66,9 @@ const pairedNames = (d: DomainEntry): string[] =>
     .sort();
 
 describe("① 真实树读数锁（读数变了 = 行为变了，先解释再动尺）", () => {
-  it("取材面非空：164+ 个 contracts/hub 文件、84 条 as const 串词表", () => {
+  it("取材面非空：164+ 个 contracts/hub 文件、85 条 as const 串词表", () => {
     expect(FACTS.filesScanned).toBeGreaterThanOrEqual(164);
-    expect(FACTS.lexicons.length).toBe(84);
+    expect(FACTS.lexicons.length).toBe(85);
   });
 
   it("域数恰 23：串域 22 + 非串域 1", () => {

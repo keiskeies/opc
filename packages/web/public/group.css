@@ -1381,10 +1381,10 @@ html[data-theme="dark"] .x-spreadsheet-icon .x-spreadsheet-icon-img { filter: in
 .tree-node summary { cursor: pointer; color: var(--primary-ink); }
 .tree-node .tree-label { padding: 3px 7px; border-radius: var(--radius-xs); }
 .tree-children { margin-left: 20px; padding-left: 13px; border-left: 1px solid var(--border-soft); }
-.version-item, .permission-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
-.version-item:last-child, .permission-item:last-child { border-bottom: 0; }
-.version-item strong, .permission-item strong { font-size: var(--fs-sm); font-weight: var(--fw-strong); }
-.version-item p, .permission-item p { color: var(--muted); font-size: var(--fs-xs); margin: 2px 0 6px; }
+.version-item, .permission-item, .access-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.version-item:last-child, .permission-item:last-child, .access-item:last-child { border-bottom: 0; }
+.version-item strong, .permission-item strong, .access-item strong { font-size: var(--fs-sm); font-weight: var(--fw-strong); }
+.version-item p, .permission-item p, .access-item p { color: var(--muted); font-size: var(--fs-xs); margin: 2px 0 6px; }
 .watermark { position: relative; }
 .watermark.internal::before, .watermark.confidential::before { content: attr(data-watermark); position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; pointer-events: none; color: var(--watermark); font-size: var(--fs-watermark); font-weight: var(--fw-heavy); transform: rotate(-24deg); white-space: pre; text-align: center; }
 .people-layout { display: grid; grid-template-columns: minmax(230px, 310px) minmax(0, 1fr); gap: var(--space-4); align-items: start; }

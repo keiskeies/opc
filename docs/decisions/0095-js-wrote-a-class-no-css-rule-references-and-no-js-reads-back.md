@@ -18,7 +18,7 @@ round415 把 0094 结出的「DOM 指针落空轴」续成「CSS 类名指针落
 
 ## 4. 落地：删一行空写，外加守卫与判据
 
-- **修复**：删掉 `applyDocListCollapse()` 里 `toggle.classList.toggle("is-collapsed", collapsed);` 这一行（它写一个既没 CSS 规则读、也没 JS 读回的类名，纯空写），保留同函数的 `$(".workspace").classList.toggle("list-collapsed", collapsed)`（`packages/web/public/group.js:1950`，已在 `.workspace` 上做真正的折叠）与 `aria-expanded`/`aria-label`/`title` 三行（一字未动）。
+- **修复**：删掉 `applyDocListCollapse()` 里 `toggle.classList.toggle("is-collapsed", collapsed);` 这一行（它写一个既没 CSS 规则读、也没 JS 读回的类名，纯空写），保留同函数的 `$(".workspace").classList.toggle("list-collapsed", collapsed)`（`packages/web/public/group.js:1957`，已在 `.workspace` 上做真正的折叠）与 `aria-expanded`/`aria-label`/`title` 三行（一字未动）。
 - **守卫**：新增 `test/arch/css-class-pointer.ts`（写 3 种字面量写法 + 消费者 2 种：CSS 规则引用 / JS 读回，跨文件配平）与 `test/arch/css-class-pointer.test.ts`（四段判据，10 发）。守卫语料面 = 顶层 4 个手写 `.js`（writer）+ 递归全部 `.css` 含 vendor（justifier）。
 
 ## 5. 判据：四段十发，钉「JS 写出去的类名真有消费者或读者」

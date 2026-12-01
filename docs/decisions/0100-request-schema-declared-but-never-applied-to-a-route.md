@@ -2,7 +2,7 @@
 
 ## 1. 一句话
 
-0092–0099 那族守的是**死字节**（写了一个没人读的类名 / data-键 / DOM id / icon symbol / 注释指针）。这一发换一格——守**输入校验有没有落地**：一份声明在共享契约（`packages/contracts`）、并以「唯一真源」身份从 barrel `packages/contracts/src/index.ts` 重导出的请求/查询 schema（`*RequestSchema` / `*QuerySchema`，今天 52 枚），如果在 `packages/hub/src` 里**没有任何一处**真的 `.parse` / `.safeParse` 它，那这条输入校验器就是一份**静默未强制的纸面契约**：它看着是「请求的形状」，其实没有一个 HTTP 路由或 service 拿它拦过请求体。复跑出**恰好 1 枚**：`setRoleCharterRequestSchema`（`packages/contracts/src/role.ts:91`，barrel 重导出在 `packages/contracts/src/index.ts:437`）——它在 hub/src **零应用**，而那是**刻意的契约先行**（不是漏接线，见 §3），已按 0096/0097 的具名惯例登记进新守卫的保留名单。修复 = **零生产改动**（唯一的 finding 是有理由的契约先行，不删不补）+ 新守卫 `test/arch/contract-request-schema.ts`（四段 18 发判据，承重谓词 `findUnappliedRequestSchemas` 在 `test/arch/contract-request-schema.ts:178`）+ 双向保留名单 `UNAPPLIED_REQUEST_SCHEMA_ROSTER`。
+0092–0099 那族守的是**死字节**（写了一个没人读的类名 / data-键 / DOM id / icon symbol / 注释指针）。这一发换一格——守**输入校验有没有落地**：一份声明在共享契约（`packages/contracts`）、并以「唯一真源」身份从 barrel `packages/contracts/src/index.ts` 重导出的请求/查询 schema（`*RequestSchema` / `*QuerySchema`，今天 52 枚），如果在 `packages/hub/src` 里**没有任何一处**真的 `.parse` / `.safeParse` 它，那这条输入校验器就是一份**静默未强制的纸面契约**：它看着是「请求的形状」，其实没有一个 HTTP 路由或 service 拿它拦过请求体。复跑出**恰好 1 枚**：`setRoleCharterRequestSchema`（`packages/contracts/src/role.ts:91`，barrel 重导出在 `packages/contracts/src/index.ts:441`）——它在 hub/src **零应用**，而那是**刻意的契约先行**（不是漏接线，见 §3），已按 0096/0097 的具名惯例登记进新守卫的保留名单。修复 = **零生产改动**（唯一的 finding 是有理由的契约先行，不删不补）+ 新守卫 `test/arch/contract-request-schema.ts`（四段 18 发判据，承重谓词 `findUnappliedRequestSchemas` 在 `test/arch/contract-request-schema.ts:178`）+ 双向保留名单 `UNAPPLIED_REQUEST_SCHEMA_ROSTER`。
 
 ## 2. 复算：这一格是怎么被指出的
 
@@ -67,7 +67,7 @@ round420 把「契约 schema 有没有被应用」这件事从「靠人记得去
 
 红探针在 HEAD（无守卫、`setRoleCharterRequestSchema` 仍未应用）+ 最终测试字节上跑：②-a 的报警体是「名单外出现了 hub/src 零应用的 schema」（若把那枚从名单摘掉）；③-6 `expected …toContain 名单外`。删掉 2 枚那发不存在——这发**不删生产字节**，红探针体现在判据本身：把具名保留那枚临时从名单摘掉，checkRoster 立刻报「名单外出现了 hub/src 零应用的 schema」；给它接上 `.safeParse`（合成语料）则 checkRoster 报「名单里的 … 现在有应用点了」。两种改法各自当场红，证明尺子有牙。
 
-坐标说明：本轮**没改任何生产源文件**，只新增两个守卫文件（`test/arch/contract-request-schema.ts` / `.test.ts`，尾追）+ 在 `test/arch/production-deps.test.ts` 的 NEEDS 名单补一行（该守卫 walk 进 `packages/hub/src` 并读文件内容拼语料，正踩在越界探针住址上，按 WIRED 第一种接法在 walk 里调 `isRuntimeFixture` 排除——与 0097 css-rule-dead 同格）。`test/arch/doc-refs.test.ts` 的 0100 SNAP 组只钉**机器可查的坐标**（`packages/contracts/src/role.ts:91`、`packages/contracts/src/index.ts:437`、`test/arch/contract-request-schema.ts:178`、`test/arch/contract-request-schema.test.ts:88`）；`roles/service.ts:681`（`export async function setRoleCharter(`）与 `http/charter.ts:158`（`export async function saveCharterRoute(`）也是 .ts 机查坐标，一并入 SNAP。
+坐标说明：本轮**没改任何生产源文件**，只新增两个守卫文件（`test/arch/contract-request-schema.ts` / `.test.ts`，尾追）+ 在 `test/arch/production-deps.test.ts` 的 NEEDS 名单补一行（该守卫 walk 进 `packages/hub/src` 并读文件内容拼语料，正踩在越界探针住址上，按 WIRED 第一种接法在 walk 里调 `isRuntimeFixture` 排除——与 0097 css-rule-dead 同格）。`test/arch/doc-refs.test.ts` 的 0100 SNAP 组只钉**机器可查的坐标**（`packages/contracts/src/role.ts:91`、`packages/contracts/src/index.ts:441`、`test/arch/contract-request-schema.ts:178`、`test/arch/contract-request-schema.test.ts:88`）；`roles/service.ts:681`（`export async function setRoleCharter(`）与 `http/charter.ts:158`（`export async function saveCharterRoute(`）也是 .ts 机查坐标，一并入 SNAP。
 
 ## 8. 记下来但没动的
 

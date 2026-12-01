@@ -30,6 +30,7 @@ import {
   deleteDocumentPermission,
   documentServiceStatus,
   getDocument,
+  listDocumentAccess,
   listDocumentPermissions,
   listDocuments,
   listDocumentVersions,
@@ -258,6 +259,16 @@ function listVersionsRoute(deps: HubDeps, params: RouteParams): HubResponse {
   return result.ok ? res(200, result) : documentError(result);
 }
 
+/**
+ * 访问记录是纯读：它【不】调 auditDocumentAccess。
+ * 「看了谁看过这份文档」不是一次访问 —— 若这里也留痕，打开那一格就会
+ * 每次自增一行，日志变成自写自检的计数器，而审计要记的是「谁打开了文档」。
+ */
+function listAccessRoute(deps: HubDeps, params: RouteParams): HubResponse {
+  const result = listDocumentAccess(deps.db, params.id ?? "", BOSS);
+  return result.ok ? res(200, result) : documentError(result);
+}
+
 async function restoreDocumentRoute(
   deps: HubDeps,
   params: RouteParams,
@@ -441,7 +452,7 @@ async function createTemplateRoute(
   return res(201, { ok: true, template: result.template });
 }
 
-/** Register exactly the fourteen document/template endpoints in the contract. */
+/** Register exactly the fifteen document/template endpoints in the contract. */
 export function registerDocumentRoutes(router: EndpointRouter): void {
   router.add("GET /api/v1/documents", ({ deps, req }) =>
     listDocumentsRoute(deps, req),
@@ -460,6 +471,9 @@ export function registerDocumentRoutes(router: EndpointRouter): void {
   );
   router.add("GET /api/v1/documents/:id/versions", ({ deps, params }) =>
     listVersionsRoute(deps, params),
+  );
+  router.add("GET /api/v1/documents/:id/access", ({ deps, params }) =>
+    listAccessRoute(deps, params),
   );
   router.add(
     "POST /api/v1/documents/:id/versions/:seq/restore",

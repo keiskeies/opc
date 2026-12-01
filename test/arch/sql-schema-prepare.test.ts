@@ -2,7 +2,7 @@
  * `*_SQL` 常量内容 ⟺ 真 schema prepare oracle（0110，round430）的判据测试。
  *
  * 四段（照 fetch-caller-contract / sql-const-orphan 的形状）：
- *  ① 真实树读数锁：246 条 *_SQL = 234 完全折叠 prepare + 8 骨架 prepare + 1 片段覆盖
+ *  ① 真实树读数锁：247 条 *_SQL = 235 完全折叠 prepare + 8 骨架 prepare + 1 片段覆盖
  *     + 3 整发不可建模（恰 = roster），0 条 prepare 失败，主判据空串；oracle 双源建库
  *     的正反两发（checkpoints/writes 两张表在 oracle 里；只有迁移没有 checkpoint DDL 时
  *     REPLAY_CHECKPOINTS_SQL 必须报幽灵表 —— 否则第二段 DDL 接线不承重）。
@@ -50,13 +50,13 @@ const namesOf = (k: SqlPrepareEntry["kind"]) =>
 const errored = () => FACTS.entries.filter((e) => e.error !== "");
 
 describe("① 真实树读数锁（读数变了 = 行为变了，先解释再动尺）", () => {
-  it("取材面非空：142+ 个 hub/src 文件、246 条 *_SQL 声明", () => {
+  it("取材面非空：142+ 个 hub/src 文件、247 条 *_SQL 声明", () => {
     expect(FACTS.filesScanned).toBeGreaterThanOrEqual(142);
-    expect(FACTS.total).toBe(246);
+    expect(FACTS.total).toBe(247);
   });
 
-  it("四种形状配平：234 full + 8 skel + 1 frag + 3 none = 246", () => {
-    expect(byKind("full").length).toBe(234);
+  it("四种形状配平：235 full + 8 skel + 1 frag + 3 none = 247", () => {
+    expect(byKind("full").length).toBe(235);
     expect(byKind("skel").length).toBe(8);
     expect(byKind("frag").length).toBe(1);
     expect(byKind("none").length).toBe(3);

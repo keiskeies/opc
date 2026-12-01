@@ -9,9 +9,9 @@
 
 ## 1. 一句话
 
-`POST /api/v1/templates` 从路由（`packages/hub/src/http/documents.ts:429`）到服务
+`POST /api/v1/templates` 从路由（`packages/hub/src/http/documents.ts:440`）到服务
 （`createDocumentTemplate`）到契约（strict schema）到落库（`INSERT_TEMPLATE_SQL`，
-`packages/hub/src/documents/service.ts:150` 硬写 builtin=0）**全都建好了，但整个界面没有
+`packages/hub/src/documents/service.ts:181` 硬写 builtin=0）**全都建好了，但整个界面没有
 一处调它** —— `group.js` 只在两处 GET `/templates` 读列表、渲染成「从模板开始」的芯片。
 于是模板库的全部内容 = 迁移 0016 播种的 4 张 builtin 模板；builtin=1 又受
 `doc_templates_builtin_no_delete` 触发器禁删 —— **既不能加也不能删，模板库是一个只读陈列柜**。
@@ -61,7 +61,7 @@
    归因错了不改结论（结论本来就是「探针瞎」），但**错的理由会把下一个人支使去调错的旋钮**，
    所以按 0072「复算病因」的家法在这里更正。
 2. **不认位置参转发**：backlog 五条走 `backlogMutation(path, "POST", body)`
-   （`packages/web/public/group.js:4102`，内部 `request(path, { method, body })`）——
+   （`packages/web/public/group.js:4109`，内部 `request(path, { method, body })`）——
    方法是实参、源码里压根不出现 `method:` 这个标签，「往后找 `method:"…"`」那把尺子
    永远量不到它。
 3. **不认空路径段**：`POST /charter/:roleId` 走 `api("POST", "/charter/" + encodeURIComponent(role))`
@@ -74,10 +74,10 @@
 
 ## 4. 落地：把生产者补上，接法沿用本页既有肌肉
 
-「从模板开始」卡的 actions 追加第 7 个按钮（`packages/web/public/group.js:4361`），
+「从模板开始」卡的 actions 追加第 7 个按钮（`packages/web/public/group.js:4368`），
 空态文案同步改成「点「新建模板」建第一张，或先创建空白文档。」（原来那句只指空白文档，
 在陈列柜语境下是唯一的门）。新函数 `templateCreateModal()`
-（`packages/web/public/group.js:8954`）走 `openModal` 既有形态：名称（必填，≤200）+
+（`packages/web/public/group.js:9002`）走 `openModal` 既有形态：名称（必填，≤200）+
 文档形态下拉（markdown/文档/表格/思维导图，与 `createDocument` 同一套 `docKinds`）+
 模板正文大栏；`onSubmit` 真发 `POST /templates`，成功后 `loadAuxiliary()` 重取
 `state.templates` + `renderMain()` 重渲 —— 新模板**立刻**是芯片、立刻能点。失败形状
@@ -85,7 +85,7 @@
 
 服务端**没有加新测试**：builtin=0 与「建文档时服务端逐字展开模板正文」在
 `packages/hub/test/documents/service.test.ts` 早就各有承重断言（写 builtin 的
-`packages/hub/src/documents/service.ts:150`、展开的 `packages/hub/src/documents/service.ts:803`
+`packages/hub/src/documents/service.ts:181`、展开的 `packages/hub/src/documents/service.ts:865`
 各被变异 M6/M7 打红过），为已承重的线再补一发是同义反复。
 
 ## 5. 判据：一发闭环 e2e，`kind` 那根线有自己的那次动作
@@ -148,7 +148,7 @@ M6/M7 与 M1–M5 分属两个 runner、各打各的既有断言 —— 它们�
 - **守卫**：`test/arch` 全量 **38 文件 / 613 passed** —— doc-refs 新增 0075 活坐标后
   2/2 绿（含「扫描器本身有判别力」那发），decision-index 认账 0075，ui-caller-roster ③/④
   未受影响（templates 从没在名单里，接线后仍不该在）。
-  ⚠ §3 重写后多出两条引用（转发函数 `packages/web/public/group.js:4102`、拼接空段
+  ⚠ §3 重写后多出两条引用（转发函数 `packages/web/public/group.js:4109`、拼接空段
   `packages/web/public/app.js:2706`），doc-refs
   **当场红**并点名这两键「快照里没有这条引用（新增，或文档里已被改写）」⇒ 补登记后复绿。
   这一红是守卫在做它该做的事：台账写一个新坐标而 SNAP 没跟上，正是「引用漂移」的定义。

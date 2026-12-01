@@ -1,6 +1,6 @@
 /**
  * `*_SQL` 预置查询常量「声明了却没接进任何生产读路径」守卫（round425，0105）—— 开的是
- * 【预置查询常量】这片此前没被探过的取材面：packages/hub/src 里 233 个 `const *_SQL`
+ * 【预置查询常量】这片此前没被探过的取材面：packages/hub/src 里 234 个 `const *_SQL`
  * 预置语句里，3 个今天没有任何【生产】代码把名字交给 db.prepare / 三目操作数 / 函数实参。
  * 判据与「为什么按 const/let/var 声明位排除」「为什么排掉测试树」「为什么具名保留这 3 个」
  * 写在下方文件头与 0105 台账 §3/§8。
@@ -12,7 +12,7 @@
  * 归因不清；`*_SQL` 常量名带后缀、天生唯一，归因是干净的——这是两张面都能立起来的根本。
  *
  * 判据刻意只建模本仓真实的「接上生产读路径」形态（别读成更强的东西）：
- *   · 取材面（要证伪的声明）＝ packages/hub/src 里全部 `const/let/var *_SQL` 声明名（233 个）。
+ *   · 取材面（要证伪的声明）＝ packages/hub/src 里全部 `const/let/var *_SQL` 声明名（234 个）。
  *   · 生产消费语料＝ packages/hub/src + packages/web + packages/desktop/src（排 node_modules /
  *     dist / 运行期夹具；【不含任何 test/ 树】——测试树里的引用是「测试在拿它当字面量锚点」，
  *     不是「生产读路径接上了」，混进来会把 0105 的判定面抹成恒绿，同 0104 排夹具的口径）。
@@ -116,7 +116,7 @@ function parseSqlConsts(src: string): {
 /**
  * 取材面提取：从一片源码语料里采出全部 `const/let/var *_SQL` 声明名。用 AST 而非文本搜索——
  * 文档注释里提到某常量（如 search.ts:190 点名 FTS_SEARCH_SQL）不是声明，也不该混进取材面。
- * 本仓的预置查询常量全在 hub/src 声明，故对 hub/src 语料调用即得 233 个。
+ * 本仓的预置查询常量全在 hub/src 声明，故对 hub/src 语料调用即得 234 个。
  */
 export function declaredSqlConstNames(corpus: string): Set<string> {
   return parseSqlConsts(corpus).declared;

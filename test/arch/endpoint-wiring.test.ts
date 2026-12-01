@@ -2,7 +2,7 @@
  * 「契约说已实现的端点 ⟺ 服务端真的接了 handler」三源对账守卫（0106）的判据测试。
  *
  * 四段（照 sql-const-orphan / ddl-table-orphan 的形状）：
- *  ① 取材面非空（真实树：API_ENDPOINTS 95、IMPLEMENTED 95、老表 21、新表 74；两表不相交；
+ *  ① 取材面非空（真实树：API_ENDPOINTS 96、IMPLEMENTED 96、老表 21、新表 75；两表不相交；
  *     拼起来恰好覆盖 IMPLEMENTED 全部、且无一条落在 API_ENDPOINTS 之外——checkEndpointWiring 返回 ""）。
  *  ② 判据承重（合成：五支各守一根线，每根线喂它自己那格失守的 facts，各自红在该红的那支上，
  *     绝不共用同一份合成数据）。
@@ -63,11 +63,11 @@ const FACTS: EndpointWiringFacts = {
 };
 
 describe("① 取材面非空（漏扫会让 ②③④⑤ 拿空集互比 = 假绿一片）", () => {
-  it("四份取材面真实读数：API_ENDPOINTS 95 / IMPLEMENTED 95 / 老表 21 / 新表 74", () => {
-    expect(ALL.length).toBe(95);
-    expect(CLAIMED.length).toBe(95);
+  it("四份取材面真实读数：API_ENDPOINTS 96 / IMPLEMENTED 96 / 老表 21 / 新表 75", () => {
+    expect(ALL.length).toBe(96);
+    expect(CLAIMED.length).toBe(96);
     expect(LEGACY.length).toBe(21);
-    expect(REGISTRAR.length).toBe(74);
+    expect(REGISTRAR.length).toBe(75);
   });
 
   it("老表全非 /api/v1、新表全 /api/v1（两表天然按前缀分家，不相交是结构保证不是碰运气）", () => {
@@ -76,8 +76,8 @@ describe("① 取材面非空（漏扫会让 ②③④⑤ 拿空集互比 = 假�
     expect(legacyAndRegistrarDisjoint(LEGACY, REGISTRAR)).toEqual([]);
   });
 
-  it("⭐ 老表 ∪ 新表 = 95 恰好覆盖 IMPLEMENTED 全部、无幽灵（checkEndpointWiring 返回空串）", () => {
-    expect(wiredEndpoints(LEGACY, REGISTRAR).size).toBe(95);
+  it("⭐ 老表 ∪ 新表 = 96 恰好覆盖 IMPLEMENTED 全部、无幽灵（checkEndpointWiring 返回空串）", () => {
+    expect(wiredEndpoints(LEGACY, REGISTRAR).size).toBe(96);
     expect(checkEndpointWiring(FACTS)).toBe("");
   });
 

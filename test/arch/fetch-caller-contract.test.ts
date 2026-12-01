@@ -3,10 +3,10 @@
  * 调用方→契约对账守卫（0109）的判据测试。
  *
  * 四段（照 endpoint-wiring / css-var-pairing 的形状）：
- *  ① 真实树读数锁：105 调用点 = request 73 + backlogMutation 7 + api 23 + SSE 2，
- *     fetch 原语恰 4，契约 95，静态命中 103，幽灵/方法不匹配各 0，DYN 恰 2 具名，
+ *  ① 真实树读数锁：106 调用点 = request 74 + backlogMutation 7 + api 23 + SSE 2，
+ *     fetch 原语恰 4，契约 96，静态命中 104，幽灵/方法不匹配各 0，DYN 恰 2 具名，
  *     主判据空串，三枚桥哨兵各恰现一次。
- *  ② 判据承重：八支各喂它自己那格失守的合成 facts（含最后一发「四臂皆绿但命中 ≠103」
+ *  ② 判据承重：八支各喂它自己那格失守的合成 facts（含最后一发「四臂皆绿但命中 ≠104」
  *     的一致性网），绝不共用同一份合成数据。
  *  ③ 采集器取材：模板串嵌套引号、options 配平取 method、具名方法/位参方法/默认方法、
  *     定义行跳过、DYN 判定、hub 路径族映射（SSE 先判的顺序回归对照）、normPath 四条、
@@ -51,22 +51,22 @@ const countFn = (f: FetchCallerFacts, file: string, fn: string) =>
   f.sites.filter((s) => s.file === file && s.fn === fn).length;
 
 describe("① 真实树读数锁（读数变了 = 行为变了，先解释再动尺）", () => {
-  it("调用面 105 = request 73 + backlogMutation 7 + api 23 + SSE 2", () => {
-    expect(FACTS.sites.length).toBe(105);
-    expect(countFn(FACTS, GROUP_JS_FILE, "request")).toBe(73);
+  it("调用面 106 = request 74 + backlogMutation 7 + api 23 + SSE 2", () => {
+    expect(FACTS.sites.length).toBe(106);
+    expect(countFn(FACTS, GROUP_JS_FILE, "request")).toBe(74);
     expect(countFn(FACTS, GROUP_JS_FILE, "backlogMutation")).toBe(7);
     expect(countFn(FACTS, APP_JS_FILE, "api")).toBe(23);
     expect(countFn(FACTS, GROUP_JS_FILE, "fetch")).toBe(1);
     expect(countFn(FACTS, APP_JS_FILE, "fetch")).toBe(1);
   });
 
-  it("fetch 原语恰 4（2 包装器定义 + 2 SSE 直连）⇒ 105 覆盖取数全量而非抽查", () => {
+  it("fetch 原语恰 4（2 包装器定义 + 2 SSE 直连）⇒ 106 覆盖取数全量而非抽查", () => {
     expect(FETCH_PRIMS).toBe(4);
   });
 
-  it("契约 95 条；静态命中 103；幽灵与方法不匹配各 0（今天全咬合）", () => {
-    expect(FACTS.contract.length).toBe(95);
-    expect(FACTS.hitCount).toBe(103);
+  it("契约 96 条；静态命中 104；幽灵与方法不匹配各 0（今天全咬合）", () => {
+    expect(FACTS.contract.length).toBe(96);
+    expect(FACTS.hitCount).toBe(104);
     expect(FACTS.ghosts).toEqual([]);
     expect(FACTS.mismatches).toEqual([]);
   });
@@ -93,7 +93,7 @@ describe("① 真实树读数锁（读数变了 = 行为变了，先解释再动
   });
 });
 
-/** 合成基线：105 点 / 103 命中 / 2 具名 DYN / 契约 95 —— 让 ②的每支单独失守。 */
+/** 合成基线：106 点 / 104 命中 / 2 具名 DYN / 契约 96 —— 让 ②的每支单独失守。 */
 function baseFacts(): FetchCallerFacts {
   const g = (
     fn: string,
@@ -120,7 +120,7 @@ function baseFacts(): FetchCallerFacts {
     method,
   });
   const sites: CallSite[] = [];
-  for (let i = 0; i < 72; i += 1)
+  for (let i = 0; i < 73; i += 1)
     sites.push(g("request", 100 + i, "/p", "GET"));
   sites.push(g("request", 900, null, "")); // loadTeamPanel 转发器
   for (let i = 0; i < 6; i += 1)
@@ -131,8 +131,8 @@ function baseFacts(): FetchCallerFacts {
   sites.push(g("fetch", 401, "/api/events", "GET"));
   return {
     sites,
-    contract: Array.from({ length: 95 }, (_, i) => `GET /p${i}`),
-    hitCount: 103,
+    contract: Array.from({ length: 96 }, (_, i) => `GET /p${i}`),
+    hitCount: 104,
     ghosts: [],
     mismatches: [],
     dynKeys: [
@@ -143,10 +143,10 @@ function baseFacts(): FetchCallerFacts {
 }
 
 describe("② 判据承重：八支各喂各的失守数据，红在该红的那支", () => {
-  it("⭐ 调用面读数 ≠105 ⇒ 读数锁那支红", () => {
+  it("⭐ 调用面读数 ≠106 ⇒ 读数锁那支红", () => {
     const f = baseFacts();
     expect(
-      checkFetchCallerContract({ ...f, sites: f.sites.slice(0, 104) }, 4),
+      checkFetchCallerContract({ ...f, sites: f.sites.slice(0, 105) }, 4),
     ).toContain("调用面读数");
   });
 
@@ -156,10 +156,10 @@ describe("② 判据承重：八支各喂各的失守数据，红在该红的那
     );
   });
 
-  it("⭐ 契约 ≠95 ⇒ 分母那支红", () => {
+  it("⭐ 契约 ≠96 ⇒ 分母那支红", () => {
     const f = baseFacts();
     expect(
-      checkFetchCallerContract({ ...f, contract: f.contract.slice(0, 94) }, 4),
+      checkFetchCallerContract({ ...f, contract: f.contract.slice(0, 95) }, 4),
     ).toContain("API_ENDPOINTS 条数");
   });
 
@@ -200,9 +200,9 @@ describe("② 判据承重：八支各喂各的失守数据，红在该红的那
     expect(msg).toContain("转发器消失");
   });
 
-  it("⭐ 一致性网：四臂皆绿但命中 ≠103（有调用点静默退出对账）⇒ 兜底红", () => {
+  it("⭐ 一致性网：四臂皆绿但命中 ≠104（有调用点静默退出对账）⇒ 兜底红", () => {
     expect(
-      checkFetchCallerContract({ ...baseFacts(), hitCount: 102 }, 4),
+      checkFetchCallerContract({ ...baseFacts(), hitCount: 103 }, 4),
     ).toContain("静默退出了对账");
   });
 });
@@ -385,27 +385,27 @@ describe("④ 保行号剥注释自证（行号是 ① 锁与 ④ 函数名定�
     expect(got.map((c) => c.path)).toEqual(["/after-regex"]);
   });
 
-  it("⭐ 真语料手术（一）：契约抹掉 GET /events 那格 ⇒ 两条 SSE 直连立刻成幽灵、命中掉到 101", () => {
+  it("⭐ 真语料手术（一）：契约抹掉 GET /events 那格 ⇒ 两条 SSE 直连立刻成幽灵、命中掉到 102", () => {
     const cut = read(CONTRACT_API_FILE).replace('  "GET /events",\n', "");
     const f = collectFacts({
       groupSrc: groupReal,
       appSrc: appReal,
       contractSrc: cut,
     });
-    expect(f.contract.length).toBe(94);
-    expect(f.hitCount).toBe(101);
+    expect(f.contract.length).toBe(95);
+    expect(f.hitCount).toBe(102);
     expect(f.ghosts.length).toBe(2);
     expect(f.ghosts.every((g) => g.includes("GET /events"))).toBe(true);
   });
 
-  it("⭐ 真语料手术（二）：group 的 SSE 路径字面量改掉一个字符 ⇒ 调用面读数掉到 104", () => {
+  it("⭐ 真语料手术（二）：group 的 SSE 路径字面量改掉一个字符 ⇒ 调用面读数掉到 105", () => {
     const cut = groupReal.replace("/api/events${", "/api/eventz${");
     const f = collectFacts({
       groupSrc: cut,
       appSrc: appReal,
       contractSrc: read(CONTRACT_API_FILE),
     });
-    expect(f.sites.length).toBe(104);
+    expect(f.sites.length).toBe(105);
     expect(checkFetchCallerContract(f, FETCH_PRIMS)).toContain("调用面读数");
   });
 });

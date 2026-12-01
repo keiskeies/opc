@@ -786,6 +786,66 @@ describe("domain HTTP integration", () => {
     expectDocumentAccessAudit(deps, docId, null, "exported", exportAudit.id);
   });
 
+  it("reads a document's access log back over HTTP without writing another row", async () => {
+    const { deps } = await world();
+    const created = await call(deps, "POST", "/api/v1/documents", {
+      kind: "markdown",
+      title: "访问记录",
+      body_text: "第一版",
+    });
+    expect(created.status).toBe(201);
+    const docId = data<{ document: { doc_id: string } }>(created.body).document
+      .doc_id;
+
+    // 空态先验：建文档那一行审计是 document_changed，不是访问留痕，所以列表应为空。
+    const empty = await call(deps, "GET", `/api/v1/documents/${docId}/access`);
+    expect(empty.status).toBe(200);
+    expect(data<{ accesses: unknown[] }>(empty.body).accesses).toEqual([]);
+
+    const opened = await call(deps, "GET", `/api/v1/documents/${docId}`);
+    const openedSeq = data<{ audit_seq: number }>(opened.body).audit_seq;
+    const exported = await call(
+      deps,
+      "GET",
+      `/api/v1/documents/${docId}/export?format=md`,
+    );
+    expect(exported.status).toBe(200);
+
+    const listed = await call(deps, "GET", `/api/v1/documents/${docId}/access`);
+    expect(listed.status).toBe(200);
+    const body = data<{
+      accesses: {
+        event_id: number;
+        actor_type: string;
+        actor_id: string;
+        op: string;
+        created_at: number;
+      }[];
+    }>(listed.body);
+    expect(body.accesses).toMatchObject([
+      { event_id: expect.any(Number), op: "exported" },
+      {
+        event_id: openedSeq,
+        actor_type: "human",
+        actor_id: "ceo",
+        op: "opened",
+      },
+    ]);
+    expect(body.accesses[0]?.event_id).toBeGreaterThan(openedSeq);
+
+    // ⭐ 这一发的承重格：读访问记录【不】再落一行。否则「谁看过这份访问记录」也进
+    // 日志，打开那一格每次自增，审计变成自写自检的计数器。
+    const before = eventCount(deps);
+    const latestSeq = deps.bus.latestSeq();
+    for (let i = 0; i < 3; i += 1) {
+      expect(
+        (await call(deps, "GET", `/api/v1/documents/${docId}/access`)).status,
+      ).toBe(200);
+    }
+    expect(eventCount(deps)).toBe(before);
+    expect(deps.bus.latestSeq()).toBe(latestSeq);
+  });
+
   it("keeps auth before routing and returns 501/422 instead of fake success", async () => {
     const { deps } = await world();
     expect(

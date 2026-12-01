@@ -519,6 +519,13 @@ function memberById(id) {
 function memberName(id) {
   return id === "boss" ? "老板" : memberById(id)?.name || id || "未指定";
 }
+const DOC_ACCESS_LABELS = { opened: "打开", exported: "导出" };
+// 访问留痕的 actor 写的是 CEO_ROLE_ID（"ceo"），不是 "boss"：documents/http.ts 那侧
+// 用 appendAudit 直接落审计，operator 是角色 id。拿 memberName 单查看不到人，
+// 界面会显示一个原始 id —— 而这一格的存在理由正是"谁能打开/导出这份文档"。
+function docAccessActor(row) {
+  return row.actor_id === "ceo" ? "老板" : memberName(row.actor_id);
+}
 function privatePeerId(conversation) {
   return [conversation?.member_a, conversation?.member_b].find(
     (id) => id && id !== "boss",
@@ -5312,6 +5319,7 @@ function renderDocumentEditor(view) {
       }
       void openDocument(doc.doc_id);
     },
+    reloadAccess: () => (accessLoaded ? loadAccess() : undefined),
     flush: () => save(true),
   };
   // 灌正文必须在上面这套闭包（dirty / scheduleAutosave / readContent）齐活之后：
@@ -5377,6 +5385,45 @@ function renderDocumentEditor(view) {
       ? h("p", { class: "muted small-text", text: "首次保存后产生版本。" })
       : null,
   );
+  // 访问记录【不】并进 openDocument 那个 Promise.all：打开文档本身就会落一条
+  // 访问留痕（http/documents.ts 的 auditDocumentAccess），把它挂在必经路径上等于
+  // 让每一次打开多付一次往返、而绝大多数打开根本不看这一格。所以首帧只放壳，
+  // 首帧之后异步灌一次；DocumentAccessed 到达时由 reloadAccess 再灌一次。
+  const accessList = h("div", { "data-access-list": "" });
+  let accessLoaded = false;
+  const loadAccess = async () => {
+    try {
+      const result = await request(
+        `/documents/${encodeURIComponent(doc.doc_id)}/access`,
+      );
+      if (state.selectedDocument !== doc.doc_id) return;
+      accessList.replaceChildren(
+        ...(result.accesses || []).map((row) =>
+          h(
+            "div",
+            { class: "access-item" },
+            h("strong", {
+              text: `${docAccessActor(row)} · ${DOC_ACCESS_LABELS[row.op] ?? row.op}`,
+            }),
+            h("p", { text: fmtDateTime(row.created_at) }),
+          ),
+        ),
+        !(result.accesses || []).length
+          ? h("p", {
+              class: "muted small-text",
+              text: "还没有人打开或导出过这份文档。",
+            })
+          : null,
+      );
+    } catch (error) {
+      accessList.replaceChildren(
+        h("p", { class: "muted small-text", text: errorMessage(error) }),
+      );
+    } finally {
+      accessLoaded = true;
+    }
+  };
+  void loadAccess();
   // 关联区块进抽屉（round370，用户拍板）：正文只留标题条 + 编辑面。
   // 与上一轮「关联刻意留正文」的翻向理由记在这里，别再被顺手挪回去：
   // 上一版的病是「正文被非正文的东西占掉一半」，而不是「关联不该在抽屉」——
@@ -5450,6 +5497,7 @@ function renderDocumentEditor(view) {
       h("h3", { text: "版本历史（30 天）" }),
       versions,
     ),
+    h("section", { class: "card" }, h("h3", { text: "访问记录" }), accessList),
     h(
       "section",
       { class: "card" },
@@ -9546,6 +9594,16 @@ function handleSseFrame(raw) {
     state.route === "documents"
   )
     activeDocumentSession?.remoteChanged();
+  // DocumentAccessed 刻意【不】进 snapshotEventKinds 白名单：打开文档这一动作自己就会
+  // 发这一帧，进白名单等于「每次打开文档都触发一次全量快照刷新」——而 refreshAll
+  // 会重取文档列表、群、成员。所以走 DocumentChanged 那条文档级分支：只重灌这一份
+  // 文档的访问记录。
+  if (
+    payload.kind === "DocumentAccessed" &&
+    payload.docId === state.selectedDocument &&
+    state.route === "documents"
+  )
+    activeDocumentSession?.reloadAccess();
   if (snapshotEventKinds.has(payload.kind)) {
     relevantKinds.add(payload.kind);
     clearTimeout(refreshTimer);

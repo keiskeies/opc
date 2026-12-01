@@ -29,30 +29,26 @@
  *   · 单引号 SQL 字面量（= 'K' / <> 'K' / 'K' IN …） —— hub 里把 kind 当数据读回来
  *     （patrol.ts 的 `= 'HeartbeatStalled'`、charter-pump.ts 的 `= 'RoleTurnReported'`）。
  *   · { kind: "K", label: … } 查找键 —— role-memory.ts 那枚「不是决定」的 kind→人话映射表。
- *   · 白名单/数组元素（new Set([ … "K", … ])） —— web 的 snapshotEventKinds（group.js:790）
+ *   · 白名单/数组元素（new Set([ … "K", … ])） —— web 的 snapshotEventKinds（group.js）
  *     收进 SSE 事件流的那一排 kind；被白名单收进＝下游至少有一份快照会读到它。
  * 生产写法 `kind: "K"` 一个都不命中这 5 格（它不是 case / 不是比较 / 不是 SQL 字面量 / 不是
  * 查找键的 kind 侧 / 不是列表元素），所以「消费语料里没这 5 格」是完备的「无人读」判定面。
  *
- * 唯一需要具名保留的一格（0103）：DocumentAccessed。它今天【确实】有生产点、却没有任何
- * 一格读位置认领 —— 那是刻意的契约先行，不是漏接线：web 投影对没认领的 kind 只推 cursor
- * （投影的 default 支立场：「不往任务表里塞私货，真消费者 T8–T11 落地时订阅原始事件流去做」），
- * 所以这一枚当前【被快照/REST 对账那半兜着】，逐 kind 的读视图尚未接。哪天真去写它的读视图
- * （case 一格 / 比较 / SQL / 映射 / 白名单任一格），checkUnconsumedRoster 的第④半会红，
- * 逼着把这一格从名单里摘掉。
- *
- * round435 从这张名单里摘掉的那格是 BudgetPaused：web 投影给它接上了【kind 比较】读位置
- * （group.js 的 handleSseFrame 在收到它时弹「任务 · 预算已暂停」toast，budgetPauseToast，
- * 同 ExecutorRunFinished 的 executorRunToast 一格）—— ② 格（逐事件比较）就此命中，第④半
- * 当场红 —— 与 round434 摘 ExecutorRunFinished 同一套发生学：读位置一落地，名单主张过期。
- * 没把它收进 snapshotEventKinds（⑤ 格）：预算暂停没有可刷新的快照增量，toast 是它的全部
- * 消费，挂白名单只会让每次暂停多触发一次空刷新 —— 一根线位就够了，别挂第二根不承重的线。
- *
- * round436 从这张名单里摘掉的那格是 ReviewDecided：web 投影给它接上了【kind 比较】读位置
- * （group.js 的 handleSseFrame 在收到它时弹「审查 通过/驳回 · 门」toast，reviewDecidedToast，
- * pass/reject 用同一根线位不同图标与错误样式）—— ② 格就此命中，第④半当场红。同
- * BudgetPaused 一格：审查决定不改变任务状态字段，没有可刷新的快照增量，toast 是它的全部
- * 消费，不挂 snapshotEventKinds（⑤ 格）。
+ * round435 / round436 / round437 依次摘掉名单里的三枚，发生学同一套：读位置一落地，
+ * 名单那条「今天没人读」的主张当场过期，第④半必红。
+ *  · BudgetPaused / ReviewDecided —— handleSseFrame 的 ② 格 kind 比较 + 渲染层 toast。
+ *    两枚都没进 snapshotEventKinds（⑤ 格）：它们没有可刷新的快照增量，toast 是全部消费，
+ *    挂白名单只会让每次事件多触发一次空刷新 —— 一根线位就够了，别挂第二根不承重的线。
+ *  · DocumentAccessed —— round437 给它接了【真正的读视图】：GET /documents/:id/access
+ *    把审计行读回来（documents/service.ts 的 LIST_ACCESS_SQL），web 侧另有一根消费线：
+ *    handleSseFrame 收到它时只重灌这一份文档的访问记录 —— 命中的是 ② 格（kind 比较）。
+ *    ⚠ 那一发 SQL 里的 `= 'document_accessed'` 【不】算 ③ 格：它比的是落库时的小写形态，
+ *    与联合里那枚 Pascal 名是两个字符串（写侧 http/documents.ts 就是分两套写的）。
+ *    也就是说本 kind 的消费半只有【一根】线，剪掉 group.js 那行比较它就回到零读位置；
+ *    判据见 test ② 的摘格回归。
+ *    ⑤ 格刻意【不】挂：打开文档这一动作自己就发这一帧，进白名单＝「每次打开文档触发一次
+ *    全量快照刷新」（refreshAll 会重取文档列表、群、成员）。
+ *    同一轮里 events.target 的索引判定也做了实测，结论是【不建】，理由见 docs/decisions/0113。
  */
 
 import { EVENT_UNION_FILE, isKindProducedIn } from "./event-kind-producer.js";
@@ -150,17 +146,13 @@ export function findUnconsumedEventKinds(
   return out;
 }
 
-/** 名单本体。这一格是 0103 的契约先行格（round435 摘掉 BudgetPaused、round436 摘掉 ReviewDecided：handleSseFrame 的 kind 比较分派 + 渲染层 toast 已接消费端）。 */
-export const UNCONSUMED_EVENT_KIND_ROSTER: readonly UnconsumedEntry[] = [
-  {
-    kind: "DocumentAccessed",
-    reason:
-      "契约先行：生产点在 http/documents.ts:136（文档打开/导出的审计行），但 5 格读位置零命中 —— " +
-      "没有任何一处 case / 比较 / SQL / 映射 / 白名单读这个 kind（http/documents.ts:109 那枚只是" +
-      "类型上的 Extract<DomainEvent,…> 取 op 值域，是类型引用不是消费点）。访问历史视图是未来" +
-      "消费者，今天这条只被 SSE default 支兜着。真去读它的访问历史时摘掉这一格。",
-  },
-];
+/**
+ * 名单本体。round437 起为空。
+ *
+ * 空格不是「这守卫没用了」——它照常抓两件事：新接一个生产点却五格零命中（第③半），
+ * 以及将来有人把某个 kind 从消费端拆掉却不登记（那时它会长回名单）。见 test ② 的空名单三发。
+ */
+export const UNCONSUMED_EVENT_KIND_ROSTER: readonly UnconsumedEntry[] = [];
 
 /**
  * 双向判（照 0101 / 0100 的形状）：名单外的「生产了却零读位置」kind 必须全部登记，名单内的
