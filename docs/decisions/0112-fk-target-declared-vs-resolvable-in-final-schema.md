@@ -24,7 +24,7 @@
 
 ## 3. 「可被引用」这把尺子对表 SQLite
 
-被引用侧不是「列存在」就够——SQLite 要求父键是**单列主键**或**与引用列数完全相等、且非部分索引的 UNIQUE 键组**。这条判据不是从文档抄的，是本轮把 **26 种父表形状**（13 接受 / 13 拒绝）逐个真建表、真插一行、真查 `foreign_key_check` 对表出来的（`test/arch/fk-target-resolvable.test.ts:712` 那一发锁住 26 这个数与 13/13 的切分）：
+被引用侧不是「列存在」就够——SQLite 要求父键是**单列主键**或**与引用列数完全相等、且非部分索引的 UNIQUE 键组**。这条判据不是从文档抄的，是本轮把 **26 种父表形状**（13 接受 / 13 拒绝）逐个真建表、真插一行、真查 `foreign_key_check` 对表出来的（`test/arch/fk-target-resolvable.test.ts:714` 那一发锁住 26 这个数与 13/13 的切分）：
 
 **接受（13）**：单列 `PRIMARY KEY`（含 `INTEGER` rowid 别名、`DESC`、`TEXT`、`INT`/`BIGINT` 写法、`WITHOUT ROWID`、叠 `NOT NULL`），以及**与引用列数逐字相等**的非部分 `UNIQUE` 键组（含单列 UNIQUE 与复合 UNIQUE）。
 
@@ -34,18 +34,18 @@
 
 ## 4. 判据形状：两侧采集 + 双向咬合 + 陈旧名单
 
-- **schema 侧**（`collectEdgesFromSchema` 在 `test/arch/fk-target-resolvable.ts:264`）：对 oracle 库逐表 `PRAGMA foreign_key_list`，得到【今天真的挂着】的 FK 边。
-- **文本侧**（`collectTextEdges` 在 `test/arch/fk-target-resolvable.ts:360`）：逐迁移文件扫 `REFERENCES`（`REFERENCES_RE` 在 `test/arch/fk-target-resolvable.ts:51`），带行号与原文。
-- **不可解判定**（`unresolvableReason` 在 `test/arch/fk-target-resolvable.ts:453`）：父表不在 schema / 父列不在 schema / 父键不可被引用，三种理由各自独立。
-- **双向咬合**（`checkFkTargets` 在 `test/arch/fk-target-resolvable.ts:477`）：文本声明了但 schema 侧采不到 ⇒ 红；schema 侧挂着但文本采不到 ⇒ 红。
-- **陈旧声明名单**（`STALE_FK_ROSTER` 在 `test/arch/fk-target-resolvable.ts:218`）：今天 3 条，逐条 `key` + `raw` + `reason` + `retract` 四根硬线（未入册红 / raw 漂红 / 空理由或空撤除红 / 名单里的键在 schema 侧又采到了红）。
+- **schema 侧**（`collectEdgesFromSchema` 在 `test/arch/fk-target-resolvable.ts:275`）：对 oracle 库逐表 `PRAGMA foreign_key_list`，得到【今天真的挂着】的 FK 边。
+- **文本侧**（`collectTextEdges` 在 `test/arch/fk-target-resolvable.ts:371`）：逐迁移文件扫 `REFERENCES`（`REFERENCES_RE` 在 `test/arch/fk-target-resolvable.ts:51`），带行号与原文。
+- **不可解判定**（`unresolvableReason` 在 `test/arch/fk-target-resolvable.ts:464`）：父表不在 schema / 父列不在 schema / 父键不可被引用，三种理由各自独立。
+- **双向咬合**（`checkFkTargets` 在 `test/arch/fk-target-resolvable.ts:488`）：文本声明了但 schema 侧采不到 ⇒ 红；schema 侧挂着但文本采不到 ⇒ 红。
+- **陈旧声明名单**（`STALE_FK_ROSTER` 在 `test/arch/fk-target-resolvable.ts:218`）：今天 4 条，逐条 `key` + `raw` + `reason` + `retract` 四根硬线（未入册红 / raw 漂红 / 空理由或空撤除红 / 名单里的键在 schema 侧又采到了红）。（本条守门当天的读数只有 3 条；第 4 条是 0030 那份重建迁移自己带进来的，见 §5。）
 
 ## 5. 真实读数
 
 锁在 `test/arch/fk-target-resolvable.test.ts` 的五段 **40 发**（① 真实树读数锁 12 / ② 判据承重 11 / ③ 尺子对表 5 / ④ 文本采集器口径 7 / ⑤ 反假绿哨兵 5）：
 
-- 迁移 **29** 个 `.sql`；schema 侧 FK 边 **49** 条；文本侧 `REFERENCES` 声明 **52** 行。
-- **49 ≠ 52** 不是 bug，正是本轮要的那格：多出的 3 行就是 3 条陈旧声明——`conversations.member_a` → `members`（`packages/hub/resources/migrations/0015_conversations.sql:33`）、`conversations.member_b` → `members`（`packages/hub/resources/migrations/0015_conversations.sql:34`）、`conversations_new.group_id` → `groups`（`packages/hub/resources/migrations/0028_boss_private_conversations.sql:23`）。前两条所在的那张表后来被 0028 整个重建掉了，第三条指向的表被 `RENAME` 成 `conversations`——**迁移文本里至今挂着三根指向不存在之物的 FK**，而 SQLite 全程一声不响（见 §2）。
+- 迁移 **30** 个 `.sql`；schema 侧 FK 边 **49** 条；文本侧 `REFERENCES` 声明 **53** 行。（守门当天的读数是 29 个迁移 / 52 行声明；0030 那份 `roles_new` 重建迁移又带进一根指向自己的过渡 FK，见下。）
+- **49 ≠ 53** 不是 bug，正是本轮要的那格：多出的 4 行就是 4 条陈旧声明——`conversations.member_a` → `members`（`packages/hub/resources/migrations/0015_conversations.sql:33`）、`conversations.member_b` → `members`（`packages/hub/resources/migrations/0015_conversations.sql:34`）、`conversations_new.group_id` → `groups`（`packages/hub/resources/migrations/0028_boss_private_conversations.sql:23`）、`roles_new.reports_to` → `roles`（`packages/hub/resources/migrations/0030_roles_category_check.sql:38`）。前两条所在的那张表后来被 0028 整个重建掉了，第三条指向的表被 `RENAME` 成 `conversations`，第四条挂在 0030 那份重建的过渡壳表名上（`roles_new` 终态里不存在，换名后那条自引用归 `roles`）——**迁移文本里至今挂着四根终态 schema 里对不上的 FK**，而 SQLite 全程一声不响（见 §2）。
 - 组合键 FK **0** 条；自引用 **5** 条（`backlog_items.merged_into`、`backlog_items.parent_id`、`messages.reply_to`、`roles.reports_to`、`tasks.parent_id`）——自引用单独锁一发，因为「父表 == 子表」是 `tables.has()` 这类朴素判定的天然盲区。
 - 不可解边 **0** 条（名单外）：今天的 49 条 schema 边**逐条**都指向存在且可被引用的父键。
 

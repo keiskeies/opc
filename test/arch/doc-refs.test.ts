@@ -402,7 +402,7 @@ const SNAP: Record<string, string> = {
   // weaker 得很，但那是原作者挑的坐标（0007 §那张表逐处读 try/catch），本守卫不负责替谁改写法。
   "0007-test-type-coverage-blindspot.md>src/cli.ts:634": "try {",
   "0007-test-type-coverage-blindspot.md>db/driver.ts:64": "try {",
-  "0007-test-type-coverage-blindspot.md>db/migrate.ts:120": "try {",
+  "0007-test-type-coverage-blindspot.md>db/migrate.ts:172": "try {",
   "0007-test-type-coverage-blindspot.md>checkpoint/saver.ts:378": "try {",
   "0007-test-type-coverage-blindspot.md>checkpoint/tx-scope.ts:86": "try {",
   "0007-test-type-coverage-blindspot.md>graph/audit-middleware.ts:184": "try {",
@@ -2794,7 +2794,7 @@ const SNAP: Record<string, string> = {
     "const CONV_READ_CURSOR_SQL =",
   "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>packages/hub/src/db/driver.ts:30":
     "export function openDb(path: string): DatabaseSync {",
-  "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>packages/hub/src/db/migrate.ts:139":
+  "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>packages/hub/src/db/migrate.ts:198":
     "export function migrate(",
   "0110-sql-prepared-query-content-vs-real-schema-prepare-oracle.md>packages/hub/src/memory/role-memory.ts:371":
     "const NON_DECISION_KIND_SQL = NON_DECISION_EVENT_KINDS.map(",
@@ -2834,7 +2834,7 @@ const SNAP: Record<string, string> = {
     "const CONV_READ_CURSOR_SQL =",
   "INDEX.md>packages/hub/src/db/driver.ts:30":
     "export function openDb(path: string): DatabaseSync {",
-  "INDEX.md>packages/hub/src/db/migrate.ts:139": "export function migrate(",
+  "INDEX.md>packages/hub/src/db/migrate.ts:198": "export function migrate(",
   "INDEX.md>packages/hub/src/memory/role-memory.ts:371":
     "const NON_DECISION_KIND_SQL = NON_DECISION_EVENT_KINDS.map(",
   "INDEX.md>test/arch/sql-schema-prepare.test.ts:88":
@@ -2884,8 +2884,8 @@ const SNAP: Record<string, string> = {
     "kind            TEXT NOT NULL CHECK (kind IN ('group', 'private')),",
   "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>packages/hub/resources/migrations/0028_boss_private_conversations.sql:22":
     "kind            TEXT NOT NULL CHECK (kind IN ('group', 'private')),",
-  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/ddl-check-domain.test.ts:137":
-    'it("反向对照：判据吃的是终态 schema —— 同一把正则扫 .sql 文本会数到 24 枚", () => {',
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/ddl-check-domain.test.ts:139":
+    'it("反向对照：判据吃的是终态 schema —— 同一把正则扫 .sql 文本会数到 27 枚", () => {',
   "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>packages/contracts/src/group.ts:10":
     'export const GROUP_STATUSES = ["active", "archived"] as const;',
   "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>packages/hub/resources/migrations/0013_members.sql:43":
@@ -2894,9 +2894,9 @@ const SNAP: Record<string, string> = {
     "kind           TEXT NOT NULL CHECK (kind IN ('mcp', 'builtin')),",
   "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>packages/contracts/src/charter.ts:22":
     'export const MODEL_TIERS = ["management", "execution"] as const;',
-  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/ddl-check-domain.test.ts:133":
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/ddl-check-domain.test.ts:135":
     'it("主判据在真实树上是空串", () => {',
-  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/ddl-check-domain.test.ts:52":
+  "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/ddl-check-domain.test.ts:53":
     "const FACTS: CheckDomainFacts = collectCheckDomainFacts(REPO_ROOT, ORACLE);",
   "0111-ddl-check-enum-domain-vs-exported-as-const-lexicon.md>test/arch/sql-schema-prepare.ts:184":
     "export function buildOracleDatabase(dir: string): OracleDb {",
@@ -2936,15 +2936,15 @@ const SNAP: Record<string, string> = {
     "kind            TEXT NOT NULL CHECK (kind IN ('group', 'private')),",
   "INDEX.md>packages/hub/resources/migrations/0028_boss_private_conversations.sql:22":
     "kind            TEXT NOT NULL CHECK (kind IN ('group', 'private')),",
-  "INDEX.md>test/arch/ddl-check-domain.test.ts:137":
-    'it("反向对照：判据吃的是终态 schema —— 同一把正则扫 .sql 文本会数到 24 枚", () => {',
+  "INDEX.md>test/arch/ddl-check-domain.test.ts:139":
+    'it("反向对照：判据吃的是终态 schema —— 同一把正则扫 .sql 文本会数到 27 枚", () => {',
   "INDEX.md>packages/contracts/src/group.ts:10":
     'export const GROUP_STATUSES = ["active", "archived"] as const;',
   "INDEX.md>packages/hub/resources/migrations/0013_members.sql:43":
     "status          TEXT NOT NULL CHECK (status IN ('active', 'archived')),",
-  "INDEX.md>test/arch/ddl-check-domain.test.ts:52":
+  "INDEX.md>test/arch/ddl-check-domain.test.ts:53":
     "const FACTS: CheckDomainFacts = collectCheckDomainFacts(REPO_ROOT, ORACLE);",
-  "INDEX.md>test/arch/ddl-check-domain.test.ts:133":
+  "INDEX.md>test/arch/ddl-check-domain.test.ts:135":
     'it("主判据在真实树上是空串", () => {',
   "INDEX.md>test/arch/production-deps.test.ts:388": '"ddl-check-domain.ts",',
   "INDEX.md>test/arch/production-deps.test.ts:407":
@@ -2958,15 +2958,15 @@ const SNAP: Record<string, string> = {
     "export function ruleParentAccepts(",
   "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/fk-target-resolvable.ts:218":
     "export const STALE_FK_ROSTER: readonly StaleFkRosterEntry[] = [",
-  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/fk-target-resolvable.ts:264":
+  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/fk-target-resolvable.ts:275":
     "export function collectEdgesFromSchema(db: OracleDb): FkEdge[] {",
-  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/fk-target-resolvable.ts:360":
+  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/fk-target-resolvable.ts:371":
     "export function collectTextEdges(",
-  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/fk-target-resolvable.ts:453":
+  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/fk-target-resolvable.ts:464":
     "export function unresolvableReason(",
-  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/fk-target-resolvable.ts:477":
+  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/fk-target-resolvable.ts:488":
     "export function checkFkTargets(",
-  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/fk-target-resolvable.test.ts:712":
+  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/fk-target-resolvable.test.ts:714":
     'it("逐种一致：SQLite 判决 ⟺ ruleParentAccepts ⟺ 我事先写的期望", () => {',
   "0112-fk-target-declared-vs-resolvable-in-final-schema.md>packages/hub/resources/migrations/0015_conversations.sql:33":
     "member_a        TEXT REFERENCES members(member_id),",
@@ -2974,6 +2974,8 @@ const SNAP: Record<string, string> = {
     "member_b        TEXT REFERENCES members(member_id),",
   "0112-fk-target-declared-vs-resolvable-in-final-schema.md>packages/hub/resources/migrations/0028_boss_private_conversations.sql:23":
     "group_id        TEXT REFERENCES groups(group_id),",
+  "0112-fk-target-declared-vs-resolvable-in-final-schema.md>packages/hub/resources/migrations/0030_roles_category_check.sql:38":
+    "reports_to   TEXT REFERENCES roles(role_id),",
   "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/production-deps.test.ts:419":
     '"fk-target-resolvable.ts",',
   "0112-fk-target-declared-vs-resolvable-in-final-schema.md>test/arch/sql-schema-prepare.ts:184":
@@ -2984,13 +2986,13 @@ const SNAP: Record<string, string> = {
     "export function ruleParentAccepts(",
   "INDEX.md>test/arch/fk-target-resolvable.ts:218":
     "export const STALE_FK_ROSTER: readonly StaleFkRosterEntry[] = [",
-  "INDEX.md>test/arch/fk-target-resolvable.ts:264":
+  "INDEX.md>test/arch/fk-target-resolvable.ts:275":
     "export function collectEdgesFromSchema(db: OracleDb): FkEdge[] {",
-  "INDEX.md>test/arch/fk-target-resolvable.ts:360":
+  "INDEX.md>test/arch/fk-target-resolvable.ts:371":
     "export function collectTextEdges(",
-  "INDEX.md>test/arch/fk-target-resolvable.ts:453":
+  "INDEX.md>test/arch/fk-target-resolvable.ts:464":
     "export function unresolvableReason(",
-  "INDEX.md>test/arch/fk-target-resolvable.ts:477":
+  "INDEX.md>test/arch/fk-target-resolvable.ts:488":
     "export function checkFkTargets(",
   "INDEX.md>test/arch/production-deps.test.ts:419":
     '"fk-target-resolvable.ts",',
@@ -3019,7 +3021,7 @@ const SNAP: Record<string, string> = {
   // ── 0120（角色读视图的形状闸：全表唯一没有 DDL CHECK 的枚举列）
   "INDEX.md>packages/hub/src/roles/service.ts:256":
     "function rowToView(row: RoleRow, occupantCount: number): RoleView {",
-  "INDEX.md>packages/hub/test/roles/read-view-gate.test.ts:98":
+  "INDEX.md>packages/hub/test/roles/read-view-gate.test.ts:108":
     'describe("角色读视图：category 越界的行必须在装配处响，不送到界面", () => {',
   "INDEX.md>test/arch/read-side-view-schema.test.ts:140":
     'it("已应用的读数非平凡（未落地集合与名单逐枚相等，不多不少）", () => {',

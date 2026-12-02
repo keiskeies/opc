@@ -38,7 +38,7 @@
  * 从名单里摘掉；哪天想删壳（DROP TABLE），也走这份名单的口径登记，不能静默消失。
  */
 
-/** 迁移目录（DDL 取材根之一：29 份 0001_init … 0029_assets_dedupe_per_purpose）。 */
+/** 迁移目录（DDL 取材根之一：30 份 0001_init … 0030_roles_category_check）。 */
 export const MIGRATIONS_DIR = "packages/hub/resources/migrations";
 
 /** checkpoint 的 DDL 声明文件（另两张表 checkpoints / writes 建在这）。 */

@@ -4,9 +4,12 @@
  * ── 这一发守的是哪一格 ─────────────────────────────────────────
  * `GET /api/v1/roles` 把 `listRoles` 的结果原样发出去，而 `rowToView` 里那一行
  * `category: row.category as RoleCategory` 是【裸转】：`as` 在运行期一个字节都不做。
- * roles.category 是全表【唯一没有 DDL CHECK】的枚举列（同表的 kind / model_tier 都有
- * `CHECK (col IN (…))`），所以库里存着一个契约外的分类是写得进、读得出的；0111 那守卫
- * 也不管这一格——它只把【已存在的 CHECK】配到词表，反面（词表有、CHECK 没有）刻意不判红。
+ * roles.category 曾是全表【唯一没有 DDL CHECK】的枚举列（同表的 kind / model_tier 都有
+ * `CHECK (col IN (…))`），round450/0030 已给它补上约束。自此两把尺子分工（0120 §10.5）：
+ * DDL 挡【今后写不进】（正常 UPDATE/INSERT 越界值被当场拒绝），读侧这枚闸兜【库里
+ * 已经拷进来的坏行】——旧库在 0030 之前遗留的坏值、绕过一切闸的手工写入，落进库就靠
+ * 装配处拦住。0111 那守卫也不管这一格——它只把【已存在的 CHECK】配到词表，反面
+ * （词表有、CHECK 没有）刻意不判红。
  * 于是「契约说只有五种分类」这句话，在从库到界面的整条路上【一次都没有被执行过】。
  *
  * 坏值到了界面不会崩，只会【安静地显示成别的东西】：group.js 的 `categoryLabels` 是一张
@@ -68,15 +71,22 @@ afterAll(async () => {
 /**
  * 把 boss 那行的 category 换成契约外的值。
  *
- * 为什么直接 UPDATE 而不走服务：这一发要模拟的正是「服务自己绝不会写、但库里就是有」的
- * 那一行（迁移种子是裸 SQL，绕过一切 zod；库里手工改过；未来某个迁移手写了漏值）。
- * 走 `updateRole` 反而测不到——写侧的请求契约本来就拦着非法 category。
+ * 为什么绕 CHECK 直接写：这一发要模拟的正是「服务自己绝不会写、但库里就是有」的
+ * 那一行（0030 在旧库上落地前就存在的坏行、绕过一切闸的手工改库）。走 `updateRole`
+ * 反而测不到——写侧的请求契约本来就拦着非法 category；0030 之后连裸 UPDATE 也被
+ * DDL CHECK 当场拒绝，只有 `PRAGMA ignore_check_constraints=ON` 能把坏值灌进 0030
+ * 之后的新库里——读侧闸兜的就是这种「已经落库」的形状。
  */
 function poisonCategory(db: AnyDb, roleId: string, value: string): void {
-  db.prepare("UPDATE roles SET category = ? WHERE role_id = ?").run(
-    value,
-    roleId,
-  );
+  db.exec("PRAGMA ignore_check_constraints = ON;");
+  try {
+    db.prepare("UPDATE roles SET category = ? WHERE role_id = ?").run(
+      value,
+      roleId,
+    );
+  } finally {
+    db.exec("PRAGMA ignore_check_constraints = OFF;");
+  }
 }
 
 function rawCategory(db: AnyDb, roleId: string): unknown {
@@ -106,6 +116,19 @@ describe("角色读视图：category 越界的行必须在装配处响，不送�
     for (const r of roles) {
       expect(ROLE_CATEGORIES).toContain(r.category);
     }
+  });
+
+  it("0030 之后：越界值直接写不进 roles.category（DDL 物理闸，今后续写不坏）", async () => {
+    const db = await newDb();
+    expect(() =>
+      db
+        .prepare("UPDATE roles SET category = ? WHERE role_id = ?")
+        .run("exec", "boss"),
+    ).toThrow(/CHECK constraint failed/);
+    const row = db
+      .prepare("SELECT category FROM roles WHERE role_id = ?")
+      .get("boss") as { category: unknown };
+    expect(row["category"]).toBe("executive");
   });
 
   it("category 越界 ⇒ listRoles 当场抛，且报错点名是哪一行哪一列", async () => {
@@ -155,5 +178,17 @@ describe("角色读视图：category 越界的行必须在装配处响，不送�
     const msg = capture(() => listRoles(db as never));
     expect(msg).toContain(otherId);
     expect(capture(() => getRole(db as never, "boss"))).toBe("");
+  });
+
+  it("特技灌进毒后读侧闸照拦：读这格不靠 CHECK 顶班（两把尺子各自承重）", async () => {
+    const db = await newDb();
+    // 上一发已证普通 UPDATE 写不进越界值；这一发证 read-view 闸不是搭 0030 的便车——
+    // 即使坏行真的落库（ignore_check_constraints 特技），装配处照样拦、点名是哪一行。
+    poisonCategory(db, "boss", "exec");
+    expect(rawCategory(db, "boss")).toBe("exec");
+    expect(capture(() => listRoles(db as never))).toContain("boss");
+    expect(capture(() => getRoleForEdit(db as never, "boss"))).toMatch(
+      /category|exec/,
+    );
   });
 });

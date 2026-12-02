@@ -384,6 +384,9 @@ it("schema_migrations 记录版本与 Unix 毫秒时间戳", async () => {
     // 0029：assets 去重键补上 purpose —— 0012 那条索引比它文件头写的性质宽一整维，
     // 跨用途重传同一份字节会让头像绑定必拒（见 0074）。
     "0029_assets_dedupe_per_purpose",
+    // 0030：roles.category 补 DDL CHECK —— 全表唯一没约束的枚举列（0120 登记的「另一格」），
+    // 走框架的 FK-OFF 整表重建（文件头 `-- requires foreign_keys=off` 标记）。
+    "0030_roles_category_check",
   ]);
   // applied_at 必须是 Unix 毫秒整数：审计要能还原「这张表什么时候建的」
   for (const r of rows) {
@@ -464,4 +467,145 @@ it("迁移脚本含 PRAGMA journal_mode 时给出指名 src/db/pragmas.ts 的错
   expect(msg, "错误消息必须指路：连接级 PRAGMA 属于 pragmas.ts").toMatch(
     /pragmas\.ts/u,
   );
+});
+
+// —— FK-OFF 整表重建迁移（0030 那条的框架机制）——
+// SQLite 在事务内执行 `PRAGMA foreign_keys = OFF` 是 no-op（实测，fk-off-intx-probe），
+// 所以「关外键」必须由框架在【事务外】做：迁移文件头 `-- requires foreign_keys=off`
+// 就是那个信号。下面四发分别钉：成功重建（FK 恢复 ON）/ 重建后 foreign_key_check
+// 非空则整体回滚 / 内联 PRAGMA 拒绝 / 注释里提这句话不算声明。
+
+/** 造一份夹具迁移目录：0001 建父表 + 引用它的子表并播种，0002 是带 FK-OFF 标记的重建迁移。 */
+function fkOffRebuildDir(
+  name: string,
+  seedSql: string,
+  rebuildSql: string,
+): string {
+  const dir = join(TMP, "fkoff-" + name + "-" + process.pid);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "0001_seed.sql"), seedSql, "utf8");
+  writeFileSync(join(dir, "0002_rebuild.sql"), rebuildSql, "utf8");
+  return dir;
+}
+
+it("FK-OFF 整表重建迁移：父表重建成功、数据带过来、约束真生效、FK 恢复 ON", async () => {
+  const dir = fkOffRebuildDir(
+    "ok",
+    [
+      "CREATE TABLE parent (id TEXT PRIMARY KEY, tag TEXT NOT NULL);",
+      "CREATE TABLE child (id TEXT PRIMARY KEY, parent_id TEXT NOT NULL REFERENCES parent(id));",
+      "INSERT INTO parent VALUES ('p1', 'ok');",
+      "INSERT INTO child VALUES ('c1', 'p1');",
+    ].join("\n"),
+    [
+      "-- requires foreign_keys=off",
+      "CREATE TABLE parent_new (id TEXT PRIMARY KEY, tag TEXT NOT NULL, extra TEXT CHECK (extra IS NULL OR extra <> 'boom'));",
+      "INSERT INTO parent_new SELECT id, tag, NULL FROM parent;",
+      "DROP TABLE parent;",
+      "ALTER TABLE parent_new RENAME TO parent;",
+    ].join("\n"),
+  );
+  const { db } = await open();
+  const res = migrate(db, { dir });
+  expect(res.applied).toEqual(["0001_seed", "0002_rebuild"]);
+  // 重建壳换成了带 CHECK 的活表：4 格（CREATE/DROP/RENAME/INSERT）都真执行过。
+  const sql = (
+    db
+      .prepare(
+        "SELECT sql FROM sqlite_master WHERE type='table' AND name='parent'",
+      )
+      .get() as {
+      sql: string;
+    }
+  ).sql;
+  expect(sql).toContain("CHECK");
+  // 数据被 INSERT…SELECT 带过来，不是空壳。
+  const tag = (
+    db.prepare("SELECT tag FROM parent WHERE id = 'p1'").get() as {
+      tag: string;
+    }
+  ).tag;
+  expect(tag).toBe("ok");
+  // 新 CHECK 真生效（坏值投不进重建后的表）。
+  expect(() =>
+    db
+      .prepare("INSERT INTO parent (id, tag, extra) VALUES ('x', 't', 'boom')")
+      .run(),
+  ).toThrow(/CHECK/iu);
+  // 子表的外键还挂在 parent 上（引用按表名解析，重建后继续拦坏值）。
+  expect(() =>
+    db.prepare("INSERT INTO child (id, parent_id) VALUES ('c2', 'nope')").run(),
+  ).toThrow(/FOREIGN KEY/iu);
+  // 框架 finally 里把 FK 恢复成 ON（OFF 只允许存在于本迁移执行期）。
+  const fk = db.prepare("PRAGMA foreign_keys").get() as {
+    foreign_keys: number;
+  };
+  expect(fk.foreign_keys).toBe(1);
+});
+
+it("重建后 foreign_key_check 非空（DROP 带走了子表还挂着的父行）⇒ 整条迁移回滚", async () => {
+  const dir = fkOffRebuildDir(
+    "dangling",
+    [
+      "CREATE TABLE parent (id TEXT PRIMARY KEY, tag TEXT NOT NULL);",
+      "CREATE TABLE child (id TEXT PRIMARY KEY, parent_id TEXT NOT NULL REFERENCES parent(id));",
+      "INSERT INTO parent VALUES ('p1', 'ok'), ('p2', 'ok2');",
+      "INSERT INTO child VALUES ('c1', 'p2');",
+    ].join("\n"),
+    [
+      "-- requires foreign_keys=off",
+      "CREATE TABLE parent_new (id TEXT PRIMARY KEY, tag TEXT NOT NULL);",
+      "INSERT INTO parent_new SELECT * FROM parent WHERE id = 'p1';",
+      "DROP TABLE parent;",
+      "ALTER TABLE parent_new RENAME TO parent;",
+    ].join("\n"),
+  );
+  const { db } = await open();
+  let msg = "";
+  try {
+    migrate(db, { dir });
+  } catch (e) {
+    msg = String((e as Error).message);
+  }
+  // 子表 c1 还引用 p2，而重建只带走 p1 ⇒ foreign_key_check 1 条 ⇒ 迁移被拒。
+  expect(msg).toMatch(/外键悬空引用|foreign_key_check/iu);
+  // 整体回滚：parent 还是原表（没有 extra 列、p2 还在），版本表只有 0001。
+  const count = (
+    db.prepare("SELECT COUNT(*) AS n FROM parent").get() as { n: number }
+  ).n;
+  expect(count).toBe(2);
+  expect(
+    db.prepare("SELECT version FROM schema_migrations ORDER BY version").all(),
+  ).toEqual([{ version: "0001_seed" }]);
+});
+
+it("迁移里内联 PRAGMA foreign_keys=OFF 但没有文件头标记 ⇒ 拒绝并指路框架机制", async () => {
+  const dir = fkOffRebuildDir(
+    "inline",
+    "CREATE TABLE t (x INTEGER);",
+    ["PRAGMA foreign_keys = OFF;", "CREATE TABLE u (x INTEGER);"].join("\n"),
+  );
+  const { db } = await open();
+  let msg = "";
+  try {
+    migrate(db, { dir });
+  } catch (e) {
+    msg = String((e as Error).message);
+  }
+  expect(msg).toMatch(/内联|文件头标记/iu);
+  expect(msg).toMatch(/foreign_keys/iu);
+});
+
+it("注释里提到 requires foreign_keys=off 不算声明（内联护栏按行料跳过 -- 行）", async () => {
+  const dir = fkOffRebuildDir(
+    "comment",
+    "CREATE TABLE t (x INTEGER);",
+    [
+      "-- 有人注释里这么写，但这不是声明；真正要关外键得让这行脱离注释并移到文件头",
+      "CREATE TABLE u (x INTEGER);",
+    ].join("\n"),
+  );
+  const { db } = await open();
+  const res = migrate(db, { dir });
+  expect(res.applied).toEqual(["0001_seed", "0002_rebuild"]);
 });

@@ -2,9 +2,9 @@
  * 外键目标可解性（0112，round432）的判据测试。
  *
  * 五段：
- *  ① 真实树读数锁：迁移 29 个文件 / schema 49 条边 / 文本 52 条声明 / 组合键 0 /
+ *  ① 真实树读数锁：迁移 30 个文件 / schema 49 条边 / 文本 53 条声明 / 组合键 0 /
  *     自引用 5（点名到列）/ schema 边键无重 / parent 与 parent 列逐条是真表真列 /
- *     文本声明括号里那一位也是真列 / 文本比 schema 多出的恰是那 3 条且 origin 与
+ *     文本声明括号里那一位也是真列 / 文本比 schema 多出的恰是那 4 条且 origin 与
  *     roster 键集合逐字相等 / 主判据空串。
  *  ② 判据承重：喂合成 facts，九格各打它自己那一格失守（目标表缺 / 目标列缺 / 目标列
  *     不可引用 / 表级 UNIQUE 不许判宽 / 文本多一条未入册 / roster 项文本里已无 /
@@ -82,15 +82,15 @@ const lineOf = (origin: string): string => {
 };
 
 describe("① 真实树读数锁", () => {
-  it("迁移文件 29 个 .sql", () => {
-    expect(FILES.length).toBe(29);
+  it("迁移文件 30 个 .sql", () => {
+    expect(FILES.length).toBe(30);
     // 计数会把「只收 .sql」洗掉：一个 .md 混进来只要总数仍 29 就不红，所以要形状断言。
     expect(FILES.every((f) => f.endsWith(".sql"))).toBe(true);
     expect(FILES).toEqual([...FILES].sort());
   });
-  it("schema 49 条边 / 文本 52 条声明 / 组合键 0 / 自引用 5 枚点名", () => {
+  it("schema 49 条边 / 文本 53 条声明 / 组合键 0 / 自引用 5 枚点名", () => {
     expect(FACTS.schemaEdges.length).toBe(49);
-    expect(FACTS.textEdges.length).toBe(52);
+    expect(FACTS.textEdges.length).toBe(53);
     expect(FACTS.schemaEdges.filter((e) => e.composite)).toEqual([]);
     expect(selfKeys()).toEqual([
       "backlog_items.merged_into->backlog_items",
@@ -128,7 +128,7 @@ describe("① 真实树读数锁", () => {
       }
     }
   });
-  it("文本比 schema 多出的恰是 3 条，origin 逐字锁死", () => {
+  it("文本比 schema 多出的恰是 4 条，origin 逐字锁死", () => {
     expect(
       staleTextEdges()
         .map((e) => `${edgeKey(e)} @${e.origin}`)
@@ -137,10 +137,11 @@ describe("① 真实树读数锁", () => {
       "conversations.member_a->members @0015_conversations.sql:33",
       "conversations.member_b->members @0015_conversations.sql:34",
       "conversations_new.group_id->groups @0028_boss_private_conversations.sql:23",
+      "roles_new.reports_to->roles @0030_roles_category_check.sql:38",
     ]);
   });
-  it("roster 恰 3 项、键集合与今天的陈旧文本边逐字相等、raw 与原文逐字相等", () => {
-    expect(STALE_FK_ROSTER.length).toBe(3);
+  it("roster 恰 4 项、键集合与今天的陈旧文本边逐字相等、raw 与原文逐字相等", () => {
+    expect(STALE_FK_ROSTER.length).toBe(4);
     const stale = new Map(staleTextEdges().map((e) => [edgeKey(e), e]));
     expect([...STALE_FK_ROSTER].map((r) => r.key).sort()).toEqual(
       [...stale.keys()].sort(),
@@ -160,12 +161,13 @@ describe("① 真实树读数锁", () => {
       expect(e.raw).toBe(line.trim());
     }
   });
-  it("文本声明括号里的目标列在终态 schema 里是真列（52 条逐条）", () => {
+  it("文本声明括号里的目标列在终态 schema 里是真列（53 条逐条）", () => {
     // REFERENCES_RE 的第二组（目标列）在文本侧只进 FkEdge.parentCols，而 edgeKey 不吃它，
     // 所以「括号里那一位」必须在这儿有判决，否则它是一根采了不判的装饰线。
     // schema 侧那条边的目标列由 SQLite 自己报，判据在 checkFkTargets；这里补的是它看不见的
-    // 那一格：FK 已被后续重建摘掉的 3 条声明（conversations.member_a/member_b、
-    // conversations_new.group_id），SQLite 再也不报它们，但读迁移文本的人照样按它办事。
+    // 那一格：FK 已被后续重建摘掉的 4 条声明（conversations.member_a/member_b、
+    // conversations_new.group_id、roles_new.reports_to），SQLite 再也不报它们，但读迁移
+    // 文本的人照样按它办事。
     const tables = new Set(listSchemaTables(ORACLE));
     const colsCache = new Map<string, string[]>();
     const colsOf = (t: string): string[] => {
@@ -934,7 +936,7 @@ describe("④ 文本采集器口径", () => {
     expect(edgeKey(r.edges[0] as FkEdge)).toBe("a.x->b");
     rmSync(dir, { recursive: true, force: true });
   });
-  it("真树 52 条边的 origin 形状逐条自证", () => {
+  it("真树 53 条边的 origin 形状逐条自证", () => {
     for (const e of FACTS.textEdges) {
       expect(e.origin).toMatch(/^0\d\d\d_[a-z0-9_]+\.sql:\d+$/u);
     }

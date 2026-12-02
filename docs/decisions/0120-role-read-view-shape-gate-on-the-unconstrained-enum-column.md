@@ -200,3 +200,82 @@ verify SUCCESS、check-gate 判不了或不符 0、`node --check` 两份脚本�
 error 类目，基线外的新类目 ⇒ lint-baseline 那条当场红，红话点名类目）。本篇是「格式化
 之后行号全部作废」的又一次现场——那次 biome 只搬了探针自己文件里的行，`describe` 停在
 原位，所以快照没动；判「要不要重钉」的依据是重跑 doc-refs，不是猜它没动。
+
+## 10. 落轮（0030）：给 `roles.category` 补上 DDL CHECK
+
+§4 登记的那格落地了：新增 `packages/hub/resources/migrations/0030_roles_category_check.sql`，
+终态 schema 里 `roles.category` 挂上与 `ROLE_CATEGORIES` 逐字相等的 CHECK。落点前必须先
+解决迁移框架的一个机制问题——**SQLite 没有 `ALTER TABLE … ADD CONSTRAINT`，补 CHECK 必须
+整表重建；而重建第一步 `DROP TABLE roles` 会撞到四个指着它的孩子**（members / groups /
+cos_dispatch_rules / 自引用 reports_to），需要 `PRAGMA foreign_keys=OFF`；但框架把整个
+迁移文件包进 `BEGIN IMMEDIATE`，而这条 PRAGMA 在事务内是 **no-op**（`fk-off-intx-probe` 实测）。
+「迁移脚本自己想关」这条路也走不通：脚本没有能力在事务外执行任何语句。
+
+### 10.1 框架机制：文件头标记 + 事务外交互
+
+`migrate.ts` 新增对文件头标记 `-- requires foreign_keys=off`（前 8 行内）的解读，语义如下：
+
+1. **BEGIN 之前**框架在事务外执行 `PRAGMA foreign_keys = OFF`（唯一能在事务外生效的位置）；
+2. 事务内照常 `exec` 整个迁移文件——`COPY → DROP → RENAME` 全程不再校验外键；
+3. 事务内、`COMMIT` 之前跑 `PRAGMA foreign_key_check` **兜底**：重建若把既有数据弄悬空了
+   （比如 DROP 带走了某张子表倚仗的父行），非空即抛、整条迁移回滚；
+4. `finally` 里**无论成败**恢复 `ON`（`openDb` 出厂设置就是 ON，恢复 ON 是回到出厂状态）。
+
+配套护栏一根：迁移脚本自己写 `PRAGMA foreign_keys=off` 而文件头没有标记 ⇒ 拒绝并指路
+框架机制（标记解读成 `--` 注释行不算声明，另有正反两发锁住）。这段机制逻辑进
+`migrate.ts` 后，`packages/hub/test/db/migrate.test.ts` 补了 4 发 + 版本清单，共 16 发全绿。
+
+### 10.2 迁移本体：换名顶替 + 不洗坏值 + 行李原样带走
+
+- 拷贝路径 `INSERT … SELECT` 把坏值**原样搬进来**，然后新表的 CHECK 当场拒绝整条迁移、
+  回滚——于是「库里已有坏值」在这里炸出来而不是被静默归一（§3 那枚「把事故痕迹抹掉」
+  的机制，DDL 这一侧用炸出来对抗）。
+- `role_id` 行本身不能变（孩子们指着它）；触发器与索引原样重建（`roles_builtin_no_delete`、
+  `roles_builtin_no_rekind`、`idx_roles_reports`），重建一场不许丢了只读保护。
+- 种子行时间戳固定 epoch 不变（迁移可重放）。
+
+### 10.3 守卫读数连锁
+
+- **0111**（ddl-check-domain）：域 23 → **24**（配对词表 19 → **20**，`ROLE_CATEGORIES` 补上）；
+  文本侧 24 → **27**（0030 的 `roles_new` 过渡壳那三条 CHECK 也在文本里，终态 schema 只有换名后
+  那一枚——正反两发把「文本 27 / schema 24」一起钉住）。
+- **0112**（fk-target-resolvable）：迁移 29 → **30**、文本侧声明 52 → **53**、stale 名单 3 → **4**
+  （多了 `roles_new.reports_to → roles` @0030:38——挂在一个终态里不存在的过渡表名上）。
+- **0104**（ddl-table-orphan）：取材面 29 → **30** 份迁移。
+- **zero-producer**：`KNOWN_TABLES` 补 `roles_new`。
+- `fk-target-resolvable.test.ts` 与 `ddl-check-domain.test.ts` 的「五段 N 发」结构未变，
+  只更新读数锁与 roster。
+
+### 10.4 变异机
+
+`.workbuddy/round450-fkoff-mutations.mjs`：剪框架那 5 根线（忽视标记、事务内关、不跑
+foreign_key_check、不恢复 ON、内联护栏失效）全 **KILLED**；控制臂按声明存活。逐臂真抹
+字节 → 只跑相关那一发 → 按退出码判红绿 → 内存 SHA 回滚 + `git status` 双证零残留。
+
+### 10.5 与 0120 前几节的关系
+
+§4 那枚读侧闸（`rowToView` 抛）**仍然该在**：它守的是「契约与库口径一致」，DDL 守的是
+「这一列今天能不能被写坏」，两把尺子不同源。0030 只补后者；前者在 §4 已落地。自此
+`roles.category` 与 `kind`/`model_tier` 对齐——越界行物理上不存在，读侧那枚闸对 category
+也成了「没有可达红形状的尺子」，但它仍是那族读路径拒绝漂移的第一道保险，不摘。
+
+### 10.6 测试适配：0030 生效后 §4 判据的种毒方式换了
+
+`packages/hub/test/roles/read-view-gate.test.ts` 原判据 5 发、投毒走裸
+`UPDATE roles SET category = 'exec'`——0030 的 CHECK 落库后这一发当场被
+`CHECK constraint failed` 拒绝，整组 5 发（除夹具自锁）转红。这是 DDL 生效的实证，但
+判据本身要换种毒路径才能继续量读侧闸：
+
+- **种毒改走 `PRAGMA ignore_check_constraints = ON`**：先 ON、UPDATE、finally OFF。
+  「服务写不进、库里就是有」那格（§4 原注释的语义）在 0030 之后只剩这一条路能造出来，
+  保持绕过一切服务与连接级约束的立场。
+- **新增第 6 发**：普通 `UPDATE roles SET category = 'exec'` 必须抛
+  `CHECK constraint failed`、且 `SELECT` 回来仍是 `executive`——量的是 0030 的物理闸
+  （今后续写不坏），补上了原注释里「全表唯一没有 CHECK」那半句被删除后留下的空位。
+- **新增第 7 发**：`ignore_check_constraints` 特技灌毒后，`listRoles` /
+  `getRoleForEdit` 照拦、点名 `boss`——证明读侧闸不靠 0030 顶班（两把尺子各自承重，
+  即使坏行真落库，装配处照样不让它到界面）。
+- 测试头注释同步改写：DDL 挡【今后写不进】，读侧闸兜【0030 之前旧库遗留 / 手工绕过
+  一切闸写进库】的坏行，两把尺子分工。判据总数 5 → 7，INDEX 0120 bullet 已同步。
+
+

@@ -143,6 +143,8 @@ export const KNOWN_TABLES: ReadonlySet<string> = new Set<string>([
   // CREATE VIRTUAL TABLE，上面那条对账的正则只认 CREATE TABLE，不认不登记。
   // 顺序按迁移号，不按字典序：将来加 0022 时照着末尾续，不用在字母缝里找位置。
   "roles", // 0011
+  // 0030 重建 roles 时的瞬态壳；同事务内 COPY→DROP→RENAME，不是长期业务表。
+  "roles_new",
   "assets", // 0012
   "members", // 0013
   "member_skills",

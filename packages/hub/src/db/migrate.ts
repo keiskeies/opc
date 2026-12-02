@@ -92,6 +92,20 @@ function appliedVersions(db: DatabaseSync): string[] {
   ).map((r) => r.version);
 }
 
+/**
+ * 迁移文件头的重建标记：整表重建（DROP + RENAME）需要连接级 PRAGMA foreign_keys=OFF，
+ * 而 SQLite 在事务内执行这条 PRAGMA 是 no-op（实测，fk-off-intx-probe）。所以迁移文件
+ * 自身表达不了这个意图 —— 它没有能力在事务外执行任何语句（框架把整个文件包进
+ * BEGIN IMMEDIATE）。标记由框架解读：看到它，就在【事务外】关外键、事务内拒不合法外键、
+ * finally 里恢复 ON（成败都恢复）。
+ *
+ * 约定：标记必须出现在文件头（前 8 行内），后面跟指向决策文档的一句话。
+ */
+const FK_OFF_BANNER = /^--\s+requires\s+foreign_keys\s*=\s*off\s*$/imu;
+
+/** 拿掉表面空白后的 `-- requires foreign_keys=off`，用于内联 PRAGMA 护栏的指名。 */
+const INLINE_FK_OFF = /^\s*(?!--).*PRAGMA\s+foreign_keys\s*=\s*(?:off|0)\b/imu;
+
 function applyOne(db: DatabaseSync, file: MigrationFile): void {
   const sql = readFileSync(file.path, "utf8");
   // 事务内改 WAL 模式会抛 "cannot change into wal mode from within a transaction"，
@@ -106,29 +120,74 @@ function applyOne(db: DatabaseSync, file: MigrationFile): void {
     );
   }
 
+  // 内联 `PRAGMA foreign_keys=off` 与文件头标记的护栏：关外键是【框架排他】的职责
+  // （要在事务外做、要在 finally 里恢复 ON），迁移脚本自己写了就是两套来源各管一半。
+  const wantsFkOff = FK_OFF_BANNER.test(sql.split("\n", 8).join("\n"));
+  if (!wantsFkOff && INLINE_FK_OFF.test(sql)) {
+    throw new Error(
+      file.version +
+        " 内联了 PRAGMA foreign_keys=off 却没有文件头标记：关外键必须由框架在事务外做，" +
+        "迁移脚本自己关会在事务内静默 no-op 且无人恢复 ON。要么删掉内联行并加文件头标记" +
+        " `-- requires foreign_keys=off`（框架负责在事务外交互与恢复 ON）。",
+    );
+  }
+
+  if (wantsFkOff) {
+    db.exec("PRAGMA foreign_keys = OFF;");
+  }
   // BEGIN IMMEDIATE：与写队列、txScope 同一套取锁语义（decisions/0003 §3.1）。
   // 整个文件一次 exec —— 逐句按分号切会切进 CREATE TRIGGER 的 BEGIN…END 体，
   // 那是实测过的错误做法（附录 C 就有 5 个触发器）。
-  db.exec("BEGIN IMMEDIATE");
   try {
-    db.exec(sql);
-    db.prepare(
-      "INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)",
-    ).run(file.version, Date.now());
-    db.exec("COMMIT");
-  } catch (e) {
+    db.exec("BEGIN IMMEDIATE");
     try {
-      db.exec("ROLLBACK");
-    } catch {
-      /* SQLite 可能已自行中止事务；不能让它盖掉原始错误 */
+      db.exec(sql);
+      if (wantsFkOff) {
+        // 关掉外键执行了整表重建后，库里不许留下悬空引用：DROP + RENAME 会让
+        // 子表的外键目标整体消失，PRAGMA foreign_key_check 能抓住这种行为。
+        const violations = (
+          db.prepare("PRAGMA foreign_key_check").all() as {
+            table: string;
+            rowid: number;
+            parent: string;
+            fkid: number;
+          }[]
+        ).length;
+        if (violations > 0) {
+          throw new Error(
+            "重建迁移 " +
+              file.version +
+              " 留下 " +
+              violations +
+              " 条外键悬空引用（foreign_key_check 非空）—— 重建后的表结构破坏了既有数据，" +
+              "已回滚",
+          );
+        }
+      }
+      db.prepare(
+        "INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)",
+      ).run(file.version, Date.now());
+      db.exec("COMMIT");
+    } catch (e) {
+      try {
+        db.exec("ROLLBACK");
+      } catch {
+        /* SQLite 可能已自行中止事务；不能让它盖掉原始错误 */
+      }
+      throw new Error(
+        "迁移 " +
+          file.version +
+          " 失败并已回滚（库保持迁移前状态）：" +
+          String((e as Error).message),
+        { cause: e },
+      );
     }
-    throw new Error(
-      "迁移 " +
-        file.version +
-        " 失败并已回滚（库保持迁移前状态）：" +
-        String((e as Error).message),
-      { cause: e },
-    );
+  } finally {
+    if (wantsFkOff) {
+      // OFF 只允许存在于本迁移的执行期：BEGIN 之前就关、无论成败都恢复 ON。
+      // 连接是 openDb 建的，FK 默认就是 ON —— 恢复成 ON 是回到出厂状态，不是覆盖别人的设置。
+      db.exec("PRAGMA foreign_keys = ON;");
+    }
   }
 }
 

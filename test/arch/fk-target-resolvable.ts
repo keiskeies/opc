@@ -244,6 +244,17 @@ export const STALE_FK_ROSTER: readonly StaleFkRosterEntry[] = [
     retract:
       "0028 是已应用的迁移、不许改；此项随 0028 一起被取代（若将来用新迁移重建 conversations 并改名流程变化）时删本项。",
   },
+  {
+    key: "roles_new.reports_to->roles",
+    raw: "reports_to   TEXT REFERENCES roles(role_id),",
+    reason:
+      "0030 给 roles.category 补 CHECK 时的整表重建中间表 roles_new 自己写了这条 REFERENCES" +
+      "（重建的 DDL 必须包含旧表全部列引用）；随后 DROP roles → RENAME roles_new TO roles，" +
+      "终态 schema 里没有 roles_new 这张表，这条声明按【名字】解不到，只能按【表】对账出现。" +
+      "真外键是换名后 roles.reports_to->roles（自引用，schema 里有、自引用 5 枚清单点名过）。",
+    retract:
+      "0030 是已应用的迁移、不许改；将来若再重建 roles 且改名流程变化时随本项被取代。",
+  },
 ];
 
 /** 一条边的定位键。 */

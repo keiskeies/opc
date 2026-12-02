@@ -2,10 +2,11 @@
  * DDL 枚举域 ⟺ 运行期 `as const` 词表对账（0111，round431）的判据测试。
  *
  * 五段（照 sql-schema-prepare / fetch-caller-contract 的形状）：
- *  ① 真实树读数锁：23 枚 CHECK IN 域 = 22 串域 + 1 非串域（恰 = roster），串域 0 幽灵、
- *     0 域内重复值、配对到 19 枚导出词表（重名 0）、主判据空串；外加一发反向对照——
- *     扫 .sql 文本会数到 24 枚（0015 的 conversations.kind 已被 0028 整表重建换掉），
- *     证「判据吃的是终态 schema」这根线各自承重。
+ *  ① 真实树读数锁：24 枚 CHECK IN 域 = 23 串域 + 1 非串域（恰 = roster），串域 0 幽灵、
+ *     0 域内重复值、配对到 20 枚导出词表（重名 0）、主判据空串；外加一发反向对照——
+ *     扫 .sql 文本会数到 27 枚（0015 的 conversations.kind 已被 0028 整表重建换掉；0030
+ *     重建 roles_new 里的三条 CHECK 也数进文本面），证「判据吃的是终态 schema」这根线
+ *     各自承重。
  *  ② 判据承重：喂合成 facts，四格各打它自己那一格失守（串域无配对 / 域内重复 /
  *     新非串域未入册 / 入册 raw 漂 / roster stale / 空理由）+ 全绿合成对照。
  *  ③ 采集器端到端 + 反假绿：合成小树跑 collectCheckDomainFacts（真 oracle），串域配对、
@@ -71,9 +72,9 @@ describe("① 真实树读数锁（读数变了 = 行为变了，先解释再动
     expect(FACTS.lexicons.length).toBe(85);
   });
 
-  it("域数恰 23：串域 22 + 非串域 1", () => {
-    expect(FACTS.domains.length).toBe(23);
-    expect(stringsOf().length).toBe(22);
+  it("域数恰 24：串域 23 + 非串域 1", () => {
+    expect(FACTS.domains.length).toBe(24);
+    expect(stringsOf().length).toBe(23);
     expect(opaqueOf().length).toBe(1);
   });
 
@@ -84,7 +85,7 @@ describe("① 真实树读数锁（读数变了 = 行为变了，先解释再动
     expect(opaqueOf()[0]?.raw).toBe("0, 1");
   });
 
-  it("22 枚串域全部有词表逐字相等：幽灵 0", () => {
+  it("23 枚串域全部有词表逐字相等：幽灵 0", () => {
     const ghost = stringsOf().filter((d) => pairedNames(d).length === 0);
     expect(ghost.map((d) => d.key)).toEqual([]);
   });
@@ -97,7 +98,7 @@ describe("① 真实树读数锁（读数变了 = 行为变了，先解释再动
     ).toEqual([]);
   });
 
-  it("配对到的词表恰 19 枚（逐字点名，多一枚少一枚都红）", () => {
+  it("配对到的词表恰 20 枚（逐字点名，多一枚少一枚都红）", () => {
     const names = new Set<string>();
     for (const d of stringsOf()) for (const n of pairedNames(d)) names.add(n);
     expect([...names].sort()).toEqual([
@@ -117,6 +118,7 @@ describe("① 真实树读数锁（读数变了 = 行为变了，先解释再动
       "MODEL_TIERS",
       "PLUGIN_KINDS",
       "RHYTHM_EVENT_KINDS",
+      "ROLE_CATEGORIES",
       "ROLE_KINDS",
       "TALENT_SOURCES",
       "WATERMARK_PROFILES",
@@ -134,7 +136,7 @@ describe("① 真实树读数锁（读数变了 = 行为变了，先解释再动
     expect(checkDdlCheckDomains(FACTS)).toBe("");
   });
 
-  it("反向对照：判据吃的是终态 schema —— 同一把正则扫 .sql 文本会数到 24 枚", () => {
+  it("反向对照：判据吃的是终态 schema —— 同一把正则扫 .sql 文本会数到 27 枚", () => {
     const MIG = join(REPO_ROOT, "packages", "hub", "resources", "migrations");
     let textCount = 0;
     let textGroupPrivate = 0;
@@ -146,8 +148,10 @@ describe("① 真实树读数锁（读数变了 = 行为变了，先解释再动
         (d) => setKeyOf(d.values) === setKeyOf(["group", "private"]),
       ).length;
     }
-    // 终态 23 枚 + 0015 那条【已被 0028 整表重建换掉】的 conversations.kind
-    expect(textCount).toBe(24);
+    // 终态 24 枚 + 0015 那条【已被 0028 整表重建换掉】的 conversations.kind + 0030
+    // 重建中间表 roles_new 自己 DDL 里的三条 CHECK（kind/category/model_tier —— 文本面
+    // 把换壳前的 DDL 也数进去，schema 面只有换名后那一枚）。
+    expect(textCount).toBe(27);
     expect(textGroupPrivate).toBe(2); // 0015 与 0028 各一条
     expect(
       collectDomainsFromSchema(ORACLE).filter(
