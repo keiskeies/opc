@@ -74,3 +74,11 @@ round417 把 0095 结出的「CSS 类名指针落空轴」反过来续成「**CS
 - lint：HEAD 临时 worktree（检出 0096 那个提交）对照，两侧 `--max-diagnostics=99999` biome 逐规则多重集一致＝净新增 0（两个新文件已跑 `biome check --write` 把 organizeImports/format 清到 0）。
 - CSS 死规则轴在最终字节上复跑：取材面 4 份顶层 CSS（去注释后 300+ distinct 类）/ 子串判据 0 误报 / `kind-*` 4 枚由保留族保住 + `x-spreadsheet-*` 74 枚由 vendor 族放行 ⇒ 0 条真死规则 —— 轴对自身闭合。
 - 新文件三处 arch 守卫联动（非「新增文件就该绿」，是各有那根线）：production-deps 把 `css-rule-dead.test.ts` 登记进 NEEDS（`sourceCorpus` walk 读 `packages/hub/src` 内容、已接 `isRuntimeFixture` 排探针，与 0093 comment-symbol-pointer 同格）；lint 对新文件走「修代码不登记 LINT_BASELINE」；test-type-baseline 保持 0 类型错。
+
+## 10. round451 补充：生产者语料 walk 漏跳 `.tmp`（0120 §9 登记的那格）
+
+- **症状**：全量并发里 `sourceCorpus` 偶发 ENOENT（0120 §9 登记的 flake，成因当时查实为「walk 正读一个目录、属主进程把那个目录删了」，修法归属这条守卫自己的格子）。夹具根 = `packages/hub/.tmp`（`fixture-dir.ts` 的 `FIXTURE_ROOT_REL` 相对 `packages/hub/test/fixtures` 解析），被并发测试 `afterAll` 整目录 `rmSync` —— 而 `sourceCorpus` 的 walk 从 `packages/` 整棵树递归、跳过名单只有 `node_modules` 与 `dist`，**没有 `.tmp`** ⇒ 恰好路过被删的兄弟目录时读进半删状态而抛 ENOENT。
+- **修复**：walk 目录分支补跳 `.tmp`（与 plan-refs round364、doc-refs 等其它守卫对 `.tmp` 的处理同一格），并把跳过谓词抽成 `skipDir`、递归收文件抽成根可注入的 `collectSourceFiles`。
+- **判据**：新增 1 发「walk 跳过名单接线」—— 用临时树在【被跳目录里各放一个源码文件】来锁接线（真仓库里「被跳目录恰好没源码」会让单测假绿，同 plan-refs collect 的 round364 修法）；直接断言 `.tmp`、`node_modules`、`dist` 下的 `.ts/.js/.mjs` 不收、普通子目录照常收。判据 11 → 12 发。
+- **变异验证**：临时去掉 `skipDir` 里的 `.tmp` ⇒ 新判据当场红（临时树里 `.tmp` 下的 `junk.mjs` 被收进语料）；恢复后 12 发全绿。修法确实被量过。
+- **同类排查**：读 `packages/hub/src` 的守卫 walk 根都在 `src` 之下、到不了 `packages/hub/.tmp`；walk 仓库根的守卫（comment-test-readers 的 `testBasenames`）也跳 `.tmp` 与否另行处理 —— 本次只修登记的这一格，其余如实记录不越界。

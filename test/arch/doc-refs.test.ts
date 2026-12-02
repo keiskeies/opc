@@ -2245,7 +2245,7 @@ const SNAP: Record<string, string> = {
   // noTemplateCurlyInString 的 SNAP 值；group.css:1024 是 .css，机器不查。
   "INDEX.md>packages/contracts/src/document.ts:10":
     'export const DOC_KINDS = ["doc", "sheet", "markdown", "mindmap"] as const;',
-  "INDEX.md>test/arch/css-rule-dead.test.ts:85":
+  "INDEX.md>test/arch/css-rule-dead.test.ts:115":
     'it("⭐ 0 条死规则（选了一个没人产生的类 ⇒ 死字节；vendor 族与 kind-* 保留族已被谓词内排除）", () => {',
   "INDEX.md>test/arch/css-rule-dead.ts:150":
     "export function findDeadCssRules(",
