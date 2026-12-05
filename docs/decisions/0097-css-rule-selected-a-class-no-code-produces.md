@@ -81,4 +81,4 @@ round417 把 0095 结出的「CSS 类名指针落空轴」反过来续成「**CS
 - **修复**：walk 目录分支补跳 `.tmp`（与 plan-refs round364、doc-refs 等其它守卫对 `.tmp` 的处理同一格），并把跳过谓词抽成 `skipDir`、递归收文件抽成根可注入的 `collectSourceFiles`。
 - **判据**：新增 1 发「walk 跳过名单接线」—— 用临时树在【被跳目录里各放一个源码文件】来锁接线（真仓库里「被跳目录恰好没源码」会让单测假绿，同 plan-refs collect 的 round364 修法）；直接断言 `.tmp`、`node_modules`、`dist` 下的 `.ts/.js/.mjs` 不收、普通子目录照常收。判据 11 → 12 发。
 - **变异验证**：临时去掉 `skipDir` 里的 `.tmp` ⇒ 新判据当场红（临时树里 `.tmp` 下的 `junk.mjs` 被收进语料）；恢复后 12 发全绿。修法确实被量过。
-- **同类排查**：读 `packages/hub/src` 的守卫 walk 根都在 `src` 之下、到不了 `packages/hub/.tmp`；walk 仓库根的守卫（comment-test-readers 的 `testBasenames`）也跳 `.tmp` 与否另行处理 —— 本次只修登记的这一格，其余如实记录不越界。
+- **同类排查 → round452 收口**：读 `packages/hub/src` 的守卫 walk 根都在 `src` 之下、到不了 `packages/hub/.tmp`；walk 仓库根的守卫（doc-refs / harness-invariants / test-inventory / plan-refs / ui-caller 两族）已跳 `.tmp`，唯一漏网的是 comment-test-readers 的 `testBasenames` —— 0124 轮补上（根可注入 `collectTestBasenames` + 临时树接线判据，判据 12→13 发，去掉 `.tmp` 即红）。census 的 `.tmp` 不跳但只测量不判定，如实记录。

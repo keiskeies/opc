@@ -7,7 +7,15 @@
  *  · 真数据那一半钉住【今天确实干净】，并把两个数钉成断言：语料大小、引用条数，
  *    以及 retracted 的条数。数字一变就得重读那些撤回段，不许默默放过新增。
  */
-import { readdirSync, readFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -94,6 +102,36 @@ describe("反假绿：0 不等于干净", () => {
   });
 });
 
+describe("跳过名单接线：node_modules / dist / .tmp 里的测试不收，普通子目录照常收", () => {
+  it("round452：根 walk 的跳过名单真有判据（被跳目录里放真文件锁接线）", () => {
+    // 真仓库里「被跳目录恰好没测试文件」会让这条排除假绿（同 plan-refs round364）。
+    // 用临时树在每棵被跳目录里放一个 .test.ts，只有 skipDir 真生效才不收它们。
+    const root = mkdtempSync(join(tmpdir(), "ctr-skip-"));
+    try {
+      const put = (dir: string, name: string): void => {
+        mkdirSync(join(root, dir), { recursive: true });
+        writeFileSync(
+          join(root, dir, name),
+          "import { it } from 'vitest';\n",
+          "utf8",
+        );
+      };
+      put("a", "ok.test.ts");
+      put("a/b", "nested.test.ts");
+      put("node_modules", "dep.test.ts");
+      put("dist", "bundle.test.ts");
+      put(".tmp", "junk.test.ts");
+      put(join(".tmp", "backup-4242", "packages", "hub"), "w.test.ts");
+      expect([...collectTestBasenames(root)].sort()).toEqual([
+        "nested.test.ts",
+        "ok.test.ts",
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
 /* ══════════════ 二、真仓库 ══════════════ */
 
 /**
@@ -130,20 +168,32 @@ function srcCorpus(): string[] {
   return out;
 }
 
-/** 全仓所有测试文件的基名（存在性按基名判，见实现文件头第二条收窄）。 */
-function testBasenames(): Set<string> {
+/**
+ * 全仓所有测试文件的基名（存在性按基名判，见实现文件头第二条收窄）。
+ *
+ * 根可注入 + 跳过名单有接线判据（round452）：walk 直达仓库根，而夹具根
+ * packages/hub/.tmp 会被并发测试在 afterAll 里整棵 rmSync —— 路过半删的兄弟
+ * 目录就会抛 ENOENT（同 css-rule-dead round451 修的那格）。真仓库里「被跳目录
+ * 恰好没测试文件」会让单测假绿，所以下面的临时树判据在【被跳目录里真放 .test.ts】
+ * 锁接线。
+ */
+function collectTestBasenames(root: string): Set<string> {
   const out = new Set<string>();
+  const skipDir = (name: string): boolean =>
+    name === "node_modules" || name === "dist" || name === ".tmp";
   const walk = (dir: string): void => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
-      if (e.name === "node_modules" || e.name === "dist") continue;
-      const p = join(dir, e.name);
-      if (e.isDirectory()) walk(p);
-      else if (isRuntimeFixture(e.name)) continue;
-      else if (e.name.endsWith(".test.ts") || e.name.endsWith(".test.tsx"))
+      if (e.isDirectory()) {
+        if (skipDir(e.name)) continue;
+        walk(join(dir, e.name));
+        continue;
+      }
+      if (isRuntimeFixture(e.name)) continue;
+      if (e.name.endsWith(".test.ts") || e.name.endsWith(".test.tsx"))
         out.add(e.name);
     }
   };
-  walk(ROOT);
+  walk(root);
   return out;
 }
 
@@ -158,7 +208,7 @@ describe("真仓库：生产注释指派的读者都在场", () => {
       readFileSync(f, "utf8"),
     ),
   );
-  const names = testBasenames();
+  const names = collectTestBasenames(ROOT);
   const retracted: string[] = [];
   const bad = missingReaders(
     refs,
